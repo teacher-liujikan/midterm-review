@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家鄉作文導學</title>
+<link rel="stylesheet" href="../fonts/bpmf/bpmf.css">
+<style>
+:root{
+  --bg:#fbf4ea; --paper:#fffdf8; --ink:#2d2420; --muted:#86766a; --soft:#eadccb;
+  --red:#c8372d; --blue:#2f6fb5; --green:#2e8a56; --gold:#c4870f; --purple:#5468c9;
+  --rose:#c94b6d; --rose-s:#fbe4ea; --gold-s:#fbefd2; --teal:#2a9d96; --teal-s:#dcf2f0; --blue-s:#e2e7fb;
+  --zy:"Bpmf Zihi Kai Std";
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--zy),var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.app{height:100vh;min-height:540px;display:flex;flex-direction:column;gap:1.4vh;padding:1.6vh 2vw}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:0 0 auto}
+header h1{font-size:clamp(20px,min(2.4vw,4.6vh),36px);margin:0}
+.tabs{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.tab{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:5px 14px;font-size:clamp(16px,min(1.6vw,3vh),26px)}
+.tab[aria-current="true"]{background:var(--ink);color:#fff}
+.slide{flex:1;min-height:0;background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:2.4vh 2.6vw;display:flex;flex-direction:column;gap:1.6vh;overflow:auto;position:relative}
+.kicker{font-size:clamp(16px,min(1.6vw,3vh),26px);color:var(--muted);margin:0}
+.big{font-size:clamp(26px,min(3.2vw,6vh),56px);line-height:1.5;margin:0}
+.mid{font-size:clamp(20px,min(2.3vw,4.4vh),40px);line-height:1.5;margin:0}
+.q{font-size:clamp(24px,min(2.8vw,5.4vh),48px);margin:0;color:var(--blue)}
+.zy-plain{font-family:var(--sans)}
+.reveal{border:3px dashed var(--soft);border-radius:18px;padding:2vh 2vw;display:flex;flex-direction:column;gap:1.2vh}
+.reveal[hidden]{display:none}
+.tag{display:inline-block;border-radius:999px;padding:.05em .7em;color:#fff;font-size:.9em}
+.t-ni{background:var(--green)}.t-mo{background:var(--gold)}.t-xie{background:var(--purple)}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:2vw}
+.vs > div{border-radius:16px;padding:1.2vh 1.2vw;font-size:clamp(18px,min(1.9vw,3.6vh),32px);line-height:1.5}
+.vs .plain{background:#eee8e0;color:#6b5f56}
+.vs .magic{background:#fff3c4}
+.vs b{display:block;font-size:.7em;color:var(--muted);font-weight:normal}
+.btn{border:3px solid var(--ink);background:var(--ink);color:#fff;border-radius:16px;padding:.35em 1.2em;font-size:clamp(20px,min(2.2vw,4vh),36px);align-self:flex-start}
+.btn.ghost{background:#fff;color:var(--ink)}
+.hl{border-radius:8px;padding:0 .12em}
+.who{background:#ffd9d2}.what{background:#d6e8ff}.how{background:#d5f2df}
+.skel{display:flex;gap:1vw;flex-wrap:wrap;font-size:clamp(26px,min(3.2vw,6vh),56px)}
+.skel span{border:3px solid var(--ink);border-radius:14px;padding:.1em .5em;background:#fff}
+.skel small{display:block;font-size:.45em;color:var(--muted);text-align:center;font-family:var(--sans)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2vw}
+.flip{border:3px solid var(--ink);border-radius:18px;background:#fff;padding:2vh 1.4vw;text-align:left;display:flex;flex-direction:column;gap:1vh;min-height:24vh}
+.flip .front{font-size:clamp(24px,min(2.6vw,5vh),44px)}
+.flip .back{font-size:clamp(18px,min(1.9vw,3.6vh),32px);line-height:1.6;color:var(--ink)}
+.flip .back[hidden]{display:none}
+.flip .tap{color:var(--muted);font-size:clamp(14px,min(1.3vw,2.4vh),22px);margin-top:auto}
+.flip.open{background:#fffbea}.flip-img{display:block;max-height:22vh;max-width:100%;border-radius:12px;margin:0 0 1vh}
+.lv{display:grid;grid-template-columns:auto 1fr;gap:1.4vh 1.6vw;align-items:center}
+.lv .pill{border-radius:999px;padding:.15em .8em;font-size:clamp(18px,min(2vw,3.8vh),34px);white-space:nowrap}
+.lv .txt{font-size:clamp(18px,min(2vw,3.8vh),34px);line-height:1.5}
+.p-rose{background:var(--rose-s);color:var(--rose)}.p-gold{background:var(--gold-s);color:var(--gold)}.p-teal{background:var(--teal-s);color:var(--teal)}.p-blue{background:var(--blue-s);color:var(--purple)}
+.lvhead{display:flex;align-items:center;gap:1.4vw;flex-wrap:wrap}
+.lvhead .pill{font-size:clamp(28px,min(3.4vw,6.4vh),58px);border-radius:999px;padding:.05em .7em}
+.box{border-radius:16px;padding:1.6vh 1.4vw;background:#f6efe5;font-size:clamp(20px,min(2.2vw,4.2vh),38px);line-height:1.6}
+.box b{display:block;font-size:.65em;color:var(--muted);font-weight:normal;font-family:var(--sans)}
+.box.ex{background:#fff3c4}
+.rules{margin:0;padding-left:1.2em;font-size:clamp(22px,min(2.5vw,4.8vh),42px);line-height:1.9}
+nav.bar{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+nav.bar .dots{display:flex;gap:6px;flex-wrap:wrap;margin:0 auto}
+nav.bar .dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:#fff;padding:0}
+nav.bar .dot.on{background:var(--ink)}
+.nav{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:.2em 1em;font-size:clamp(18px,min(1.8vw,3.4vh),30px)}
+.nav:disabled{opacity:.35;cursor:default}
+.foot{font-size:12px;color:var(--muted);text-align:right;font-family:var(--sans)}
+@media (max-width:700px){.vs{grid-template-columns:1fr}}
+</style>
+
+<style>
+.legend{display:flex;gap:1vw;flex-wrap:wrap;align-items:center}
+.lg{border-radius:999px;padding:.1em .8em;font-size:clamp(16px,min(1.6vw,3vh),28px);border:3px solid transparent}
+.L1{background:#fbe4ea;color:#c94b6d}.L2{background:#fbefd2;color:#9a6a08}.L3{background:#dcf2f0;color:#1f7f79}.L4{background:#e2e7fb;color:#4258b8}.L0{background:#eee8e0;color:#6b5f56}
+.text{display:flex;flex-direction:column;gap:1vh;font-size:clamp(18px,min(1.9vw,3.6vh),32px);line-height:1.75}
+.text p{margin:0}
+.pno{display:inline-block;min-width:2.2em;color:var(--muted);font-size:.6em;font-family:var(--sans)}
+.sen{display:block;width:fit-content;max-width:100%;margin:.15em 0;border:0;background:none;padding:0 .05em;border-radius:8px;font:inherit;line-height:inherit;text-align:left;cursor:pointer;border-bottom:3px dotted #c9b8a6}
+.sen:hover{background:#f6efe5}
+.sen.on{border-bottom-color:transparent}
+.sen.on.k1{background:#fbe4ea}.sen.on.k2{background:#fbefd2}.sen.on.k3{background:#dcf2f0}.sen.on.k4{background:#e2e7fb}.sen.on.k0{color:#8d8178}
+.badge{display:inline-block;font-size:.55em;border-radius:999px;padding:.05em .6em;margin:0 .3em;vertical-align:middle;font-family:var(--sans);white-space:nowrap}
+.tools{display:flex;gap:1vw;flex-wrap:wrap}
+.essay{display:flex;flex-direction:column;gap:1.4vh}
+.essay .row{display:grid;grid-template-columns:auto 1fr;gap:1.4vw;align-items:center}
+.essay .row .lg{min-width:7.5em;text-align:center}
+.essay .row .s{font-size:clamp(22px,min(2.4vw,4.6vh),42px);line-height:1.5;background:#fff;border:2px dashed #d8c8b4;border-radius:14px;padding:.4em .7em}
+.essay .row .s.hide{color:transparent;background:repeating-linear-gradient(45deg,#f6efe5,#f6efe5 10px,#efe5d6 10px,#efe5d6 20px)}
+.ask{font-size:clamp(16px,min(1.6vw,3vh),28px);color:var(--blue);margin:.2em 0 0}
+.themes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.6vw;flex:1}
+.th{border:5px solid;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;padding:2vh 1vw;background:#fff}
+.th .n{font-size:clamp(26px,5vh,54px);font-weight:700}
+.th .e{font-size:clamp(60px,14vh,160px);line-height:1}
+.th .t{font-size:clamp(34px,7vh,80px)}
+.th.hide .e,.th.hide .t{visibility:hidden}
+@media (max-width:800px){.themes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rm{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2vw}
+.rm-map{position:relative;background:#f3ead9;border:3px solid var(--ink);border-radius:20px;min-height:52vh;overflow:hidden}
+.rm-board{position:absolute;left:28%;right:28%;top:2%;height:7%;background:#2f5d50;color:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:clamp(12px,1.8vh,20px)}
+.rm-desk{position:absolute;left:3%;top:3%;width:16%;height:9%;background:#d9d2c5;border:2px solid #9b9080;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:clamp(11px,1.6vh,18px);color:#5d5348}
+.rm-table{position:absolute;width:30%;height:26%;background:#3f8f6b;border:4px solid #b98a4a;border-radius:12px;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;transition:background .6s}
+.rm-table.t0{left:28%;top:36%}.rm-table.t1{left:72%;top:36%}.rm-table.t2{left:28%;top:76%}.rm-table.t3{left:72%;top:76%}
+.rm-tl{font-family:var(--sans);font-weight:800;color:#fff;font-size:clamp(14px,2.6vh,30px);text-align:center;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.rm-dot{position:absolute;width:clamp(40px,8.4vh,86px);height:clamp(40px,8.4vh,86px);border-radius:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3);transition:left 1.6s cubic-bezier(.5,0,.3,1),top 1.6s cubic-bezier(.5,0,.3,1),transform .3s;font-family:var(--sans);color:#fff;z-index:2}
+.rm-dot b{font-size:clamp(18px,3.8vh,40px)}
+.rm-dot i{position:absolute;right:-6px;bottom:-6px;font-style:normal;font-size:clamp(11px,1.8vh,18px);font-weight:800;background:#fff;color:#2d2420;border-radius:50%;width:1.7em;height:1.7em;display:flex;align-items:center;justify-content:center;border:2px solid #2d2420}
+.rm-dot.r0{background:#c94b6d}.rm-dot.r1{background:#c4870f}.rm-dot.r2{background:#2a9d96}.rm-dot.r3{background:#5468c9}
+.rm-bub{position:absolute;left:50%;bottom:105%;transform:translateX(-50%) scale(0);background:#fff;color:#2d2420;border:2px solid #2d2420;border-radius:12px;padding:.1em .5em;font-size:clamp(12px,2vh,22px);white-space:nowrap;transition:transform .35s;transform-origin:50% 100%;font-weight:700}
+.rm-dot.bub .rm-bub{transform:translateX(-50%) scale(1)}
+.rm-dot.bub{z-index:3}
+.rm-dot.pop{animation:rmPop .9s both}
+@keyframes rmPop{0%,100%{transform:translate(-50%,-50%) scale(1)}40%{transform:translate(-50%,-50%) scale(1.35)}}
+.rm-side{display:flex;flex-direction:column;gap:1.6vh;min-width:0}
+.rm-n{margin:0;font-family:var(--sans);font-weight:800;color:var(--muted);font-size:clamp(16px,2.6vh,28px)}
+.rm-h{margin:0;font-size:clamp(28px,5.6vh,60px);line-height:1.3}
+.rm-p{margin:0;font-size:clamp(20px,3.4vh,38px);line-height:1.6}
+.rm-x{font-size:clamp(20px,3.2vh,36px);line-height:1.7;background:#fff;border:3px dashed #d8c8b4;border-radius:16px;padding:.5em .8em}
+.rm-x:empty{display:none}
+.rm-x .me{background:#fff3c4;border-radius:6px;padding:0 .1em}
+.rm-x .it{display:none;background:#d5f2df;border-radius:6px;padding:0 .1em}
+.rm-x.sw .me.c{display:none}.rm-x.sw .it{display:inline}
+.rm-ctl{display:flex;gap:12px;margin-top:auto;align-items:center}
+.rm-time{display:inline-block;background:#2d2420;color:#fff;border-radius:999px;padding:.05em .7em;font-family:var(--sans);font-size:.75em;vertical-align:middle}
+@media (max-width:900px){.rm{grid-template-columns:1fr}}
+.more{display:flex;flex-wrap:wrap;gap:.8vh .8vw}.essay .row .more .s{font-size:clamp(17px,min(1.8vw,3.4vh),33px);line-height:1.5;padding:.2em .6em;text-align:left;font-family:inherit;cursor:pointer}
+.stp .s{font-size:clamp(17px,min(1.8vw,3.3vh),30px)!important;padding:.25em .6em!important}.stp .row{gap:1vw}.stp{gap:1vh!important}.full{font-size:clamp(16px,min(1.7vw,3.1vh),28px)!important;line-height:1.6!important}.full .sen{display:inline!important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>家鄉作文導學</h1>
+    <div class="tabs" id="tabs"></div>
+    <button class="tab" id="fs" type="button">全螢幕</button>
+  </header>
+  <main class="slide" id="slide" aria-live="polite"></main>
+  <nav class="bar">
+    <button class="nav" id="prev" type="button">← 上一󠇡頁</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav" id="next" type="button">下一󠇡頁 →</button>
+  </nav>
+  <p class="foot">© 范范老師（老師媽咪）設計｜方向鍵可以換頁</p>
+</div>
+<script>
+// 〈我的家鄉〉四段：第十課 設問 → 第八課 四層（地方）→ 第九課 四層（人）→ 第十課 感嘆＋不󠇡但……還……
+// LV[k] = [顏色, 寫法名稱]，k 是範例句子󠇡用到的寫法
+const LV = [['L0', ''], ['L1', '設問'], ['L2', '骨架'], ['L2', '加聲音'], ['L2', '變成人'], ['L2', '有用途'], ['L3', '穿戴'], ['L3', '譬喻'], ['L3', '摹寫'], ['L3', '說話'], ['L4', '感嘆＋不󠇡但……還……'], ['L4', '心情'], ['L1', '介紹']];
+const PARA = [
+  { n: '第一段', t: '開頭：用問句引起注意', from: '第十課〈唉呀󠇡！誤會大了〉', c: 'L1',
+    steps: [['設問', '說到我的家鄉＿＿，你會想到什麼？', '說到我的家鄉臺南，你會想到什麼？'], ['介紹', '我的家鄉有＿＿＿＿。', '我的家鄉有好吃的小吃，也有古老的廟。']],
+    ask: '想一想：你的家鄉叫什麼名字？最有名的是什麼？' },
+  { n: '第二段', t: '寫家鄉的一󠇡個󠇡地方', from: '第八課〈魔「髮」哥哥󠇡〉的四層', c: 'L2',
+    steps: [['骨架', '＿＿的＿＿好＿＿。', '星期天早上的菜市場好熱鬧。'], ['加聲音', '＿＿「＿＿＿」的＿＿。', '叫賣聲「來喔！來喔！」的響個󠇡不停。'], ['變成人', '＿＿好像在＿＿＿＿。', '攤子󠇡上的蔬菜好像在比賽，看誰最青翠。'], ['有用途', '大家都來這裡＿＿＿＿。', '大家都來這裡買菜，也來這裡聊天。']],
+    ask: '可以寫：市場、公園、廟口、海邊、夜市、老街、學校……選一󠇡個󠇡你最熟的地方。' },
+  { n: '第三段', t: '寫家鄉的一󠇡個人', from: '第九課〈穿白袍的醫生伯伯󠇡〉的四層', c: 'L3',
+    steps: [['穿戴', '＿＿穿著＿＿，戴著＿＿。', '市場口賣豆花的阿伯，穿著白色的圍裙，戴著一󠇢頂舊草帽。'], ['譬喻', '＿＿的＿＿，像＿＿那麼＿＿。', '阿伯的豆花，像雲那麼軟。'], ['摹寫', '他＿＿＿＿，「＿＿＿」！', '他把豆花倒進碗裡，「咚！」再淋上甜甜的糖水。'], ['說話', '他露󠇡出＿＿般＿＿的笑容，說：「＿＿」', '阿伯露󠇡出太陽般燦爛的笑容，說：「慢慢吃，小心燙！」']],
+    ask: '可以寫：早餐店阿姨、廟口阿伯、市場老闆、公園裡的爺爺󠇡、警察伯伯󠇡……' },
+  { n: '第四段', t: '結尾：說出心裡的感覺', from: '第十課〈唉呀󠇡！誤會大了〉', c: 'L4',
+    steps: [['感嘆', '哇！我的家鄉不󠇡但＿＿，還＿＿！', '哇！我的家鄉不󠇡但有好吃的東西󠇡，還有親切󠇡的人！'], ['心情', '我＿＿＿＿。', '我愛我的家鄉。']],
+    ask: '「不󠇡但」後面寫第二段的地方，「還」後面寫第三段的人，兩段就連起來了！' }
+];
+const KIDX = { '設問': 1, '介紹': 12, '骨架': 2, '加聲音': 3, '變成人': 4, '有用途': 5, '穿戴': 6, '譬喻': 7, '摹寫': 8, '說話': 9, '感嘆': 10, '心情': 11 };
+const legend = `<div class="legend">${PARA.map(p => `<span class="lg ${p.c}">${p.n}　${p.t.split('：')[0]}</span>`).join('')}</div>`;
+const CH = ['四段地圖', '第一段', '第二段', '第三段', '第四段', '完整範例', '寫作提醒'];
+const S = [];
+S.push({ ch: 0, html: `<p class="kicker">四段地圖　一󠇢篇作文 ＝ 四段小短文，每一󠇡段都用學過的寫法</p>
+  <div class="essay">${PARA.map(p => `<div class="row"><span class="lg ${p.c}">${p.n}</span><div><div class="s">${p.t}</div><p class="ask">📖 學過：${p.from}</p></div></div>`).join('')}</div>` });
+PARA.forEach((p, i) => S.push({ ch: i + 1, html: `<p class="kicker">${p.n}　${p.t}　<span class="lg ${p.c}" style="font-size:.85em">📖 ${p.from}</span></p>
+  <div class="essay stp">${p.steps.map(([lab, fr, ex]) => `<div class="row"><span class="lg ${p.c}">${lab}</span><div><div class="s" style="background:#fff;border-style:solid">${fr}</div><button type="button" class="s hide" data-ex style="margin-top:.4em;width:100%;text-align:left;font-family:inherit;cursor:pointer">範例：${ex}</button></div></div>`).join('')}</div>
+  <p class="ask">💡 ${p.ask}（點斜線的地方看範例）</p>` }));
+S.push({ ch: 5, html: `<p class="kicker">完整範例　點一󠇡句，看看它用了哪一󠇢種寫法</p>${legend}
+  <div class="text full" style="background:#fff;border:3px solid var(--ink);border-radius:18px;padding:2vh 2.4vw">
+    <p style="text-align:center;font-weight:700">我的家鄉</p>
+    ${PARA.map((p, i) => `<p><span class="pno">${p.n}</span>${p.steps.map(([lab, , ex]) => `<button type="button" class="sen k${i + 1}" data-k="${KIDX[lab]}" style="display:inline">${ex}</button>`).join('')}</p>`).join('')}
+  </div>
+  <div class="tools"><button class="btn ghost" type="button" data-all>全部顯示</button></div>` });
+S.push({ ch: 6, html: `<p class="kicker">寫作提醒　抄到稿紙以前，檢查一󠇡下</p>
+  <ol class="rules">
+    <li>題目〈我的家鄉〉寫在第一行󠇡，上面空四格。</li>
+    <li>每一󠇡段開頭空󠇡兩格，一󠇡共四段。</li>
+    <li>標點符號占一󠇢格，「　」也要寫清楚。</li>
+    <li>第二段有寫出<b>聲音</b>嗎？第三段有寫出<b>人說的話</b>嗎？</li>
+    <li>同一󠇡個󠇡名字一󠇢直重󠇡複，可以換成「他」「她」「這裡」。</li>
+    <li>寫完念一󠇡遍給自己聽，念起來順，才是好作文！</li>
+  </ol>` });
+let cur = 0;
+const $ = s => document.querySelector(s);
+function render() {
+  const s = S[cur];
+  $('#slide').innerHTML = s.html;
+  $('#tabs').innerHTML = CH.map((c, i) => `<button class="tab" type="button" data-ch="${i}" aria-current="${s.ch === i}">${c}</button>`).join('');
+  $('#dots').innerHTML = S.map((x, i) => `<button class="dot ${i === cur ? 'on' : ''}" type="button" data-i="${i}" aria-label="第 ${i + 1} 頁"></button>`).join('');
+  $('#prev').disabled = cur === 0; $('#next').disabled = cur === S.length - 1;
+  const show = b => { if (b.classList.contains('on')) return; b.classList.add('on'); if (+b.dataset.k) b.insertAdjacentHTML('beforeend', `<span class="badge ${LV[+b.dataset.k][0]}">${LV[+b.dataset.k][1]}</span>`); };
+  document.querySelectorAll('.sen').forEach(b => b.onclick = () => { if (b.classList.contains('on')) { b.classList.remove('on'); b.querySelector('.badge')?.remove(); } else show(b); });
+  document.querySelectorAll('[data-all]').forEach(b => b.onclick = () => document.querySelectorAll('.sen').forEach(show));
+  document.querySelectorAll('[data-ex]').forEach(b => b.onclick = () => b.classList.toggle('hide'));
+  document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => b.classList.toggle('hide'));
+  document.querySelectorAll('[data-thall]').forEach(b => b.onclick = () => document.querySelectorAll('[data-th]').forEach(x => x.classList.remove('hide')));
+  document.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => { cur = S.findIndex(x => x.ch === +b.dataset.ch); render(); });
+  document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { cur = +b.dataset.i; render(); });
+  try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+}
+$('#prev').onclick = () => { if (cur > 0) { cur--; render(); } };
+$('#next').onclick = () => { if (cur < S.length - 1) { cur++; render(); } };
+$('#fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'PageDown') $('#next').click(); if (e.key === 'ArrowLeft' || e.key === 'PageUp') $('#prev').click(); });
+const h = parseInt(location.hash.slice(1)); if (h >= 1 && h <= S.length) cur = h - 1;
+render();
+</script>
+</body>
+</html>
