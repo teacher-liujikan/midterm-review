@@ -17,8 +17,8 @@
 html,body{margin:0;height:100%;background:#2f241a;overflow:hidden}
 body{font-family:var(--zy),var(--sans);color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
-#viewport{position:fixed;inset:0;display:grid;place-items:center}
-#stage{position:relative;width:1600px;height:900px;background:var(--bg);border-radius:18px;overflow:hidden;transform-origin:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;background:var(--bg);border-radius:18px;overflow:hidden;transform-origin:center center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
 .slide{position:absolute;inset:0 0 88px;padding:44px 64px 20px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(60px);transition:opacity .45s,transform .45s}
 .slide.on{opacity:1;pointer-events:auto;transform:none}
 .slide.back{transform:translateX(-60px)}
@@ -65,9 +65,9 @@ h2{font-size:52px;margin:0 0 18px;line-height:1.35}
 .town{position:absolute;left:0;right:0;bottom:0;height:330px}
 .trainwrap{position:absolute;bottom:34px;left:0;animation:trainin 3.2s cubic-bezier(.2,.8,.3,1) both}
 @keyframes trainin{from{transform:translateX(1700px)}to{transform:translateX(330px)}}
-.wheel{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite}
+.wheel{transform-box:fill-box;transform-origin:center center;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(-360deg)}}
-.puff{transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out infinite;opacity:0}
+.puff{transform-box:fill-box;transform-origin:center center;animation:puff 2.2s ease-out infinite;opacity:0}
 .puff.p2{animation-delay:.7s}.puff.p3{animation-delay:1.4s}
 @keyframes puff{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(40px,-90px) scale(1.6)}}
 
@@ -336,7 +336,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const store = { get(k, d) { try { const v = localStorage.getItem('hometown-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hometown-' + k, JSON.stringify(v)); } catch (e) {} } };
 
 /* ---------- 縮放：舞臺固定 1600×900，依視窗等比縮放 ---------- */
-function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900); $('#stage').style.transform = `scale(${s})`; }
+function fit() { const W = document.documentElement.clientWidth || innerWidth, H = (window.visualViewport && visualViewport.height) || innerHeight; const s = Math.min(W / 1600, H / 900) * 0.98; $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+addEventListener('orientationchange', () => setTimeout(fit, 300));
 addEventListener('resize', fit); fit();
 
 /* ---------- 火車 SVG ---------- */
