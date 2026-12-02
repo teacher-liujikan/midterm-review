@@ -1,0 +1,642 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>我的家鄉 作文導學</title>
+<link rel="stylesheet" href="../fonts/bpmf/bpmf.css">
+<style>
+:root{
+  --bg:#f6efe2; --paper:#fffaf0; --ink:#3a2a1c; --muted:#7a6a58; --line:#d8c8ae;
+  --c1:#c94b6d; --c1s:#fbe3ea; --c2:#c4870f; --c2s:#fbefd2; --c3:#2a9d96; --c3s:#d9f1ef; --c4:#5468c9; --c4s:#e1e6fa;
+  --ok:#2e9a5c; --no:#d8443a;
+  --zy:"Bpmf Zihi Kai Std"; --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#2f241a;overflow:hidden}
+body{font-family:var(--zy),var(--sans);color:var(--ink);-webkit-tap-highlight-color:transparent;user-select:none}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#viewport{position:fixed;inset:0;display:grid;place-items:center}
+#stage{position:relative;width:1600px;height:900px;background:var(--bg);border-radius:18px;overflow:hidden;transform-origin:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.slide{position:absolute;inset:0 0 88px;padding:44px 64px 20px;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(60px);transition:opacity .45s,transform .45s}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.slide.back{transform:translateX(-60px)}
+.kicker{display:flex;align-items:center;gap:16px;font-size:26px;color:var(--muted);margin:0 0 6px}
+.kicker .chip{font-size:22px;padding:2px 16px;border-radius:999px;color:#fff}
+h2{font-size:52px;margin:0 0 18px;line-height:1.35}
+.lead{font-size:30px;line-height:1.7;margin:0 0 14px}
+.muted{color:var(--muted)}
+.row{display:flex;gap:28px;min-height:0}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:22px 28px}
+.btn{font-size:28px;padding:10px 26px;border-radius:16px;border:3px solid var(--ink);background:#fff;box-shadow:0 5px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+.btn.main{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.pick{font-size:26px;padding:6px 20px;border-radius:999px;border:3px solid var(--ink);background:#fff;transition:transform .15s,background .2s}
+.pick.sel{background:var(--ink);color:#fff;transform:scale(1.06)}
+.hl{border-radius:10px;padding:0 6px;transition:background .3s}
+.c1{color:var(--c1)} .c2{color:var(--c2)} .c3{color:var(--c3)} .c4{color:var(--c4)}
+.bg1{background:var(--c1)} .bg2{background:var(--c2)} .bg3{background:var(--c3)} .bg4{background:var(--c4)}
+
+/* bottom bar */
+#bar{position:absolute;left:0;right:0;bottom:0;height:88px;display:flex;align-items:center;gap:20px;padding:0 40px;background:var(--paper);border-top:3px solid var(--line)}
+#bar .nav{font-size:26px;padding:8px 22px;border-radius:14px;border:3px solid var(--ink);background:#fff}
+#dots{flex:1;display:flex;justify-content:center;gap:10px}
+#dots button{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);background:#fff;padding:0}
+#dots button.on{background:var(--ink);transform:scale(1.25)}
+#bar .foot{font-family:var(--sans);font-size:15px;color:var(--muted)}
+#fs{font-size:22px !important}
+
+/* ===== 0 cover ===== */
+#s0{padding:0;align-items:center;justify-content:flex-start;text-align:center;background:linear-gradient(#ffe9c7 0,#fff3dd 55%,var(--bg) 100%)}
+.sun{position:absolute;right:170px;top:70px;width:130px;height:130px;border-radius:50%;background:#ffc94a;box-shadow:0 0 0 18px rgba(255,201,74,.25);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 30px rgba(255,201,74,.12)}}
+.cloud{position:absolute;height:44px;background:#fff;border-radius:999px;opacity:.9;animation:drift 26s linear infinite}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud::before{width:60px;height:60px;left:22px;top:-28px}.cloud::after{width:44px;height:44px;left:70px;top:-18px}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1900px)}}
+#s0 h1{position:relative;margin:120px 0 0;font-size:120px;letter-spacing:10px;animation:drop .9s cubic-bezier(.3,1.6,.5,1) both}
+#s0 .sub{position:relative;font-size:36px;margin:14px 0 30px;animation:fadeup .8s .5s both}
+#s0 .btn{position:relative;font-size:36px;padding:14px 48px;animation:fadeup .8s .9s both}
+@keyframes drop{from{transform:translateY(-120px);opacity:0}}
+@keyframes fadeup{from{transform:translateY(30px);opacity:0}}
+.town{position:absolute;left:0;right:0;bottom:0;height:330px}
+.trainwrap{position:absolute;bottom:34px;left:0;animation:trainin 3.2s cubic-bezier(.2,.8,.3,1) both}
+@keyframes trainin{from{transform:translateX(1700px)}to{transform:translateX(330px)}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(-360deg)}}
+.puff{transform-box:fill-box;transform-origin:center;animation:puff 2.2s ease-out infinite;opacity:0}
+.puff.p2{animation-delay:.7s}.puff.p3{animation-delay:1.4s}
+@keyframes puff{0%{opacity:.8;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(40px,-90px) scale(1.6)}}
+
+/* ===== 1 train map ===== */
+#trainBig{display:block;margin:6px auto 0}
+.car{cursor:pointer;transition:transform .25s}
+.car:hover,.car.sel{transform:translateY(-12px)}
+.car.sel rect.body{stroke-width:7}
+#carInfo{margin-top:6px;min-height:250px;display:flex;align-items:center;gap:30px}
+#carInfo .big{font-size:64px;font-weight:700;white-space:nowrap}
+#carInfo .what{font-size:32px;line-height:1.7}
+.frame{display:inline-block;font-size:30px;background:#fff;border:3px dashed var(--ink);border-radius:14px;padding:4px 18px;margin-top:6px}
+.blank{display:inline-block;min-width:90px;border-bottom:3px solid currentColor;margin:0 6px;transform:translateY(-6px)}
+.hint{font-size:28px;color:var(--muted);text-align:center;animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
+
+/* ===== 2 brainstorm ===== */
+.mapgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;flex:1;min-height:0}
+.mcard{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:14px 18px;display:flex;flex-direction:column;gap:8px;min-height:0;animation:pop .5s both}
+.mcard:nth-child(2){animation-delay:.08s}.mcard:nth-child(3){animation-delay:.16s}.mcard:nth-child(4){animation-delay:.24s}.mcard:nth-child(5){animation-delay:.32s}.mcard:nth-child(6){animation-delay:.4s}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.mcard h3{margin:0;font-size:30px}
+.mcard .got{min-height:52px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.tok{font-size:26px;padding:2px 14px;border-radius:12px;color:#fff;animation:pop .35s both;cursor:pointer}
+.mcard .sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.sug button{font-size:22px;padding:2px 12px;border-radius:10px;border:2px dashed var(--muted);background:#fff;color:var(--muted)}
+.mcard form{display:flex;gap:8px}
+.mcard input{flex:1;min-width:0;font:24px var(--zy),var(--sans);padding:4px 10px;border:2px solid var(--line);border-radius:10px;background:#fff}
+.mcard form button{font-size:22px;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:0 12px}
+
+/* ===== builders ===== */
+.build{display:grid;grid-template-columns:420px 1fr;gap:30px;flex:1;min-height:0}
+.side{display:flex;flex-direction:column;gap:10px}
+.steps{display:flex;flex-direction:column;gap:8px}
+.step{display:flex;align-items:center;gap:14px;font-size:26px;padding:5px 16px;border-radius:16px;border:3px solid var(--ink);background:#fff;text-align:left;transition:all .25s}
+.step .n{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:22px;flex:0 0 auto;font-family:var(--sans)}
+.step.done{opacity:.55}
+.step.next{box-shadow:0 0 0 6px rgba(58,42,28,.15);animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(8px)}}
+.step:disabled{opacity:.3;cursor:default;animation:none}
+.board{position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:24px;padding:26px 34px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.board .fr{font-size:28px;color:var(--muted);min-height:44px}
+.para{font-size:34px;line-height:1.85;margin:0;text-indent:2em}
+.sen{border-radius:10px;padding:2px 4px;transition:background .4s}
+.sen.new{animation:glow 1.6s ease-out}
+@keyframes glow{0%{background:#ffe08a}100%{background:transparent}}
+.tagfly{text-indent:0;display:inline-block;font-size:20px;color:#fff;border-radius:8px;padding:0 8px;margin:0 6px;vertical-align:middle;font-family:var(--sans);animation:pop .4s both}
+.layers{display:flex;gap:10px;margin-top:auto;flex-wrap:wrap}
+.layer{font-size:22px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);color:var(--muted);transition:all .3s}
+.layer.on{color:#fff;border-color:transparent}
+.typing::after{content:"▌";animation:blink .8s infinite;color:var(--muted)}
+
+/* ===== 1st para ===== */
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.vs{border:3px solid var(--ink);border-radius:22px;padding:18px 24px;background:#fff;font-size:34px;line-height:1.7;position:relative}
+.vs b{display:block;font-size:24px;color:var(--muted);margin-bottom:4px}
+.vs.q{background:var(--c1s);border-color:var(--c1)}
+.qmark{position:absolute;right:20px;top:-34px;font-size:80px;color:var(--c1);font-family:var(--sans);font-weight:900;animation:bounce 1.2s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-14px) rotate(10deg)}}
+.live{font-size:44px;line-height:1.8;margin:0;text-indent:2em}
+.slot{display:inline-block;color:#fff;border-radius:12px;padding:0 12px;text-indent:0;animation:pop .35s both}
+
+/* ===== 4th para ===== */
+.connect{display:flex;align-items:center;justify-content:center;gap:24px;margin:10px 0}
+.blob{font-size:32px;padding:14px 24px;border-radius:22px;color:#fff;max-width:520px;text-align:center;line-height:1.5}
+.plus{font-size:60px;font-family:var(--sans);color:var(--muted)}
+.flyin{animation:flyin .7s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes flyin{from{transform:translateY(-80px) scale(.6);opacity:0}}
+
+/* ===== whole essay ===== */
+.essay{flex:1;min-height:0;overflow:auto;background:#fff;border:3px solid var(--ink);border-radius:24px;padding:22px 40px}
+.essay h3{text-align:center;font-size:40px;margin:0 0 6px}
+.essay p{font-size:29px;line-height:1.85;margin:0 0 6px;text-indent:2em;opacity:0;transform:translateY(16px);transition:opacity .6s,transform .6s}
+.essay p.show{opacity:1;transform:none}
+.essay .sen{cursor:pointer}
+.essay .sen.lit{color:#fff}
+.legend{display:flex;gap:14px;align-items:center;font-size:24px;margin:0 0 10px;flex-wrap:wrap}
+.legend span{padding:2px 14px;border-radius:999px;color:#fff}
+#techTip{font-size:28px;min-height:44px;margin-top:8px}
+
+/* ===== quiz ===== */
+.qbox{flex:1;display:flex;flex-direction:column;align-items:center;gap:24px}
+.qsen{font-size:46px;line-height:1.7;background:#fff;border:3px solid var(--ink);border-radius:24px;padding:24px 40px;text-align:center;max-width:1300px}
+.opts{display:grid;grid-template-columns:repeat(2,380px);gap:18px}
+.opt{font-size:34px;padding:14px;border-radius:18px;border:3px solid var(--ink);background:#fff;box-shadow:0 5px 0 var(--ink)}
+.opt.right{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 5px 0 #1d6b3e;animation:pop .4s}
+.opt.wrong{background:var(--no);color:#fff;border-color:var(--no);box-shadow:0 5px 0 #8f2a24;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.qfb{font-size:30px;min-height:54px;text-align:center}
+.qtop{display:flex;justify-content:space-between;width:100%;font-size:28px}
+.stars{letter-spacing:6px}
+.confetti{position:absolute;width:14px;height:22px;top:-30px;animation:fall 1.8s ease-in forwards;z-index:5}
+@keyframes fall{to{transform:translateY(980px) rotate(720deg)}}
+
+/* ===== grid paper ===== */
+.gp{display:grid;grid-template-columns:auto 1fr;gap:40px;flex:1;min-height:0}
+.paper{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:12px;display:flex;flex-direction:row-reverse;gap:0;height:min-content}
+.gcol{display:flex;flex-direction:column;border-left:2px solid #bbb}
+.gcol:first-child{border-left:0}
+.gcell{width:52px;height:52px;border-bottom:1px solid #ccc;display:grid;place-items:center;font-size:36px;position:relative}
+.gcell.mark{background:repeating-linear-gradient(45deg,#fff3c4 0 6px,#fff 6px 12px)}
+.gcell .ch{animation:pop .3s both}
+.rules{display:flex;flex-direction:column;gap:16px}
+.rule{font-size:32px;padding:12px 20px;border-radius:16px;border:3px solid var(--line);background:#fff;opacity:.45;transition:all .4s;line-height:1.6}
+.rule.on{opacity:1;border-color:var(--ink);transform:translateX(-8px)}
+
+/* ===== checklist ===== */
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:16px 30px}
+.check{display:flex;align-items:center;gap:16px;font-size:32px;padding:12px 20px;border-radius:18px;border:3px solid var(--ink);background:#fff;text-align:left;line-height:1.5}
+.check .box{width:46px;height:46px;border:3px solid var(--ink);border-radius:10px;flex:0 0 auto;display:grid;place-items:center;font-family:var(--sans);font-size:34px;color:#fff;transition:background .2s}
+.check.on .box{background:var(--ok);border-color:var(--ok)}
+.check.on .box::after{content:"✓";animation:pop .3s}
+.finale{font-size:52px;text-align:center;margin:20px 0 0;opacity:0;transition:opacity .6s,transform .6s;transform:scale(.8)}
+.finale.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 0 封面 -->
+<section class="slide" id="s0" data-title="封面">
+  <div class="sun"></div>
+  <div class="cloud" style="top:120px;width:150px;animation-duration:30s"></div>
+  <div class="cloud" style="top:230px;width:110px;animation-duration:22s;animation-delay:-9s"></div>
+  <h1>我的家鄉</h1>
+  <p class="sub">搭上「作文小火車」，用學過的寫法，寫一󠇢篇四段的作文！</p>
+  <button class="btn main" type="button" data-go="1">🚂 出發！</button>
+  <svg class="town" viewBox="0 0 1600 330" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 210 Q200 150 400 200 T800 190 T1200 200 T1600 180 V330 H0Z" fill="#cfe7b8"/>
+    <g fill="#e9d6b5" stroke="#3a2a1c" stroke-width="4">
+      <rect x="90" y="120" width="120" height="100"/><path d="M80 125 L150 70 L220 125Z" fill="#c94b6d"/>
+      <rect x="1290" y="110" width="150" height="110"/><path d="M1275 115 Q1365 40 1455 115Z" fill="#c4870f"/>
+      <rect x="1340" y="160" width="40" height="60" fill="#7a5a3a"/>
+      <rect x="1080" y="140" width="90" height="80"/><path d="M1070 145 L1125 100 L1180 145Z" fill="#2a9d96"/>
+    </g>
+    <g stroke="#3a2a1c" stroke-width="4"><rect x="290" y="150" width="14" height="70" fill="#7a5a3a"/><circle cx="297" cy="135" r="44" fill="#6fb35a"/><rect x="960" y="160" width="12" height="60" fill="#7a5a3a"/><circle cx="966" cy="148" r="34" fill="#6fb35a"/></g>
+    <rect x="0" y="296" width="1600" height="10" fill="#7a5a3a"/>
+  </svg>
+  <div class="trainwrap" id="coverTrain"></div>
+</section>
+
+<!-- 1 作文小火車 -->
+<section class="slide" id="s1" data-title="作文小火車">
+  <p class="kicker">先看全貌</p>
+  <h2>一󠇢篇作文 ＝ 一󠇡列四節車廂的小火車</h2>
+  <div id="trainBigWrap"></div>
+  <div id="carInfo" class="card"><p class="hint" style="flex:1">👆 點一󠇢節車廂，看看它要載什麼！</p></div>
+</section>
+
+<!-- 2 小地圖 -->
+<section class="slide" id="s2" data-title="家鄉小地圖">
+  <p class="kicker">寫作文以前　先收集材料</p>
+  <h2>想一想：我的家鄉小地圖</h2>
+  <div class="mapgrid" id="mapgrid"></div>
+</section>
+
+<!-- 3 第一段 -->
+<section class="slide" id="s3" data-title="第一段">
+  <p class="kicker"><span class="chip bg1">第一段</span>開頭：用問句引起注意　📖 第十課〈唉呀󠇡！誤會大了〉的「設問」</p>
+  <h2>比一比：哪一󠇡個󠇡開頭，讓你更想讀下去？</h2>
+  <div class="versus">
+    <div class="vs"><b>平平的說</b>我的家鄉是臺南。</div>
+    <div class="vs q" id="vsq" hidden><span class="qmark">?</span><b>用問句說（設問）</b>說到我的家鄉臺南，你會想到什麼？</div>
+  </div>
+  <div style="margin:14px 0 10px"><button class="btn" type="button" id="showQ">看問句的說法 →</button></div>
+  <div class="card" style="flex:1;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><b style="font-size:28px">換你的家鄉：</b><div class="chips" id="townChips"></div></div>
+    <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap"><b style="font-size:28px">有名的是：</b><div class="chips" id="famousChips"></div></div>
+    <p class="live" id="p1live"></p>
+  </div>
+</section>
+
+<!-- 4 第二段 -->
+<section class="slide" id="s4" data-title="第二段">
+  <p class="kicker"><span class="chip bg2">第二段</span>寫家鄉的一󠇡個󠇡地方　📖 第八課的四層寫法</p>
+  <h2>一󠇢層一層，把地方寫得󠇡活起來</h2>
+  <div class="build">
+    <div class="side">
+      <b style="font-size:28px">① 選一󠇡個󠇡地方</b><div class="chips" id="placeChips"></div>
+      <b style="font-size:28px;margin-top:6px">② 一󠇢層一層加上去</b><div class="steps" id="placeSteps"></div>
+      <button class="btn" type="button" id="placeReset" style="margin-top:auto">↺ 重󠇡來</button>
+    </div>
+    <div class="board"><div class="fr" id="placeFrame"></div><p class="para" id="placePara"></p><div class="layers" id="placeLayers"></div></div>
+  </div>
+</section>
+
+<!-- 5 第三段 -->
+<section class="slide" id="s5" data-title="第三段">
+  <p class="kicker"><span class="chip bg3">第三段</span>寫家鄉的一󠇡個人　📖 第九課的四層寫法</p>
+  <h2>把一󠇡個人寫得󠇡好像站在你面前</h2>
+  <div class="build">
+    <div class="side">
+      <b style="font-size:28px">① 選一󠇡個人</b><div class="chips" id="personChips"></div>
+      <b style="font-size:28px;margin-top:6px">② 一󠇢層一層加上去</b><div class="steps" id="personSteps"></div>
+      <button class="btn" type="button" id="personReset" style="margin-top:auto">↺ 重󠇡來</button>
+    </div>
+    <div class="board"><div class="fr" id="personFrame"></div><p class="para" id="personPara"></p><div class="layers" id="personLayers"></div></div>
+  </div>
+</section>
+
+<!-- 6 第四段 -->
+<section class="slide" id="s6" data-title="第四段">
+  <p class="kicker"><span class="chip bg4">第四段</span>結尾：說出心裡的感覺　📖 第十課的「感嘆」＋「不󠇡但……還……」</p>
+  <h2>把第二段和󠇡第三段，接成一󠇡句話</h2>
+  <div class="connect" id="connect"></div>
+  <div style="text-align:center;margin:6px 0 14px"><button class="btn main" type="button" id="joinBtn">🔗 接起來！</button></div>
+  <div class="card" style="flex:1;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><b style="font-size:28px">感嘆詞：</b><div class="chips" id="wowChips"></div><b style="font-size:28px;margin-left:20px">心情：</b><div class="chips" id="moodChips"></div></div>
+    <p class="live" id="p4live"><span class="muted">按「接起來！」看看</span></p>
+  </div>
+</section>
+
+<!-- 7 完整作文 -->
+<section class="slide" id="s7" data-title="完整作文">
+  <p class="kicker">把四節車廂接起來</p>
+  <h2>你剛剛選的，就是一󠇢篇作文！</h2>
+  <div class="legend"><span class="bg1">第一段 開頭</span><span class="bg2">第二段 地方</span><span class="bg3">第三段 人</span><span class="bg4">第四段 結尾</span><span style="color:var(--muted);background:none">👆 點一󠇡句，看它用了什麼寫法</span></div>
+  <div class="essay" id="essay"></div>
+  <div id="techTip"></div>
+</section>
+
+<!-- 8 寫法偵探 -->
+<section class="slide" id="s8" data-title="寫法偵探">
+  <p class="kicker">小挑戰</p>
+  <h2>寫法偵探：這一󠇡句用了什麼寫法？</h2>
+  <div class="qbox" id="quiz"></div>
+</section>
+
+<!-- 9 稿紙 -->
+<section class="slide" id="s9" data-title="抄到稿紙">
+  <p class="kicker">最後一󠇡步</p>
+  <h2>抄到稿紙上：由右往左，由上往下</h2>
+  <div class="gp">
+    <div class="paper" id="paper"></div>
+    <div class="rules" id="rules">
+      <div class="rule">① 題目寫在第一行󠇡，上面<b>空四格</b>。</div>
+      <div class="rule">② 每一󠇡段開頭，<b>空󠇡兩格</b>。</div>
+      <div class="rule">③ 標點符號也要<b>占一󠇢格</b>。</div>
+      <div class="rule">④ 寫完一󠇡段，<b>換一󠇢行󠇡</b>再寫下一󠇡段。</div>
+      <button class="btn main" type="button" id="paperBtn" style="align-self:flex-start">▶ 示範下一󠇡步</button>
+    </div>
+  </div>
+</section>
+
+<!-- 10 檢查 -->
+<section class="slide" id="s10" data-title="寫完檢查">
+  <p class="kicker">交出去以前</p>
+  <h2>寫完檢查：做到了就打勾！</h2>
+  <div class="checks" id="checks"></div>
+  <p class="finale" id="finale">🎉 換你寫囉󠇢！你的家鄉一󠇡定很精彩！</p>
+</section>
+
+<nav id="bar">
+  <button class="nav" id="prev" type="button">← 上一󠇡頁</button>
+  <div id="dots"></div>
+  <span class="foot">© 陽明國小 范雅婷老師 設計｜歡迎教學使用，請勿商用</span>
+  <button class="nav" id="fs" type="button">⛶</button>
+  <button class="nav" id="next" type="button">下一󠇡頁 →</button>
+</nav>
+</div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get(k, d) { try { const v = localStorage.getItem('hometown-' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('hometown-' + k, JSON.stringify(v)); } catch (e) {} } };
+
+/* ---------- 縮放：舞臺固定 1600×900，依視窗等比縮放 ---------- */
+function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900); $('#stage').style.transform = `scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+/* ---------- 火車 SVG ---------- */
+const CARS = [
+  { n: '第一段', t: '開頭', c: 'var(--c1)', s: 'var(--c1s)', ico: '❓', from: '第十課・設問', what: '用一󠇡個󠇡問句，把讀的人拉上車。', fr: '說到我的家鄉＿＿，你會想到什麼？' },
+  { n: '第二段', t: '一󠇡個󠇡地方', c: 'var(--c2)', s: 'var(--c2s)', ico: '🏮', from: '第八課・四層', what: '寫一󠇡個󠇡家鄉的地方：骨架 → 加聲音 → 變成人 → 有用途。', fr: '＿＿的＿＿好＿＿。' },
+  { n: '第三段', t: '一󠇡個人', c: 'var(--c3)', s: 'var(--c3s)', ico: '🧑', from: '第九課・四層', what: '寫一󠇡個󠇡家鄉的人：穿戴 → 譬喻 → 摹寫 → 說話。', fr: '＿＿穿著＿＿，戴著＿＿。' },
+  { n: '第四段', t: '結尾', c: 'var(--c4)', s: 'var(--c4s)', ico: '💗', from: '第十課・感嘆', what: '用「哇！」和「不󠇡但……還……」，把地方和󠇡人接起來，說出心情。', fr: '哇！我的家鄉不󠇡但＿＿，還＿＿！' }
+];
+function trainSVG(w, big) {
+  const carW = 250, gap = 16, locoW = 230, H = 230;
+  const total = locoW + 4 * (carW + gap);
+  let g = '';
+  // 車頭（在最左邊，往左開）
+  g += `<g transform="translate(0,0)">
+    <rect x="20" y="60" width="200" height="120" rx="20" fill="#3a2a1c"/>
+    <rect x="120" y="20" width="90" height="70" rx="12" fill="#3a2a1c"/><rect x="135" y="32" width="60" height="40" rx="8" fill="#ffe9a8"/>
+    <rect x="40" y="25" width="34" height="45" fill="#3a2a1c"/>
+    <circle class="puff" cx="57" cy="18" r="16" fill="#fff"/><circle class="puff p2" cx="57" cy="18" r="16" fill="#fff"/><circle class="puff p3" cx="57" cy="18" r="16" fill="#fff"/>
+    <circle cx="36" cy="120" r="14" fill="#ffd25e"/>
+    <text x="120" y="152" text-anchor="middle" font-size="30" fill="#fff" font-family="Bpmf Zihi Kai Std">作文號</text>
+    ${[60, 170].map(x => `<g class="wheel"><circle cx="${x}" cy="190" r="30" fill="#5b4632" stroke="#3a2a1c" stroke-width="6"/><path d="M${x - 24} 190H${x + 24}M${x} 166V214" stroke="#d8c8ae" stroke-width="5"/></g>`).join('')}
+  </g>`;
+  CARS.forEach((c, i) => {
+    const x = locoW + gap + i * (carW + gap);
+    g += `<line x1="${x - gap - 4}" y1="150" x2="${x + 4}" y2="150" stroke="#3a2a1c" stroke-width="8"/>
+    <g transform="translate(${x},0)"><g class="car" data-car="${i}">
+      <rect class="body" x="0" y="50" width="${carW}" height="130" rx="18" fill="${c.s}" stroke="${c.c}" stroke-width="5"/>
+      <rect x="0" y="50" width="${carW}" height="34" rx="16" fill="${c.c}"/>
+      <text x="${carW / 2}" y="77" text-anchor="middle" font-size="24" fill="#fff" font-family="Bpmf Zihi Kai Std">${c.n}</text>
+      <text x="${carW / 2}" y="132" text-anchor="middle" font-size="44">${c.ico}</text>
+      <text x="${carW / 2}" y="170" text-anchor="middle" font-size="28" fill="#3a2a1c" font-family="Bpmf Zihi Kai Std">${c.t}</text>
+      ${[55, 195].map(xx => `<g class="wheel"><circle cx="${xx}" cy="192" r="24" fill="#5b4632" stroke="#3a2a1c" stroke-width="5"/><path d="M${xx - 18} 192H${xx + 18}M${xx} 174V210" stroke="#d8c8ae" stroke-width="4"/></g>`).join('')}
+    </g></g>`;
+  });
+  return `<svg ${big ? 'id="trainBig"' : ''} viewBox="0 -10 ${total} ${H + 10}" width="${w}" aria-label="作文小火車">${g}</svg>`;
+}
+$('#coverTrain').innerHTML = trainSVG(980, false);
+$('#trainBigWrap').innerHTML = `<div style="animation:trainin2 1.6s cubic-bezier(.2,.8,.3,1) both">${trainSVG(1440, true)}</div><style>@keyframes trainin2{from{transform:translateX(900px)}}</style>`;
+$$('#trainBig .car').forEach(el => el.addEventListener('click', () => {
+  const i = +el.dataset.car, c = CARS[i];
+  $$('#trainBig .car').forEach(x => x.classList.toggle('sel', x === el));
+  $('#carInfo').innerHTML = `<div class="big" style="color:${c.c}">${c.ico} ${c.n}<br><span style="font-size:44px">${c.t}</span></div>
+    <div class="what flyin"><div>${c.what}</div><div class="muted" style="font-size:26px">📖 學過：${c.from}</div><div class="frame">${c.fr.replace(/＿＿/g, '<span class="blank"></span>')}</div></div>`;
+}));
+
+/* ---------- 小地圖 ---------- */
+const MAP = [
+  { k: 'town', ico: '🏠', t: '我的家鄉叫', c: 'var(--c1)', sug: ['臺南', '高雄', '臺北', '花蓮', '臺中'] },
+  { k: 'famous', ico: '⭐', t: '有名的東西󠇡', c: 'var(--c1)', sug: ['好吃的小吃', '古老的廟', '美麗的海邊', '熱鬧的夜市'] },
+  { k: 'place', ico: '📍', t: '想寫的地方', c: 'var(--c2)', sug: ['菜市場', '公園', '夜市', '海邊', '廟口', '老街'] },
+  { k: 'person', ico: '🧑', t: '想寫的人', c: 'var(--c3)', sug: ['賣豆花的阿伯', '早餐店阿姨', '公園的爺爺󠇡', '導護阿姨'] },
+  { k: 'sound', ico: '🔊', t: '聽到的聲音', c: 'var(--c2)', sug: ['叫賣聲', '嘩啦嘩啦', '叮叮噹噹', '滋滋滋', '沙沙沙'] },
+  { k: 'mood', ico: '💗', t: '我的心情', c: 'var(--c4)', sug: ['喜歡', '驕傲', '溫暖', '開心', '想念'] }
+];
+let brain = store.get('brain', {});
+function drawMap() {
+  $('#mapgrid').innerHTML = MAP.map(m => `<div class="mcard" data-k="${m.k}"><h3>${m.ico} ${m.t}</h3>
+    <div class="got">${(brain[m.k] || []).map((w, j) => `<span class="tok" style="background:${m.c}" data-j="${j}" title="點一󠇡下拿掉">${esc(w)}</span>`).join('')}</div>
+    <div class="sug">${m.sug.map(s => `<button type="button" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+    <form><input type="text" maxlength="12" placeholder="自己寫……" aria-label="${m.t}"><button type="submit">加入</button></form></div>`).join('');
+  $$('#mapgrid .mcard').forEach(card => {
+    const k = card.dataset.k;
+    const add = w => { w = w.trim(); if (!w) return; brain[k] = (brain[k] || []).filter(x => x !== w).concat(w).slice(-6); store.set('brain', brain); drawMap(); };
+    card.querySelectorAll('.sug button').forEach(b => b.onclick = () => add(b.dataset.s));
+    card.querySelector('form').onsubmit = e => { e.preventDefault(); add(card.querySelector('input').value); };
+    card.querySelectorAll('.tok').forEach(t => t.onclick = () => { brain[k].splice(+t.dataset.j, 1); store.set('brain', brain); drawMap(); });
+  });
+}
+drawMap();
+
+/* ---------- 共用：目前的選擇（會組成最後的作文） ---------- */
+const S = { town: '臺南', famous: '好吃的小吃', place: 0, person: 0, wow: '哇', mood: 0 };
+function chips(el, list, cur, on) {
+  el.innerHTML = list.map((x, i) => `<button type="button" class="pick${(typeof cur === 'number' ? i === cur : x === cur) ? ' sel' : ''}" data-i="${i}">${esc(x)}</button>`).join('');
+  el.querySelectorAll('.pick').forEach(b => b.onclick = () => { el.querySelectorAll('.pick').forEach(x => x.classList.toggle('sel', x === b)); on(+b.dataset.i); });
+}
+
+/* ---------- 第一段 ---------- */
+$('#showQ').onclick = () => { $('#vsq').hidden = false; $('#vsq').classList.add('flyin'); $('#showQ').hidden = true; };
+const TOWNS = ['臺南', '高雄', '臺北', '花蓮', '臺中'];
+const FAMOUS = ['好吃的小吃', '古老的廟', '美麗的海邊', '熱鬧的夜市'];
+function p1() {
+  $('#p1live').innerHTML = `說到我的家鄉<span class="slot bg1">${esc(S.town)}</span>，你會想到什麼？我的家鄉有<span class="slot bg1">${esc(S.famous)}</span>。`;
+}
+function townList() { const mine = (brain.town || []).filter(x => !TOWNS.includes(x)); return TOWNS.concat(mine); }
+function famousList() { const mine = (brain.famous || []).filter(x => !FAMOUS.includes(x)); return FAMOUS.concat(mine); }
+function initP1() {
+  const tl = townList(), fl = famousList();
+  chips($('#townChips'), tl, S.town, i => { S.town = tl[i]; p1(); });
+  chips($('#famousChips'), fl, S.famous, i => { S.famous = fl[i]; p1(); });
+  p1();
+}
+
+/* ---------- 第二、三段：四層產生器 ---------- */
+const PLACES = [
+  { name: '菜市場', short: '有熱鬧的菜市場', s: ['早上的菜市場好熱鬧。', '叫賣聲「來喔！來喔！」的響個󠇡不停。', '攤子󠇡上的蔬菜好像在比賽，看誰最青翠。', '大家都來這裡買菜，也來這裡聊天。'] },
+  { name: '公園', short: '有涼快的公園', s: ['公園裡的大樹好高大。', '風一󠇢吹，樹葉「沙沙沙」的響。', '大樹好像在對我們揮手，請大家來乘涼。', '大家都來這裡散步、運動。'] },
+  { name: '夜市', short: '有好玩的夜市', s: ['晚上的夜市好熱鬧。', '鐵板「滋滋滋」的響，香味飄得󠇡好遠。', '一󠇢盞盞燈好像在眨眼睛，歡迎大家來玩。', '大家都來這裡吃小吃、玩遊戲。'] },
+  { name: '海邊', short: '有美麗的海邊', s: ['夏天的海邊好涼快。', '海浪「嘩啦嘩啦」的拍打著沙灘。', '浪花好像在跟我玩捉迷藏。', '大家都來這裡撿貝殼、看夕陽。'] }
+];
+const PLACE_L = [['骨架', '＿＿的＿＿好＿＿。'], ['加聲音', '＿＿「＿＿＿」的＿＿。'], ['變成人', '＿＿好像在＿＿＿＿。'], ['有用途', '大家都來這裡＿＿＿＿。']];
+const PEOPLE = [
+  { name: '賣豆花的阿伯', short: '有親切󠇡的賣豆花阿伯', s: ['市場口賣豆花的阿伯，穿著白色的圍裙，戴著一󠇢頂舊草帽。', '阿伯的豆花，像雲那麼軟。', '他把豆花倒進碗裡，「咚！」再淋上甜甜的糖水。', '阿伯露󠇡出太陽般燦爛的笑容，說：「慢慢吃，小心燙！」'] },
+  { name: '早餐店阿姨', short: '有熱心的早餐店阿姨', s: ['巷口早餐店的阿姨，穿著粉紅色的圍裙，戴著一󠇢頂白帽子󠇡。', '她煎的蛋餅，像太陽那麼圓。', '鍋鏟「鏘鏘鏘」的翻來翻去，一󠇡下子󠇡就做好了。', '阿姨露󠇡出花朵般甜美的笑容，說：「早安！上學加油喔！」'] },
+  { name: '公園的爺爺󠇡', short: '有愛運動的爺爺󠇡', s: ['公園裡的爺爺󠇡，穿著藍色的運動服，戴著一󠇢頂鴨舌帽。', '爺爺󠇡的頭髮，像雪那麼白。', '他慢慢的打太極拳，手「咻——」的畫了一󠇡個󠇡大圓。', '爺爺󠇡露󠇡出陽光般溫暖的笑容，說：「小朋友，一󠇢起來運動吧！」'] },
+  { name: '導護阿姨', short: '有溫柔的導護阿姨', s: ['學校門口的導護阿姨，穿著螢光背心，戴著白手套。', '她的哨聲，像小鳥的歌聲那麼響亮。', '她舉起小旗子󠇡，「嗶——」車子󠇡都停下來了。', '阿姨露󠇡出春天般溫柔的笑容，說：「慢慢走，注意安全！」'] }
+];
+const PERSON_L = [['穿戴', '＿＿穿著＿＿，戴著＿＿。'], ['譬喻', '＿＿的＿＿，像＿＿那麼＿＿。'], ['摹寫', '寫出他的動作和󠇡聲音：「＿＿」'], ['說話', '＿＿露󠇡出＿＿般＿＿的笑容，說：「＿＿」']];
+
+function builder(cfg) {
+  let lv = 0, busy = false;
+  const st = { cfg };
+  function frameText(i) { return i < cfg.L.length ? `下一󠇢層「${cfg.L[i][0]}」的句型：<span style="color:var(--ink)">${cfg.L[i][1]}</span>` : '✨ 四層都完成了！念念看，是不󠇡是比只有骨架更生動？'; }
+  function draw() {
+    const data = cfg.list[S[cfg.key]];
+    $(cfg.steps).innerHTML = cfg.L.map(([n], i) => `<button type="button" class="step${i < lv ? ' done' : ''}${i === lv ? ' next' : ''}" data-i="${i}" ${i !== lv ? 'disabled' : ''}><span class="n" style="background:${cfg.color}">${i + 1}</span>${i < lv ? '✓ ' : ''}${n}</button>`).join('');
+    $(cfg.steps).querySelectorAll('.step').forEach(b => b.onclick = add);
+    $(cfg.frame).innerHTML = frameText(lv);
+    $(cfg.layers).innerHTML = cfg.L.map(([n], i) => `<span class="layer${i < lv ? ' on' : ''}" style="${i < lv ? 'background:' + cfg.color : ''}">${n}</span>`).join('');
+  }
+  function add() {
+    if (busy || lv >= cfg.L.length) return;
+    busy = true;
+    const data = cfg.list[S[cfg.key]], text = data.s[lv], name = cfg.L[lv][0];
+    const span = document.createElement('span'); span.className = 'sen new typing'; $(cfg.para).appendChild(span);
+    const chars = [...text]; let k = 0;
+    const iv = setInterval(() => {
+      span.textContent = chars.slice(0, ++k).join('');
+      if (k >= chars.length) {
+        clearInterval(iv); span.classList.remove('typing');
+        const tg = document.createElement('span'); tg.className = 'tagfly'; tg.style.background = cfg.color; tg.textContent = name; span.after(tg);
+        lv++; busy = false; draw();
+      }
+    }, 70);
+    lv = lv; // 打字中先不前進
+    $(cfg.steps).querySelectorAll('.step').forEach(b => b.disabled = true);
+  }
+  function reset() { lv = 0; busy = false; $(cfg.para).innerHTML = ''; draw(); }
+  chips($(cfg.chips), cfg.list.map(x => x.name), S[cfg.key], i => { S[cfg.key] = i; reset(); });
+  $(cfg.reset).onclick = reset;
+  reset();
+  return { reset };
+}
+builder({ key: 'place', list: PLACES, L: PLACE_L, color: 'var(--c2)', chips: '#placeChips', steps: '#placeSteps', reset: '#placeReset', frame: '#placeFrame', para: '#placePara', layers: '#placeLayers' });
+builder({ key: 'person', list: PEOPLE, L: PERSON_L, color: 'var(--c3)', chips: '#personChips', steps: '#personSteps', reset: '#personReset', frame: '#personFrame', para: '#personPara', layers: '#personLayers' });
+
+/* ---------- 第四段 ---------- */
+const WOWS = ['哇', '啊', '真棒'];
+const MOODS = ['我愛我的家鄉。', '我以我的家鄉為榮。', '歡迎你來我的家鄉玩！'];
+let joined = false;
+function p4() {
+  if (!joined) return;
+  $('#p4live').innerHTML = `<span class="slot bg4">${S.wow}！</span>我的家鄉不󠇡但<span class="slot bg2">${PLACES[S.place].short}</span>，還<span class="slot bg3">${PEOPLE[S.person].short}</span>！<span class="slot bg4">${MOODS[S.mood]}</span>`;
+}
+function initP4() {
+  joined = false;
+  $('#connect').innerHTML = `<div class="blob bg2">📍 第二段<br>${PLACES[S.place].name}</div><div class="plus">＋</div><div class="blob bg3">🧑 第三段<br>${PEOPLE[S.person].name}</div>`;
+  $('#p4live').innerHTML = '<span class="muted">按「接起來！」看看</span>';
+  chips($('#wowChips'), WOWS, S.wow, i => { S.wow = WOWS[i]; p4(); });
+  chips($('#moodChips'), MOODS, S.mood, i => { S.mood = i; p4(); });
+}
+$('#joinBtn').onclick = () => { joined = true; p4(); $('#p4live').classList.remove('flyin'); void $('#p4live').offsetWidth; $('#p4live').classList.add('flyin'); };
+
+/* ---------- 完整作文 ---------- */
+let essayTimers = [];
+function initEssay() {
+  essayTimers.forEach(clearTimeout); essayTimers = [];
+  const pl = PLACES[S.place], pe = PEOPLE[S.person];
+  const paras = [
+    [['設問', 1, `說到我的家鄉${S.town}，你會想到什麼？`], ['介紹', 1, `我的家鄉有${S.famous}。`]],
+    pl.s.map((t, i) => [PLACE_L[i][0], 2, t]),
+    pe.s.map((t, i) => [PERSON_L[i][0], 3, t]),
+    [['感嘆＋不󠇡但……還……', 4, `${S.wow}！我的家鄉不󠇡但${pl.short}，還${pe.short}！`], ['心情', 4, MOODS[S.mood]]]
+  ];
+  const TIP = { '設問': '用問句開頭，讓讀的人先想一想（第十課）', '介紹': '接著說出家鄉有名的東西󠇡', '骨架': '「誰／哪裡＋好＋怎樣」的骨架句（第八課）', '加聲音': '寫出聽到的聲音，好像真的在現場（第八課）', '變成人': '把東西󠇡寫得󠇡像人一󠇡樣會動、會說（第八課）', '有用途': '說出這個󠇡地方讓大家可以做什麼（第八課）', '穿戴': '先寫他穿什麼、戴什麼（第九課）', '譬喻': '用「像……那麼……」比一比（第九課）', '摹寫': '寫出他的動作和󠇡聲音（第九課）', '說話': '寫出他的笑容和󠇡說的話（第九課）', '感嘆＋不󠇡但……還……': '用「哇！」說出驚喜，再用「不󠇡但……還……」接起地方和󠇡人（第十課）', '心情': '最後說出自己的心情' };
+  $('#essay').innerHTML = `<h3>我的家鄉</h3>` + paras.map(p => `<p>${p.map(([tag, c, t]) => `<span class="sen" data-tag="${esc(tag)}" data-c="${c}">${esc(t)}</span>`).join('')}</p>`).join('');
+  $('#techTip').innerHTML = '';
+  $$('#essay p').forEach((p, i) => essayTimers.push(setTimeout(() => p.classList.add('show'), 400 + i * 900)));
+  $$('#essay .sen').forEach(s => s.onclick = () => {
+    $$('#essay .sen').forEach(x => { x.classList.remove('lit'); x.style.background = ''; });
+    s.classList.add('lit'); s.style.background = `var(--c${s.dataset.c})`;
+    $('#techTip').innerHTML = `<span class="tagfly" style="background:var(--c${s.dataset.c});font-size:24px">${esc(s.dataset.tag)}</span> ${esc(TIP[s.dataset.tag] || '')}`;
+  });
+}
+
+/* ---------- 寫法偵探 ---------- */
+const QUIZ = [
+  { s: '說到夜市，你會想到什麼？', a: '設問', o: ['設問', '譬喻', '加聲音', '說話'] },
+  { s: '海浪「嘩啦嘩啦」的拍打著沙灘。', a: '加聲音', o: ['變成人', '加聲音', '穿戴', '設問'] },
+  { s: '路燈好像在眨眼睛，跟我說晚安。', a: '變成人', o: ['有用途', '譬喻', '變成人', '說話'] },
+  { s: '奶奶󠇡的頭髮，像雪那麼白。', a: '譬喻', o: ['譬喻', '加聲音', '設問', '有用途'] },
+  { s: '阿伯穿著白圍裙，戴著舊草帽。', a: '穿戴', o: ['說話', '穿戴', '變成人', '感嘆'] },
+  { s: '哇！我的家鄉不󠇡但有美麗的海，還有好吃的魚！', a: '不󠇡但……還……', o: ['設問', '譬喻', '不󠇡但……還……', '穿戴'] }
+];
+let qi = 0, qscore = 0, qlock = false;
+function drawQuiz() {
+  if (qi >= QUIZ.length) {
+    $('#quiz').innerHTML = `<div class="qsen">🕵️ 偵探任務完成！<br>你答對了 <b style="font-size:64px;color:var(--ok)">${qscore}</b> / ${QUIZ.length} 題</div><button class="btn main" type="button" id="qAgain">再玩一󠇡次</button>`;
+    $('#qAgain').onclick = () => { qi = 0; qscore = 0; drawQuiz(); };
+    if (qscore >= 5) confetti();
+    return;
+  }
+  const q = QUIZ[qi]; qlock = false;
+  $('#quiz').innerHTML = `<div class="qtop"><span>第 ${qi + 1} / ${QUIZ.length} 題</span><span class="stars">${'⭐'.repeat(qscore)}</span></div>
+    <div class="qsen flyin">${esc(q.s)}</div><div class="opts">${q.o.map(o => `<button type="button" class="opt">${esc(o)}</button>`).join('')}</div><div class="qfb"></div>`;
+  $$('#quiz .opt').forEach(b => b.onclick = () => {
+    if (qlock) return;
+    const ok = b.textContent === q.a;
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (ok) { qlock = true; qscore += $$('#quiz .opt.wrong').length ? 0 : 1; $('#quiz .qfb').innerHTML = '答對了！👏'; setTimeout(() => { qi++; drawQuiz(); }, 1200); }
+    else $('#quiz .qfb').innerHTML = '再想想看～';
+  });
+}
+function confetti() {
+  const cols = ['#c94b6d', '#c4870f', '#2a9d96', '#5468c9', '#ffc94a'];
+  for (let i = 0; i < 60; i++) {
+    const d = document.createElement('div'); d.className = 'confetti';
+    d.style.left = Math.random() * 1600 + 'px'; d.style.background = cols[i % 5]; d.style.animationDelay = Math.random() * .6 + 's';
+    $('#stage').appendChild(d); setTimeout(() => d.remove(), 2600);
+  }
+}
+
+/* ---------- 稿紙示範（直式：由右往左） ---------- */
+const PROWS = 10, PCOLS = 9;
+let pstep = 0, ptimers = [];
+const PAPER_PLAN = () => {
+  // 每一󠇢欄的內容：null 代表空󠇡格標記（黃色斜線）
+  const t = S.town;
+  return [
+    { rule: 0, col: 0, cells: ['□', '□', '□', '□', ...'我的家鄉'] },
+    { rule: 1, col: 1, cells: ['□', '□', ...'說到我的家鄉'] },
+    { rule: 2, col: 2, cells: [...(t + '，你會想到什麼？')] },
+    { rule: 3, col: 3, cells: ['□', '□', ...'早上的菜市場好'] }
+  ];
+};
+function drawPaper() {
+  $('#paper').innerHTML = Array.from({ length: PCOLS }, (_, c) => `<div class="gcol">${Array.from({ length: PROWS }, (_, r) => `<div class="gcell" data-c="${c}" data-r="${r}"></div>`).join('')}</div>`).join('');
+}
+function initPaper() { ptimers.forEach(clearTimeout); ptimers = []; pstep = 0; drawPaper(); $$('#rules .rule').forEach(r => r.classList.remove('on')); $('#paperBtn').disabled = false; $('#paperBtn').textContent = '▶ 示範下一󠇡步'; }
+$('#paperBtn').onclick = () => {
+  const plan = PAPER_PLAN();
+  if (pstep >= plan.length) { initPaper(); return; }
+  const p = plan[pstep];
+  $$('#rules .rule').forEach((r, i) => r.classList.toggle('on', i === p.rule));
+  p.cells.slice(0, PROWS).forEach((ch, r) => ptimers.push(setTimeout(() => {
+    const cell = document.querySelector(`.gcell[data-c="${p.col}"][data-r="${r}"]`);
+    if (ch === '□') cell.classList.add('mark'); else cell.innerHTML = `<span class="ch">${esc(ch)}</span>`;
+  }, r * 160)));
+  pstep++;
+  $('#paperBtn').textContent = pstep >= plan.length ? '↺ 重󠇡新示範' : '▶ 示範下一󠇡步';
+};
+
+/* ---------- 檢查清單 ---------- */
+const CHECKS = ['四段都寫完了', '第一段用問句開頭', '第二段寫出了聲音', '第二段有「好像在」', '第三段有「像……那麼……」', '第三段寫出人說的話', '第四段有「不󠇡但……還……」', '念一󠇡遍給自己聽，很順'];
+function initChecks() {
+  $('#checks').innerHTML = CHECKS.map(c => `<button type="button" class="check"><span class="box"></span>${c}</button>`).join('');
+  $('#finale').classList.remove('show');
+  $$('#checks .check').forEach(b => b.onclick = () => {
+    b.classList.toggle('on');
+    const all = $$('#checks .check.on').length === CHECKS.length;
+    $('#finale').classList.toggle('show', all);
+    if (all) confetti();
+  });
+}
+
+/* ---------- 換頁 ---------- */
+const slides = $$('.slide');
+let cur = 0;
+const ENTER = { 3: initP1, 6: initP4, 7: initEssay, 8: () => { qi = 0; qscore = 0; drawQuiz(); }, 9: initPaper, 10: initChecks };
+$('#dots').innerHTML = slides.map((s, i) => `<button type="button" aria-label="${s.dataset.title}" title="${s.dataset.title}"></button>`).join('');
+function go(n) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  slides.forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('back', i < n); });
+  $$('#dots button').forEach((d, i) => d.classList.toggle('on', i === n));
+  $('#prev').disabled = n === 0; $('#next').disabled = n === slides.length - 1;
+  if (n === 2) drawMap();
+  if (ENTER[n] && n !== cur) ENTER[n]();
+  if (ENTER[n] && n === cur && !go.started) ENTER[n]();
+  cur = n; go.started = true;
+  try { history.replaceState(null, '', '#' + (n + 1)); } catch (e) {}
+}
+$$('#dots button').forEach((d, i) => d.onclick = () => go(i));
+$('#prev').onclick = () => go(cur - 1);
+$('#next').onclick = () => go(cur + 1);
+$$('[data-go]').forEach(b => b.onclick = () => go(+b.dataset.go));
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown') go(cur + 1);
+  if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(cur - 1);
+});
+let tx = null;
+$('#stage').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+$('#stage').addEventListener('touchend', e => {
+  if (tx === null) return; const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 90 && !e.target.closest('.mcard,.board,.essay,input')) go(cur + (dx < 0 ? 1 : -1));
+});
+$('#fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+const start = parseInt(location.hash.slice(1), 10);
+go(Number.isFinite(start) ? start - 1 : 0);
+</script>
+</body>
+</html>
