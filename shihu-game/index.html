@@ -220,6 +220,16 @@ cv.addEventListener('pointerup', e => {
 
 /* ---------- 畫圖工具 ---------- */
 let shake = 0;
+const IMG = {};
+['car-blue', 'car-red', 'car-yellow', 'car-green', 'truck', 'scooter', 'bg-road'].forEach(k => { IMG[k] = new Image(); IMG[k].src = k + (k === 'bg-road' ? '.jpg' : '.png'); });
+const VEH = { 'car-blue': { h: 84, fb: '🚙' }, 'car-red': { h: 84, fb: '🚗' }, 'car-yellow': { h: 84, fb: '🚕' }, 'car-green': { h: 84, fb: '🚗' }, truck: { h: 96, fb: '🚚' }, scooter: { h: 92, fb: '🛵' } };
+const ready = k => IMG[k] && IMG[k].complete && IMG[k].naturalWidth;
+function vehW(k) { return ready(k) ? VEH[k].h * IMG[k].naturalWidth / IMG[k].naturalHeight / CELL : 1; }
+function vehicle(k, x, y, flip) {
+  if (!ready(k)) return emoji(VEH[k].fb, x, y, 80, !flip);
+  const h = VEH[k].h, w = h * IMG[k].naturalWidth / IMG[k].naturalHeight;
+  cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1); cx.drawImage(IMG[k], -w / 2, -h / 2, w, h); cx.restore();
+}
 function emoji(t, x, y, size, flip) {
   cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1);
   cx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, 0, 0); cx.restore();
@@ -248,13 +258,13 @@ const COLS = 11, ROWS = 7, CELL = 108, OX = 90, OY = 96;
 const cellX = c => OX + c * CELL + CELL / 2, cellY = r => OY + r * CELL + CELL / 2;
 function Road() {
   const lanes = [
-    { r: 1, dir: 1, sp: 95, cars: ['🚗', '🚙'], gap: 4.6 },
-    { r: 2, dir: -1, sp: 125, cars: ['🚕', '🚗'], gap: 5.0 },
-    { r: 3, dir: 1, sp: 75, cars: ['🚚', '🚌'], gap: 5.6, big: true },
-    { r: 4, dir: -1, sp: 150, cars: ['🛵', '🚗'], gap: 5.2 },
-    { r: 5, dir: 1, sp: 110, cars: ['🚙', '🚕'], gap: 4.6 }
+    { r: 1, dir: 1, sp: 95, cars: ['car-red', 'car-blue'], gap: 4.6 },
+    { r: 2, dir: -1, sp: 125, cars: ['car-yellow', 'car-green'], gap: 5.0 },
+    { r: 3, dir: 1, sp: 75, cars: ['truck', 'car-blue'], gap: 5.6 },
+    { r: 4, dir: -1, sp: 150, cars: ['scooter', 'car-red'], gap: 5.2 },
+    { r: 5, dir: 1, sp: 110, cars: ['car-green', 'car-yellow'], gap: 4.6 }
   ];
-  lanes.forEach(L => { L.items = []; const span = COLS * CELL; let x = Math.random() * CELL; while (x < span) { L.items.push({ x, e: L.cars[L.items.length % 2], w: L.big ? 1.7 : 1 }); x += CELL * (L.gap + Math.random() * 1.5); } });
+  lanes.forEach(L => { L.items = []; const span = COLS * CELL; let x = Math.random() * CELL; while (x < span) { L.items.push({ x, e: L.cars[L.items.length % 2], w: 1 }); x += CELL * (L.gap + Math.random() * 1.5); } });
   const S = { c: 5, r: 6, px: cellX(5), py: cellY(6), saved: 0, inv: 0 };
   return {
     pad: 'all',
@@ -277,21 +287,22 @@ function Road() {
     },
     draw() {
       // 田野、山林、馬路
-      cx.fillStyle = '#2f6f45'; cx.fillRect(OX, OY, COLS * CELL, CELL);
+      const bgOk = ready('bg-road');
+      if (bgOk) cx.drawImage(IMG['bg-road'], OX, OY, COLS * CELL, ROWS * CELL);
+      else { cx.fillStyle = '#2f6f45'; cx.fillRect(OX, OY, COLS * CELL, CELL);
       for (let i = 0; i < COLS; i++) emoji(i % 3 === 1 ? '🌳' : '🌲', cellX(i), cellY(0), 74);
-      label('山林', OX - 46, cellY(0), 30, '#2f6f45');
       cx.fillStyle = '#9ccf7a'; cx.fillRect(OX, cellY(6) - CELL / 2, COLS * CELL, CELL);
       for (let i = 0; i < COLS; i += 2) emoji('🌾', cellX(i), cellY(6) + 26, 34);
-      label('田野', OX - 46, cellY(6), 30, '#4f7f2a');
       cx.fillStyle = '#555b61'; cx.fillRect(OX, OY + CELL, COLS * CELL, CELL * 5);
       cx.strokeStyle = '#f2f2f2'; cx.lineWidth = 5; cx.setLineDash([36, 28]);
       for (let r = 2; r <= 5; r++) { cx.beginPath(); cx.moveTo(OX, OY + r * CELL); cx.lineTo(OX + COLS * CELL, OY + r * CELL); cx.stroke(); }
-      cx.setLineDash([]);
+      cx.setLineDash([]); }
+      label('山林', OX - 46, cellY(0), 30, '#2f6f45'); label('田野', OX - 46, cellY(6), 30, '#4f7f2a');
       // 石虎出沒告示牌
       rr(OX + COLS * CELL + 14, cellY(3) - 70, 120, 140, 14); cx.fillStyle = '#ffd54a'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke();
       catHead(OX + COLS * CELL + 74, cellY(3) - 20, 62); label('石虎出沒', OX + COLS * CELL + 74, cellY(3) + 28, 22); label('請減速', OX + COLS * CELL + 74, cellY(3) + 54, 22, '#d8443a');
       cx.save(); cx.beginPath(); cx.rect(OX, OY, COLS * CELL, ROWS * CELL); cx.clip();
-      lanes.forEach(L => L.items.forEach(it => emoji(it.e, OX + it.x + it.w * CELL / 2, cellY(L.r), L.big ? 96 : 80, L.dir > 0)));
+      lanes.forEach(L => L.items.forEach(it => { it.w = vehW(it.e); vehicle(it.e, OX + it.x + it.w * CELL / 2, cellY(L.r) - 2, L.dir < 0); }));
       cx.restore();
       if (S.inv > 1.2) cat(S.px, S.py, 92, 1, 'hurt'); else if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) cat(S.px, S.py, 92);
     }
