@@ -371,13 +371,16 @@ function Trap() {
   const start = [5, 6], goal = [5, 0];
   let traps;
   const key = (c, r) => c + ',' + r;
-  function pathOk(set) {
-    const q = [start], seen = new Set([key(...start)]);
-    while (q.length) { const [c, r] = q.shift(); if (c === goal[0] && r === goal[1]) return true;
-      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr, k = key(nc, nr); if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS || seen.has(k) || set.has(k) || (nr === 0 && nc !== goal[0])) continue; seen.add(k); q.push([nc, nr]); } }
-    return false;
+  function pathLen(set) { // 最短路徑步數；走不到回傳 -1
+    const q = [[start[0], start[1], 0]], seen = new Set([key(...start)]);
+    while (q.length) { const [c, r, d] = q.shift(); if (c === goal[0] && r === goal[1]) return d;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr, k = key(nc, nr); if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS || seen.has(k) || set.has(k) || (nr === 0 && nc !== goal[0])) continue; seen.add(k); q.push([nc, nr, d + 1]); } }
+    return -1;
   }
-  do { traps = new Set(); while (traps.size < 17) { const c = Math.floor(Math.random() * COLS), r = 1 + Math.floor(Math.random() * 5); if (Math.abs(c - 5) + Math.abs(r - 6) < 2) continue; traps.add(key(c, r)); } } while (!pathOk(traps));
+  // 一定走得到，而且不能直直走回家：最短路要繞路（至少 10 步，直線只要 6 步）
+  let tries = 0, need = 10;
+  do { traps = new Set(); while (traps.size < 20) { const c = Math.floor(Math.random() * COLS), r = 1 + Math.floor(Math.random() * 5); if (Math.abs(c - 5) + Math.abs(r - 6) < 2) continue; traps.add(key(c, r)); }
+    if (++tries % 300 === 0 && need > 8) need--; } while (pathLen(traps) < need);
   const S = { c: start[0], r: start[1], px: cellX(start[0]), py: cellY(start[1]), show: 5, pre: 2.2, shown: new Set(), snap: 0 };
   const leaves = Array.from({ length: COLS * ROWS }, () => Math.random());
   return {
