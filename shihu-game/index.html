@@ -47,7 +47,9 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 .card .big.ghost{background:#fff;color:var(--ink)}
 .card .row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
 .map{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:nowrap}
-.map .st{width:170px;padding:10px 6px;border-radius:22px;border:4px solid var(--ink);background:#fff;font-size:27px;line-height:1.5}
+.map .st img{width:100%;height:150px;object-fit:cover;object-position:center 55%;border-radius:14px;display:block;margin-bottom:4px;border:3px solid var(--ink)}
+.ico{height:1.15em;vertical-align:-.25em}
+.map .st{width:200px;padding:8px 8px 4px;border-radius:22px;border:4px solid var(--ink);background:#fff;font-size:27px;line-height:1.5}
 .map .st .e{font-size:52px;display:block}
 .map .st.done{background:#dff2d4}
 .map .st.now{background:#fff3c4;animation:bob 1.2s ease-in-out infinite}
@@ -109,11 +111,11 @@ const CAT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
 const catImg = new Image(); catImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAT_SVG);
 
 /* ---------- 共用狀態 ---------- */
-const TRAP_ICON = '<img src="trap.png" alt="夾子" style="height:1.1em;vertical-align:middle">';
+const TRAP_ICON = '<img src="trap.png" alt="夾子" class="ico">';
 const LEVELS = [
-  { key: 'road', name: '第一關：過馬路', e: '🚗', short: '躲車子' },
-  { key: 'trap', name: '第二關：穿過山林', e: TRAP_ICON, short: '躲夾子' },
-  { key: 'food', name: '第三關：找食物', e: '🍗', short: '吃對食物' }
+  { key: 'road', name: '第一關：過馬路', pic: 'p1.jpg', short: '躲車子' },
+  { key: 'trap', name: '第二關：穿過山林', pic: 'p2.jpg', short: '躲夾子' },
+  { key: 'food', name: '第三關：找食物', pic: 'p3.jpg', short: '吃對食物' }
 ];
 const G = { lv: 0, stars: [0, 0, 0], lives: 3, mode: 'menu', hits: 0 };
 let level = null;
@@ -126,7 +128,7 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 function showCard(html, cls) { $('#card').innerHTML = html; $('#ov').className = 'ov' + (cls ? ' ' + cls : ''); $('#ov').hidden = false; }
 function hideCard() { $('#ov').hidden = true; }
 function mapHtml() {
-  return `<div class="map">${LEVELS.map((l, i) => `<div class="st ${G.stars[i] ? 'done' : i === G.lv ? 'now' : ''}"><span class="e">${l.e}</span>${l.short}<br>${G.stars[i] ? '⭐'.repeat(G.stars[i]) : '　'}</div><span class="ar">→</span>`).join('')}<div class="st ${G.stars.every(x => x) ? 'done' : ''}"><span class="e">🏡</span>回到家</div></div>`;
+  return `<div class="map">${LEVELS.map((l, i) => `<div class="st ${G.stars[i] ? 'done' : i === G.lv ? 'now' : ''}"><img src="${l.pic}" alt="">${l.short}<br>${G.stars[i] ? '⭐'.repeat(G.stars[i]) : '　'}</div><span class="ar">→</span>`).join('')}<div class="st ${G.stars.every(x => x) ? 'done' : ''}"><img src="den.jpg" alt="">回到家<br>　</div></div>`;
 }
 
 /* ---------- 封面 ---------- */
@@ -136,15 +138,15 @@ function home() {
     <p>小石虎要回到山林裡的家，可是路上好危險！<br>請你幫幫牠，平安通過三個關卡。</p>
     ${mapHtml()}
     <p class="quote">「我的家人和好友在穿越馬路時，被車撞倒了；穿過山林時，被可怕的夾子夾傷了；享用『雞肉沙西米』時，被毒死了……。」──〈石虎的告白〉</p>
-    <button class="big" type="button" id="goBtn">🐾 出發！</button>`, 'cover');
+    <button class="big" type="button" id="goBtn">出發！</button>`);
   $('#goBtn').onclick = () => intro(G.stars.findIndex(x => !x) < 0 ? 0 : G.stars.findIndex(x => !x));
 }
 
 /* ---------- 關卡說明 ---------- */
 const INTRO = [
-  () => `<h2>🚗 第一關：過馬路</h2><p>石虎晚上要出門找食物，可是田野中間有好多條馬路。看準車子的空隙，帶<b>兩隻</b>小石虎走到對面的山林！</p><p>按 ▲▼◀▶（或在畫面上滑一滑）移動。被車子碰到會少一顆心。</p>`,
+  () => `<h2><img src="car-red.png" alt="" class="ico"> 第一關：過馬路</h2><p>石虎晚上要出門找食物，可是田野中間有好多條馬路。看準車子的空隙，帶<b>兩隻</b>小石虎走到對面的山林！</p><p>按 ▲▼◀▶（或在畫面上滑一滑）移動。被車子碰到會少一顆心。</p>`,
   () => `<h2>${TRAP_ICON} 第二關：穿過山林</h2><p>山林裡藏著可怕的捕獸夾！一開始夾子會出現 <b>5 秒</b>，請記住它們在哪裡，等樹葉蓋上以後，帶石虎走到上面的家。</p><p>踩到夾子會少一顆心，那個夾子就會露出來。</p>`,
-  () => `<h2>🍗 第三關：找食物</h2><p>天上掉下好多食物！按 ◀▶ 移動，接住石虎真正的食物，小心有毒的雞肉，吃到會少一顆心。接到 <b>12 個</b>就過關！</p>
+  () => `<h2><img src="food-mouse.png" alt="" class="ico"> 第三關：找食物</h2><p>天上掉下好多食物！按 ◀▶ 移動，接住石虎真正的食物，小心有毒的雞肉，吃到會少一顆心。接到 <b>12 個</b>就過關！</p>
      <div class="legend"><div class="ok">可以吃 ✅<br><span class="em"><img src="food-bird.png" alt="小鳥"><img src="food-frog.png" alt="青蛙"><img src="food-fish.png" alt="魚"><img src="food-mouse.png" alt="老鼠"></span></div><div class="bad">有毒，別吃 ❌<br><span class="em"><img src="food-poison.png" alt="有毒的雞肉"></span><br>（有毒的雞肉）</div></div>`
 ];
 function intro(i) {
@@ -162,7 +164,7 @@ function hit(msg) {
 }
 function lose() {
   setPad('none');
-  showCard(`<img class="hero sad" src="cat-hurt.png" alt=""><h2>😿 小石虎受傷了</h2><p>別灰心，再試一次！<br>${LEVELS[G.lv].key === 'road' ? '小提醒：等車子過去再走。' : LEVELS[G.lv].key === 'trap' ? '小提醒：夾子出現的時候，先說出它們在哪幾排。' : '小提醒：看清楚，有骷髏頭的就是有毒的雞肉。'}</p>
+  showCard(`<img class="hero sad" src="cat-hurt.png" alt=""><h2>小石虎受傷了</h2><p>別灰心，再試一次！<br>${LEVELS[G.lv].key === 'road' ? '小提醒：等車子過去再走。' : LEVELS[G.lv].key === 'trap' ? '小提醒：夾子出現的時候，先說出它們在哪幾排。' : '小提醒：看清楚，有骷髏頭的就是有毒的雞肉。'}</p>
     <div class="row"><button class="big ghost" type="button" id="bkBtn">回地圖</button><button class="big" type="button" id="rtBtn">再試一次</button></div>`);
   $('#bkBtn').onclick = home; $('#rtBtn').onclick = () => start(G.lv);
 }
@@ -175,8 +177,8 @@ function win() {
   G.mode = 'win'; SFX.win(); setPad('none');
   const st = Math.max(1, 3 - G.hits); G.stars[G.lv] = Math.max(G.stars[G.lv], st);
   const next = G.stars.findIndex(x => !x);
-  showCard(`<img class="hero" src="${G.lv === 2 ? 'cat-eat' : 'cat-happy'}.png" alt=""><h2>🎉 ${LEVELS[G.lv].name} 過關！</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
-    <p class="quote">🐾 石虎小知識：${LESSON[G.lv]}</p>
+  showCard(`<img class="hero" src="${G.lv === 2 ? 'cat-eat' : 'cat-happy'}.png" alt=""><h2>${LEVELS[G.lv].name} 過關！</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    <p class="quote">石虎小知識：${LESSON[G.lv]}</p>
     <div class="row"><button class="big ghost" type="button" id="rtBtn">再玩一次</button>${next >= 0 ? `<button class="big" type="button" id="nxBtn">下一關 →</button>` : `<button class="big" type="button" id="endBtn">🏡 回家囉！</button>`}</div>`);
   $('#rtBtn').onclick = () => start(G.lv);
   if (next >= 0) $('#nxBtn').onclick = () => intro(next); else $('#endBtn').onclick = ending;
@@ -185,8 +187,8 @@ function win() {
 function ending() {
   G.mode = 'menu'; setPad('none'); hud();
   const total = G.stars.reduce((a, b) => a + b, 0);
-  showCard(`<img class="hero" src="cat-happy.png" alt=""><h1>🏡 小石虎平安回家了！</h1><div class="stars">${'⭐'.repeat(total)}</div><p>你一共得到 <b>${total}</b> 顆星，是石虎的好朋友！</p>
-    <ul class="tips"><li>🚗 經過石虎出沒的路段，請大人<b>慢慢開</b>。</li><li>${TRAP_ICON} <b>別放捕獸夾</b>，讓石虎安心走路。</li><li>☠️ <b>別用毒餌</b>，支持友善土地的農夫。</li></ul>
+  showCard(`<img class="hero" src="cat-happy.png" alt=""><h1>小石虎平安回家了！</h1><div class="stars">${'⭐'.repeat(total)}</div><p>你一共得到 <b>${total}</b> 顆星，是石虎的好朋友！</p>
+    <ul class="tips"><li><img src="car-red.png" alt="" class="ico"> 經過石虎出沒的路段，請大人<b>慢慢開</b>。</li><li>${TRAP_ICON} <b>別放捕獸夾</b>，讓石虎安心走路。</li><li><img src="food-poison.png" alt="" class="ico"> <b>別用毒餌</b>，支持友善土地的農夫。</li></ul>
     <p class="quote">「人類呀！你們可以把原來的家園還給我們嗎？」</p>
     <div class="row"><button class="big" type="button" id="agBtn">再玩一次</button></div>`);
   $('#agBtn').onclick = () => { G.stars = [0, 0, 0]; home(); };
@@ -418,8 +420,8 @@ function loop(t) {
   requestAnimationFrame(loop);
 }
 function drawIdle(s) {
-  cx.fillStyle = '#cfe8c4'; cx.fillRect(0, 64, W, H);
-  for (let i = 0; i < 16; i++) emoji(i % 2 ? '🌳' : '🌲', 50 + i * 100, 820 + Math.sin(s + i) * 4, 96);
+  if (ready('bg-night')) cx.drawImage(IMG['bg-night'], 0, 64, W, H - 64);
+  else { cx.fillStyle = '#cfe8c4'; cx.fillRect(0, 64, W, H); }
   face = 1; cat(200 + ((s * 120) % 1400), 700 + Math.abs(Math.sin(s * 6)) * -16, 110);
 }
 let started = false; const go = () => { if (!started) { started = true; requestAnimationFrame(loop); } };
