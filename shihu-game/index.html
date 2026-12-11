@@ -236,19 +236,20 @@ const held = { l: false, r: false };
 function press(d) { if (d === 'l') face = -1; if (d === 'r') face = 1; pose = d === 'u' ? 'back' : 'walk'; if (G.mode === 'play' && level) level.move(d); }
 document.querySelectorAll('#pad button').forEach(b => {
   const d = b.dataset.d;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); if (d === 'l' || d === 'r') held[d] = true; press(d); });
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); sw = null; if (level && level.drag) level.drag(null); if (d === 'l' || d === 'r') held[d] = true; press(d); });
   ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { if (d === 'l' || d === 'r') held[d] = false; }));
 });
 addEventListener('keydown', e => {
   const m = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' }[e.key];
-  if (!m) return; e.preventDefault(); if (e.repeat && padMode !== 'lr') return; if (m === 'l' || m === 'r') held[m] = true; press(m);
+  if (!m) return; e.preventDefault(); if (e.repeat && padMode !== 'lr') return; if (m === 'l' || m === 'r') { held[m] = true; if (level && level.drag) level.drag(null); } press(m);
 });
 addEventListener('keyup', e => { const m = { ArrowLeft: 'l', ArrowRight: 'r', a: 'l', d: 'r' }[e.key]; if (m) held[m] = false; });
 // 滑一滑（格子關卡）；手指拖曳（接食物）
 let sw = null;
 function stagePt(e) { const r = $('#stage').getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
 cv.addEventListener('pointerdown', e => { sw = stagePt(e); if (G.mode === 'play' && level && level.drag) level.drag(sw[0]); });
-cv.addEventListener('pointermove', e => { if (sw && G.mode === 'play' && level && level.drag) level.drag(stagePt(e)[0]); });
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) sw = null; if (sw && G.mode === 'play' && level && level.drag) level.drag(stagePt(e)[0]); });
+addEventListener('pointerup', e => { if (e.target !== cv) { sw = null; return; } });
 cv.addEventListener('pointerup', e => {
   if (!sw) return; const p = stagePt(e), dx = p[0] - sw[0], dy = p[1] - sw[1]; sw = null;
   if (padMode !== 'all' || Math.hypot(dx, dy) < 40) return;
@@ -417,6 +418,7 @@ function Food() {
     move(d) { /* 按住移動，於 update 處理；單點也挪一點 */ S.x += d === 'l' ? -40 : d === 'r' ? 40 : 0; },
     drag(x) { S.tx = x; },
     update(dt) {
+      if (held.l || held.r) S.tx = null;
       if (held.l) S.x -= 620 * dt; if (held.r) S.x += 620 * dt;
       if (held.l) face = -1; if (held.r) face = 1;
       if (S.tx != null) { if (Math.abs(S.tx - S.x) > 6) face = Math.sign(S.tx - S.x); S.x += (S.tx - S.x) * Math.min(1, dt * 12); }
