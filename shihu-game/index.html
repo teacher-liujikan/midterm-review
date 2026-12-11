@@ -99,6 +99,16 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 @keyframes jump{50%{transform:translateY(-40px)}}
 @keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
 #op .yes.popin{animation:none}
+
+.cert{display:flex;align-items:center;justify-content:center;gap:34px;text-align:left}
+.cert .hero{margin:0;height:210px}
+.cert h1{margin:6px 0 2px}.cert p{margin:0}
+.rank{display:inline-block;border:4px solid var(--ink);border-radius:16px;padding:0 22px;font-size:32px;font-weight:700}
+#op .pm{position:relative;width:310px;background:#fffaf0;border:5px solid #3a2a1c;border-radius:26px;padding:22px 12px 16px;text-align:center;font-size:36px;line-height:1.5;box-shadow:0 8px 0 #3a2a1c}
+#op .pm img{position:static;height:140px;max-width:250px;object-fit:contain;display:block;margin:0 auto 8px}
+#op .pm .ok{position:absolute;left:50%;top:70px;transform:translateX(-50%) rotate(-10deg) scale(0);background:#3f8f5a;color:#fff;border:4px solid #fff;border-radius:18px;padding:2px 22px;font-size:38px;white-space:nowrap;transition:transform .35s cubic-bezier(.3,1.8,.5,1);box-shadow:0 4px 10px rgba(0,0,0,.3)}
+#op .pm.done{background:#e3f3d8;box-shadow:0 3px 0 #3a2a1c;translate:0 5px}
+#op .pm.done .ok{transform:translateX(-50%) rotate(-10deg) scale(1)}
 </style>
 </head>
 <body>
@@ -219,14 +229,17 @@ function win() {
   if (next >= 0) $('#nxBtn').onclick = () => intro(next); else $('#endBtn').onclick = ending;
   hud();
 }
-function ending() {
+function certificate() {
   G.mode = 'menu'; setPad('none'); hud();
   const total = G.stars.reduce((a, b) => a + b, 0);
-  showCard(`<img class="hero" src="cat-happy.png" alt=""><h1>小石虎平安回家了！</h1><div class="stars">${'⭐'.repeat(total)}</div><p>你一共得到 <b>${total}</b> 顆星，是石虎的好朋友！</p>
-    <ul class="tips"><li><img src="car-red.png" alt="" class="ico"> 經過石虎出沒的路段，請大人<b>慢慢開</b>。</li><li>${TRAP_ICON} <b>別放捕獸夾</b>，讓石虎安心走路。</li><li><img src="food-poison.png" alt="" class="ico"> <b>別用毒餌</b>，支持友善土地的農夫。</li></ul>
-    <p class="quote">「人類呀！你們可以把原來的家園還給我們嗎？」</p>
-    <div class="row"><button class="big" type="button" id="agBtn">再玩一次</button></div>`);
+  const rank = total >= 9 ? ['金牌', '#f4b63f'] : total >= 6 ? ['銀牌', '#b9c2cc'] : ['銅牌', '#d0915c'];
+  showCard(`<div class="cert"><img class="hero" src="cat-happy.png" alt=""><div><span class="rank" style="background:${rank[1]}">${rank[0]}</span><h1>石虎守護員</h1><p>謝謝你幫助小石虎平安回家！<br>你一共得到 <b>${total}</b> 顆星。</p></div></div>
+    ${mapHtml()}
+    <p class="quote">我和石虎約定：提醒大人慢慢開車、不放捕獸夾、不用毒餌。</p>
+    <div class="row"><button class="big ghost" type="button" id="mpBtn">回地圖</button><button class="big" type="button" id="agBtn">再玩一次</button></div>`);
   $('#agBtn').onclick = () => { G.stars = [0, 0, 0]; home(); };
+  $('#mpBtn').onclick = home;
+  SFX.win();
 }
 
 /* ---------- 操作 ---------- */
@@ -480,11 +493,18 @@ const OP = [
   { bg: 'bg-forest.jpg', lay: `<img src="cat-walk.png" class="walkin" style="left:560px;top:250px;height:290px" alt="">`, say: '嗨！我是石虎，臺灣唯一的野生貓科動物。我住在淺山的森林裡。' },
   { bg: 'bg-night.jpg', lay: `<img src="cat-back.png" class="popin" style="left:700px;top:330px;height:330px" alt="">`, say: '可是，我的家人和好朋友，一個一個不見了……' },
   { bg: 'bg-road.jpg', dim: true, lay: `<div style="position:absolute;left:0;right:0;top:110px;display:flex;justify-content:center;gap:70px">${[['car-red.png', '快速的車子', 0], ['trap.png', '藏起來的夾子', .5], ['food-poison.png', '有毒的雞肉', 1]].map(([f, t, d]) => `<div class="popin" style="animation-delay:${d}s;width:300px;background:#fffaf0;border:5px solid #3a2a1c;border-radius:26px;padding:22px 12px 14px;text-align:center;font-size:34px"><img src="${f}" alt="" style="position:static;height:150px;max-width:260px;object-fit:contain;display:block;margin:0 auto 10px">${t}</div>`).join('')}</div>`, say: '森林外面有好多危險：車子、夾子和毒餌……' },
-  { bg: 'den.jpg', lay: `<img src="cat-happy.png" class="jump" style="left:640px;top:110px;height:400px" alt="">`, say: '現在，我要帶小石虎平安回家。你願意幫幫我嗎？', end: true },
+  { bg: 'den.jpg', lay: `<img src="cat-happy.png" class="jump" style="left:640px;top:110px;height:400px" alt="">`, say: '現在，我要帶小石虎平安回家。你願意幫幫我嗎？', end: '我願意！🐾' },
 ];
+const ED = [
+  { bg: 'den.jpg', lay: `<img src="cat-happy.png" class="jump" style="left:640px;top:110px;height:400px" alt="">`, say: '謝謝你！我們平安回到家了！' },
+  { bg: 'bg-night.jpg', lay: `<img src="cat-back.png" class="popin" style="left:700px;top:330px;height:330px" alt="">`, say: '可是，外面有好多石虎朋友，需要大家一起幫忙。' },
+  { bg: 'bg-forest.jpg', dim: true, wait: true, lay: `<div style="position:absolute;left:0;right:0;top:90px;display:flex;justify-content:center;gap:60px;pointer-events:auto">${[['car-red.png', '提醒大人<br>慢慢開車'], ['trap.png', '不放<br>捕獸夾'], ['food-poison.png', '不用毒餌<br>少用農藥']].map(([f, t], i) => `<button type="button" class="pm popin" style="animation-delay:${i * .3}s" onclick="promise(this)"><img src="${f}" alt="">${t}<span class="ok">我可以！</span></button>`).join('')}</div>`, say: '點一點卡片，和石虎約定三件事！' },
+  { bg: 'bg-night.jpg', lay: `<img src="cat-walk.png" class="walkin" style="left:600px;top:330px;height:260px" alt="">`, say: '「人類呀！你們可以把原來的家園還󠇡給我們嗎？」', end: '看我的成績' },
+];
+let SC = null;
 let opI = 0, opTyping = null, opFull = '', opFlip = false;
 function opShow(i) {
-  opI = i; const sc = OP[i];
+  opI = i; const sc = SC[i];
   const b1 = $('#opBg1'), b2 = $('#opBg2'), nb = opFlip ? b1 : b2, ob = opFlip ? b2 : b1; opFlip = !opFlip;
   nb.style.backgroundImage = `${sc.dim ? 'linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),' : ''}url(${sc.bg})`;
   nb.classList.remove('on'); void nb.offsetWidth; nb.classList.add('on'); ob.classList.remove('on');
@@ -493,23 +513,28 @@ function opShow(i) {
   $('#op .yes') && $('#op .yes').remove();
   clearInterval(opTyping);
   if (sc.say) {
-    opFull = sc.say; let n = 0; $('#opTxt').textContent = '';
-    opTyping = setInterval(() => { n++; $('#opTxt').textContent = opFull.slice(0, n); if (n % 2) beep(700 + Math.random() * 200, .03, 'triangle', .02); if (n >= opFull.length) opDone(); }, 70);
+    opFull = sc.say; let n = 0; $('#opTxt').textContent = ''; const chs = opFull.match(/.[\u{E0100}-\u{E01EF}]?/gu) || [];
+    opTyping = setInterval(() => { n++; $('#opTxt').textContent = chs.slice(0, n).join(''); if (n % 2) beep(700 + Math.random() * 200, .03, 'triangle', .02); if (n >= chs.length) opDone(); }, 70);
   }
 }
 function opDone() {
   clearInterval(opTyping); opTyping = null; $('#opTxt').textContent = opFull;
-  const sc = OP[opI];
-  if (sc.end) { const y = document.createElement('button'); y.className = 'yes'; y.type = 'button'; y.textContent = '我願意！🐾'; y.onclick = e => { e.stopPropagation(); SFX.win(); opClose(); }; $('#op').appendChild(y); }
-  else $('#op .more').style.visibility = 'visible';
+  const sc = SC[opI];
+  if (sc.end) { const y = document.createElement('button'); y.className = 'yes'; y.type = 'button'; y.textContent = sc.end; y.onclick = e => { e.stopPropagation(); SFX.win(); opClose(); }; $('#op').appendChild(y); }
+  else if (!sc.wait || sc.ok) $('#op .more').style.visibility = 'visible';
 }
 function opNext() {
   if (opTyping) return opDone();
-  if (OP[opI].end) return;
+  if (SC[opI].end || (SC[opI].wait && !SC[opI].ok)) return;
   SFX.step(); opShow(opI + 1);
 }
-function opClose() { clearInterval(opTyping); $('#op').hidden = true; home(); }
-function opening() { $('#op').hidden = false; opShow(0); }
+function opClose() { clearInterval(opTyping); $('#op').hidden = true; if (SC === ED) certificate(); else home(); }
+function opening() { SC = OP; $('#op').hidden = false; opShow(0); }
+function ending() { G.mode = 'menu'; setPad('none'); hud(); SC = ED; ED[2].ok = false; $('#op').hidden = false; opShow(0); }
+function promise(b) {
+  if (b.classList.contains('done')) return; b.classList.add('done'); SFX.good();
+  if (document.querySelectorAll('#op .pm.done').length === 3) { ED[2].ok = true; setTimeout(() => { SFX.win(); opFull = '太好了！謝謝你！'; $('#opTxt').textContent = opFull; if (!opTyping) $('#op .more').style.visibility = 'visible'; }, 400); }
+}
 $('#op').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; opNext(); });
 $('#opSkip').onclick = e => { e.stopPropagation(); opClose(); };
 
