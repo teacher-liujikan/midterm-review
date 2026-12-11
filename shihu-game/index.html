@@ -52,6 +52,8 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 .map .st.done{background:#dff2d4}
 .map .st.now{background:#fff3c4;animation:bob 1.2s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
+.hero{height:190px;display:block;margin:-6px auto 4px;animation:bob 1.2s ease-in-out infinite}
+.hero.sad{animation:none;height:170px}
 .map .ar{font-size:40px;color:var(--muted);font-family:sans-serif}
 .legend{display:flex;justify-content:center;gap:30px;margin:12px 0;font-size:30px;flex-wrap:wrap}
 .legend div{border:3px solid var(--ink);border-radius:20px;padding:10px 20px;background:#fff}
@@ -151,7 +153,7 @@ function intro(i) {
   $('#bkBtn').onclick = home; $('#stBtn').onclick = () => start(i);
 }
 function start(i) {
-  hideCard(); G.lv = i; G.lives = 3; G.hits = 0; G.mode = 'play';
+  face = 1; pose = i === 2 ? 'walk' : 'back'; hideCard(); G.lv = i; G.lives = 3; G.hits = 0; G.mode = 'play';
   level = [Road, Trap, Food][i](); setPad(level.pad); hud(); beep(440, .1, 'triangle');
 }
 function hit(msg) {
@@ -160,7 +162,7 @@ function hit(msg) {
 }
 function lose() {
   setPad('none');
-  showCard(`<h2>😿 小石虎受傷了</h2><p>別灰心，再試一次！<br>${LEVELS[G.lv].key === 'road' ? '小提醒：等車子過去再走。' : LEVELS[G.lv].key === 'trap' ? '小提醒：夾子出現的時候，先說出它們在哪幾排。' : '小提醒：看清楚，有骷髏頭的就是有毒的雞肉。'}</p>
+  showCard(`<img class="hero sad" src="cat-hurt.png" alt=""><h2>😿 小石虎受傷了</h2><p>別灰心，再試一次！<br>${LEVELS[G.lv].key === 'road' ? '小提醒：等車子過去再走。' : LEVELS[G.lv].key === 'trap' ? '小提醒：夾子出現的時候，先說出它們在哪幾排。' : '小提醒：看清楚，有骷髏頭的就是有毒的雞肉。'}</p>
     <div class="row"><button class="big ghost" type="button" id="bkBtn">回地圖</button><button class="big" type="button" id="rtBtn">再試一次</button></div>`);
   $('#bkBtn').onclick = home; $('#rtBtn').onclick = () => start(G.lv);
 }
@@ -173,7 +175,7 @@ function win() {
   G.mode = 'win'; SFX.win(); setPad('none');
   const st = Math.max(1, 3 - G.hits); G.stars[G.lv] = Math.max(G.stars[G.lv], st);
   const next = G.stars.findIndex(x => !x);
-  showCard(`<h2>🎉 ${LEVELS[G.lv].name} 過關！</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+  showCard(`<img class="hero" src="${G.lv === 2 ? 'cat-eat' : 'cat-happy'}.png" alt=""><h2>🎉 ${LEVELS[G.lv].name} 過關！</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
     <p class="quote">🐾 石虎小知識：${LESSON[G.lv]}</p>
     <div class="row"><button class="big ghost" type="button" id="rtBtn">再玩一次</button>${next >= 0 ? `<button class="big" type="button" id="nxBtn">下一關 →</button>` : `<button class="big" type="button" id="endBtn">🏡 回家囉！</button>`}</div>`);
   $('#rtBtn').onclick = () => start(G.lv);
@@ -183,7 +185,7 @@ function win() {
 function ending() {
   G.mode = 'menu'; setPad('none'); hud();
   const total = G.stars.reduce((a, b) => a + b, 0);
-  showCard(`<h1>🏡 小石虎平安回家了！</h1><div class="stars">${'⭐'.repeat(total)}</div><p>你一共得到 <b>${total}</b> 顆星，是石虎的好朋友！</p>
+  showCard(`<img class="hero" src="cat-happy.png" alt=""><h1>🏡 小石虎平安回家了！</h1><div class="stars">${'⭐'.repeat(total)}</div><p>你一共得到 <b>${total}</b> 顆星，是石虎的好朋友！</p>
     <ul class="tips"><li>🚗 經過石虎出沒的路段，請大人<b>慢慢開</b>。</li><li>${TRAP_ICON} <b>別放捕獸夾</b>，讓石虎安心走路。</li><li>☠️ <b>別用毒餌</b>，支持友善土地的農夫。</li></ul>
     <p class="quote">「人類呀！你們可以把原來的家園還給我們嗎？」</p>
     <div class="row"><button class="big" type="button" id="agBtn">再玩一次</button></div>`);
@@ -194,7 +196,7 @@ function ending() {
 let padMode = 'none';
 function setPad(m) { padMode = m; $('#pad').style.display = m === 'none' ? 'none' : 'grid'; $('#pad').classList.toggle('lr', m === 'lr'); }
 const held = { l: false, r: false };
-function press(d) { if (G.mode === 'play' && level) level.move(d); }
+function press(d) { if (d === 'l') face = -1; if (d === 'r') face = 1; pose = d === 'u' ? 'back' : 'walk'; if (G.mode === 'play' && level) level.move(d); }
 document.querySelectorAll('#pad button').forEach(b => {
   const d = b.dataset.d;
   b.addEventListener('pointerdown', e => { e.preventDefault(); if (d === 'l' || d === 'r') held[d] = true; press(d); });
@@ -222,7 +224,16 @@ function emoji(t, x, y, size, flip) {
   cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1);
   cx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, 0, 0); cx.restore();
 }
-function cat(x, y, s, alpha = 1) { cx.save(); cx.globalAlpha = alpha; cx.drawImage(catImg, x - s / 2, y - s / 2, s, s); cx.restore(); }
+function catHead(x, y, s, alpha = 1) { cx.save(); cx.globalAlpha = alpha; cx.drawImage(catImg, x - s / 2, y - s / 2, s, s); cx.restore(); }
+const SPR = {}, SPR_K = { walk: .87, back: 1.12, hurt: .98, happy: 1.15, eat: 1.05 };
+for (const k in SPR_K) { SPR[k] = new Image(); SPR[k].src = 'cat-' + k + '.png'; }
+let face = 1, pose = 'walk';
+function cat(x, y, s, alpha = 1, p = pose) {
+  const catSpr = SPR[p] && SPR[p].naturalWidth ? SPR[p] : SPR.walk;
+  if (!(catSpr.complete && catSpr.naturalWidth)) return catHead(x, y, s, alpha);
+  const h = s * SPR_K[p in SPR_K ? p : 'walk'], w = h * catSpr.naturalWidth / catSpr.naturalHeight;
+  cx.save(); cx.globalAlpha = alpha; cx.translate(x, y); cx.scale(face, 1); cx.drawImage(catSpr, -w / 2, -h / 2, w, h); cx.restore();
+}
 function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
 function trapIcon(x, y, r) {
   cx.save(); cx.translate(x, y); cx.lineJoin = 'round';
@@ -278,11 +289,11 @@ function Road() {
       cx.setLineDash([]);
       // 石虎出沒告示牌
       rr(OX + COLS * CELL + 14, cellY(3) - 70, 120, 140, 14); cx.fillStyle = '#ffd54a'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke();
-      cat(OX + COLS * CELL + 74, cellY(3) - 20, 62); label('石虎出沒', OX + COLS * CELL + 74, cellY(3) + 28, 22); label('請減速', OX + COLS * CELL + 74, cellY(3) + 54, 22, '#d8443a');
+      catHead(OX + COLS * CELL + 74, cellY(3) - 20, 62); label('石虎出沒', OX + COLS * CELL + 74, cellY(3) + 28, 22); label('請減速', OX + COLS * CELL + 74, cellY(3) + 54, 22, '#d8443a');
       cx.save(); cx.beginPath(); cx.rect(OX, OY, COLS * CELL, ROWS * CELL); cx.clip();
       lanes.forEach(L => L.items.forEach(it => emoji(it.e, OX + it.x + it.w * CELL / 2, cellY(L.r), L.big ? 96 : 80, L.dir > 0)));
       cx.restore();
-      if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) cat(S.px, S.py, 92);
+      if (S.inv > 1.2) cat(S.px, S.py, 92, 1, 'hurt'); else if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) cat(S.px, S.py, 92);
     }
   };
 }
@@ -332,7 +343,7 @@ function Trap() {
       for (let i = 0; i < COLS; i++) if (i !== goal[0]) emoji('🌳', cellX(i), cellY(0), 70);
       emoji('🏡', cellX(goal[0]), cellY(0), 84); label('家', cellX(goal[0]) + 62, cellY(0) - 30, 28, '#fff');
       if (S.show > 0) { rr(W / 2 - 300, H / 2 - 70, 600, 140, 28); cx.fillStyle = 'rgba(255,250,240,.93)'; cx.fill(); label(`記住夾子在哪裡！ ${Math.ceil(S.show)}`, W / 2, H / 2, 52); }
-      cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 90);
+      cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 90, 1, S.snap > 0 ? 'hurt' : pose);
     }
   };
 }
@@ -340,7 +351,7 @@ function Trap() {
 /* ---------- 第三關：接食物 ---------- */
 function Food() {
   const GOOD = ['🐦', '🐸', '🐟', '🐭'], NEED = 12;
-  const S = { x: W / 2, y: 790, got: 0, items: [], t: 0, next: .6, inv: 0, pop: [] };
+  const S = { x: W / 2, y: 790, got: 0, eat: 0, items: [], t: 0, next: .6, inv: 0, pop: [] };
   return {
     pad: 'lr',
     goalText: () => `接到食物：${S.got} / ${NEED}`,
@@ -348,7 +359,8 @@ function Food() {
     drag(x) { S.tx = x; },
     update(dt) {
       if (held.l) S.x -= 620 * dt; if (held.r) S.x += 620 * dt;
-      if (S.tx != null) { S.x += (S.tx - S.x) * Math.min(1, dt * 12); }
+      if (held.l) face = -1; if (held.r) face = 1;
+      if (S.tx != null) { if (Math.abs(S.tx - S.x) > 6) face = Math.sign(S.tx - S.x); S.x += (S.tx - S.x) * Math.min(1, dt * 12); }
       S.x = Math.max(80, Math.min(W - 360, S.x));
       S.t += dt; S.next -= dt; if (S.inv > 0) S.inv -= dt;
       const speed = 190 + S.got * 9;
@@ -360,7 +372,7 @@ function Food() {
       S.items = S.items.filter(it => {
         if (G.mode === 'play' && Math.abs(it.x - S.x) < 78 && Math.abs(it.y - S.y) < 62) {
           if (it.bad) { if (S.inv <= 0) { S.inv = 1; hit('☠️ 有毒的雞肉！快吐出來！'); } }
-          else { S.got++; SFX.good(); S.pop.push({ x: it.x, y: it.y, t: .7, txt: '+1' }); hud(); if (S.got >= NEED) { G.mode = 'won'; toast('😋 吃飽飽了！'); setTimeout(win, 900); } }
+          else { S.got++; S.eat = .45; SFX.good(); S.pop.push({ x: it.x, y: it.y, t: .7, txt: '+1' }); hud(); if (S.got >= NEED) { G.mode = 'won'; toast('😋 吃飽飽了！'); setTimeout(win, 900); } }
           return false;
         }
         return it.y < H + 60;
@@ -373,7 +385,9 @@ function Food() {
       for (let i = 0; i < 14; i++) emoji('🌲', 40 + i * 118, 860, 90);
       S.items.forEach(it => { emoji(it.e, it.x, it.y, 74); if (it.bad) { cx.beginPath(); cx.arc(it.x + 30, it.y - 28, 22, 0, 7); cx.fillStyle = '#7b2fa8'; cx.fill(); emoji('☠️', it.x + 30, it.y - 28, 28); } });
       S.pop.forEach(p => label(p.txt, p.x, p.y, 40, '#ffe27a'));
-      if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) cat(S.x, S.y, 130);
+      if (S.eat > 0) S.eat -= 1 / 60;
+      const fp = S.inv > .5 ? 'hurt' : S.eat > 0 ? 'eat' : 'walk';
+      if (!(S.inv > 0 && S.inv <= .5 && Math.floor(S.inv * 10) % 2)) cat(S.x, S.y, 130, 1, fp);
     }
   };
 }
@@ -391,7 +405,7 @@ function loop(t) {
 function drawIdle(s) {
   cx.fillStyle = '#cfe8c4'; cx.fillRect(0, 64, W, H);
   for (let i = 0; i < 16; i++) emoji(i % 2 ? '🌳' : '🌲', 50 + i * 100, 820 + Math.sin(s + i) * 4, 96);
-  cat(200 + ((s * 120) % 1400), 700 + Math.abs(Math.sin(s * 6)) * -16, 110);
+  face = 1; cat(200 + ((s * 120) % 1400), 700 + Math.abs(Math.sin(s * 6)) * -16, 110);
 }
 let started = false; const go = () => { if (!started) { started = true; requestAnimationFrame(loop); } };
 catImg.onload = go; if (catImg.complete) go(); setTimeout(go, 800);
