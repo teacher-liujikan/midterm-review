@@ -28,6 +28,15 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 /* overlay cards */
 .ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(36,48,31,.55)}
 .ov[hidden]{display:none}
+.ov.cover{justify-content:flex-end;padding-right:40px;background:linear-gradient(90deg,rgba(0,0,0,0) 30%,rgba(36,48,31,.55) 55%),url(cover.jpg) left center/auto 100% no-repeat,#2f4a2a}
+.ov.cover .card{width:860px;padding:26px 40px}
+.ov.cover .card h1{font-size:62px}
+.ov.cover .card p{font-size:28px}
+.ov.cover .map{gap:6px}.ov.cover .map .st{width:142px;font-size:24px}.ov.cover .map .ar{font-size:30px}
+.ov.cover .card .quote{font-size:22px}
+.pic{display:grid;grid-template-columns:400px 1fr;gap:34px;align-items:center;text-align:left}
+.pic img{width:400px;height:600px;object-fit:cover;object-position:center 60%;border:5px solid var(--ink);border-radius:24px;display:block}
+.pic h2{text-align:left}.pic .legend{justify-content:flex-start}
 .card{width:1240px;max-width:96%;max-height:820px;overflow:auto;background:var(--paper);border:5px solid var(--ink);border-radius:32px;padding:30px 50px;text-align:center;box-shadow:0 16px 0 rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
 .card h1{font-size:72px;margin:0 0 6px;letter-spacing:6px}
@@ -112,7 +121,7 @@ function hud() {
   $('#hGoal').textContent = G.mode === 'play' && level ? level.goalText() : '';
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('show'), 1300); }
-function showCard(html) { $('#card').innerHTML = html; $('#ov').hidden = false; }
+function showCard(html, cls) { $('#card').innerHTML = html; $('#ov').className = 'ov' + (cls ? ' ' + cls : ''); $('#ov').hidden = false; }
 function hideCard() { $('#ov').hidden = true; }
 function mapHtml() {
   return `<div class="map">${LEVELS.map((l, i) => `<div class="st ${G.stars[i] ? 'done' : i === G.lv ? 'now' : ''}"><span class="e">${l.e}</span>${l.short}<br>${G.stars[i] ? '⭐'.repeat(G.stars[i]) : '　'}</div><span class="ar">→</span>`).join('')}<div class="st ${G.stars.every(x => x) ? 'done' : ''}"><span class="e">🏡</span>回到家</div></div>`;
@@ -125,20 +134,20 @@ function home() {
     <p>小石虎要回到山林裡的家，可是路上好危險！<br>請你幫幫牠，平安通過三個關卡。</p>
     ${mapHtml()}
     <p class="quote">「我的家人和好友在穿越馬路時，被車撞倒了；穿過山林時，被可怕的夾子夾傷了；享用『雞肉沙西米』時，被毒死了……。」──〈石虎的告白〉</p>
-    <button class="big" type="button" id="goBtn">🐾 出發！</button>`);
+    <button class="big" type="button" id="goBtn">🐾 出發！</button>`, 'cover');
   $('#goBtn').onclick = () => intro(G.stars.findIndex(x => !x) < 0 ? 0 : G.stars.findIndex(x => !x));
 }
 
 /* ---------- 關卡說明 ---------- */
 const INTRO = [
-  () => `<h2>🚗 第一關：過馬路</h2><p>石虎晚上要出門找食物，可是田野中間有好多條馬路。<br>看準車子的空隙，帶<b>兩隻</b>小石虎走到對面的山林！</p><p>按 ▲▼◀▶（或在畫面上滑一滑）移動。被車子碰到會少一顆心。</p>`,
-  () => `<h2>${TRAP_ICON} 第二關：穿過山林</h2><p>山林裡藏著可怕的捕獸夾！一開始夾子會出現 <b>5 秒</b>，<br>請記住它們在哪裡，等樹葉蓋上以後，帶石虎走到上面的家。</p><p>踩到夾子會少一顆心，那個夾子就會露出來。</p>`,
-  () => `<h2>🍗 第三關：找食物</h2><p>天上掉下好多食物！按 ◀▶ 移動，接住石虎真正的食物，<br>小心有毒的雞肉，吃到會少一顆心。接到 <b>12 個</b>就過關！</p>
+  () => `<h2>🚗 第一關：過馬路</h2><p>石虎晚上要出門找食物，可是田野中間有好多條馬路。看準車子的空隙，帶<b>兩隻</b>小石虎走到對面的山林！</p><p>按 ▲▼◀▶（或在畫面上滑一滑）移動。被車子碰到會少一顆心。</p>`,
+  () => `<h2>${TRAP_ICON} 第二關：穿過山林</h2><p>山林裡藏著可怕的捕獸夾！一開始夾子會出現 <b>5 秒</b>，請記住它們在哪裡，等樹葉蓋上以後，帶石虎走到上面的家。</p><p>踩到夾子會少一顆心，那個夾子就會露出來。</p>`,
+  () => `<h2>🍗 第三關：找食物</h2><p>天上掉下好多食物！按 ◀▶ 移動，接住石虎真正的食物，小心有毒的雞肉，吃到會少一顆心。接到 <b>12 個</b>就過關！</p>
      <div class="legend"><div class="ok">可以吃 ✅<br><span class="em">🐦🐸🐟🐭</span></div><div class="bad">有毒，別吃 ❌<br><span class="em">☠️</span>（有毒的雞肉）</div></div>`
 ];
 function intro(i) {
   G.lv = i; G.mode = 'intro'; hud(); setPad('none');
-  showCard(INTRO[i]() + `<div class="row"><button class="big ghost" type="button" id="bkBtn">回地圖</button><button class="big" type="button" id="stBtn">開始！</button></div>`);
+  showCard(`<div class="pic"><img src="p${i + 1}.jpg" alt=""><div>` + INTRO[i]() + `</div></div><div class="row"><button class="big ghost" type="button" id="bkBtn">回地圖</button><button class="big" type="button" id="stBtn">開始！</button></div>`);
   $('#bkBtn').onclick = home; $('#stBtn').onclick = () => start(i);
 }
 function start(i) {
