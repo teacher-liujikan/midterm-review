@@ -109,7 +109,7 @@ const CAT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
 const catImg = new Image(); catImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAT_SVG);
 
 /* ---------- 共用狀態 ---------- */
-const TRAP_ICON = '<svg viewBox="0 0 80 60" width="60" height="46" style="vertical-align:middle"><ellipse cx="40" cy="38" rx="34" ry="20" fill="#8a8f96" stroke="#3a3f45" stroke-width="5"/><path d="M6 38 L14 14 L22 34 L30 8 L40 32 L50 8 L58 34 L66 14 L74 38" fill="none" stroke="#3a3f45" stroke-width="5" stroke-linejoin="round"/><circle cx="40" cy="38" r="7" fill="#d8443a"/></svg>';
+const TRAP_ICON = '<img src="trap.png" alt="夾子" style="height:1.1em;vertical-align:middle">';
 const LEVELS = [
   { key: 'road', name: '第一關：過馬路', e: '🚗', short: '躲車子' },
   { key: 'trap', name: '第二關：穿過山林', e: TRAP_ICON, short: '躲夾子' },
@@ -221,7 +221,7 @@ cv.addEventListener('pointerup', e => {
 /* ---------- 畫圖工具 ---------- */
 let shake = 0;
 const IMG = {};
-['car-blue', 'car-red', 'car-yellow', 'car-green', 'truck', 'scooter', 'bg-road'].forEach(k => { IMG[k] = new Image(); IMG[k].src = k + (k === 'bg-road' ? '.jpg' : '.png'); });
+['car-blue', 'car-red', 'car-yellow', 'car-green', 'truck', 'scooter', 'bg-road', 'trap', 'grass', 'den'].forEach(k => { IMG[k] = new Image(); IMG[k].src = k + (k === 'bg-road' || k === 'den' ? '.jpg' : '.png'); });
 const VEH = { 'car-blue': { h: 84, fb: '🚙' }, 'car-red': { h: 84, fb: '🚗' }, 'car-yellow': { h: 84, fb: '🚕' }, 'car-green': { h: 84, fb: '🚗' }, truck: { h: 96, fb: '🚚' }, scooter: { h: 92, fb: '🛵' } };
 const ready = k => IMG[k] && IMG[k].complete && IMG[k].naturalWidth;
 function vehW(k) { return ready(k) ? VEH[k].h * IMG[k].naturalWidth / IMG[k].naturalHeight / CELL : 1; }
@@ -347,12 +347,13 @@ function Trap() {
         const x = OX + c * CELL, y = OY + r * CELL, k = key(c, r);
         cx.fillStyle = (r + c) % 2 ? '#7fbf6a' : '#8ccb74'; cx.fillRect(x, y, CELL, CELL);
         if (r === 0 || r === ROWS - 1) continue;
-        if (traps.has(k) && (S.show > 0 || S.shown.has(k))) { trapIcon(x + CELL / 2, y + CELL / 2, 36); }
-        else if (S.show <= 0) { emoji(leaves[r * COLS + c] > .5 ? '🌿' : '🍃', x + CELL / 2, y + CELL / 2, 56); }
+        if (traps.has(k) && (S.show > 0 || S.shown.has(k))) { if (ready('trap')) cx.drawImage(IMG.trap, x + 6, y + 22, 96, 96 * IMG.trap.naturalHeight / IMG.trap.naturalWidth); else trapIcon(x + CELL / 2, y + CELL / 2, 36); }
+        else if (S.show <= 0) { if (ready('grass')) { const g = 84 + leaves[r * COLS + c] * 14, gh = g * IMG.grass.naturalHeight / IMG.grass.naturalWidth; cx.drawImage(IMG.grass, x + CELL / 2 - g / 2, y + CELL / 2 - gh / 2, g, gh); } else emoji(leaves[r * COLS + c] > .5 ? '🌿' : '🍃', x + CELL / 2, y + CELL / 2, 56); }
       }
       cx.fillStyle = '#5c8f3c'; cx.fillRect(OX, OY, COLS * CELL, CELL);
       for (let i = 0; i < COLS; i++) if (i !== goal[0]) emoji('🌳', cellX(i), cellY(0), 70);
-      emoji('🏡', cellX(goal[0]), cellY(0), 84); label('家', cellX(goal[0]) + 62, cellY(0) - 30, 28, '#fff');
+      if (ready('den')) { const dw = 168, dh = dw * IMG.den.naturalHeight / IMG.den.naturalWidth, dx = cellX(goal[0]) - dw / 2, dy = cellY(0) - dh / 2 + 4; cx.save(); rr(dx, dy, dw, dh, 18); cx.clip(); cx.drawImage(IMG.den, dx, dy, dw, dh); cx.restore(); rr(dx, dy, dw, dh, 18); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); } else emoji('🏡', cellX(goal[0]), cellY(0), 84);
+      rr(cellX(goal[0]) + 70, cellY(0) - 50, 52, 40, 10); cx.fillStyle = '#fff8e8'; cx.fill(); label('家', cellX(goal[0]) + 96, cellY(0) - 30, 28, '#3a2a1c');
       if (S.show > 0) { rr(W / 2 - 300, H / 2 - 70, 600, 140, 28); cx.fillStyle = 'rgba(255,250,240,.93)'; cx.fill(); label(`記住夾子在哪裡！ ${Math.ceil(S.show)}`, W / 2, H / 2, 52); }
       cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 90, 1, S.snap > 0 ? 'hurt' : pose);
     }
