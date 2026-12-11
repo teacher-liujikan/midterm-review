@@ -268,6 +268,12 @@ function Road() {
   ];
   lanes.forEach(L => { L.items = []; const span = COLS * CELL; let x = Math.random() * CELL; while (x < span) { L.items.push({ x, e: L.cars[L.items.length % 2], w: 1 }); x += CELL * (L.gap + Math.random() * 1.5); } });
   const S = { c: 5, r: 6, px: cellX(5), py: cellY(6), saved: 0, inv: 0 };
+  function addCars() { // 第二隻：每條車道在最大空隙中間多加一台車
+    const span = COLS * CELL + 2 * CELL;
+    lanes.forEach(L => { const xs = L.items.map(it => it.x).sort((p, q) => p - q); let best = 0, at = 0;
+      xs.forEach((x, i) => { const nx = i + 1 < xs.length ? xs[i + 1] : xs[0] + span; if (nx - x > best) { best = nx - x; at = x + (nx - x) / 2; } });
+      if (best > CELL * 3.2) L.items.push({ x: ((at + CELL) % span) - CELL, e: L.cars[(L.items.length + 1) % 2], w: 1 }); });
+  }
   return {
     pad: 'all',
     goalText: () => `已經帶過去：${'🐾'.repeat(S.saved)}${'・'.repeat(2 - S.saved)}`,
@@ -275,10 +281,10 @@ function Road() {
       const nc = S.c + (d === 'l' ? -1 : d === 'r' ? 1 : 0), nr = S.r + (d === 'u' ? -1 : d === 'd' ? 1 : 0);
       if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return;
       S.c = nc; S.r = nr; SFX.step();
-      if (S.r === 0) { S.saved++; SFX.good(); toast(S.saved < 2 ? '🐾 安全到達山林！再帶一隻！' : '🎉 兩隻都平安過馬路了！'); hud(); if (S.saved >= 2) { G.mode = 'won'; setTimeout(win, 900); } else setTimeout(() => { S.c = 5; S.r = 6; S.px = cellX(5); S.py = cellY(6); }, 500); }
+      if (S.r === 0) { S.saved++; SFX.good(); toast(S.saved < 2 ? '🐾 安全到達！第二隻要小心，車子變快了！' : '🎉 兩隻都平安過馬路了！'); hud(); if (S.saved >= 2) { G.mode = 'won'; setTimeout(win, 900); } else { addCars(); setTimeout(() => { S.c = 5; S.r = 6; S.px = cellX(5); S.py = cellY(6); }, 500); } }
     },
     update(dt) {
-      lanes.forEach(L => { const span = COLS * CELL + 2 * CELL; L.items.forEach(it => { it.x += L.dir * L.sp * dt; if (it.x > span - CELL) it.x -= span; if (it.x < -CELL) it.x += span; }); });
+      lanes.forEach(L => { const span = COLS * CELL + 2 * CELL; L.items.forEach(it => { it.x += L.dir * L.sp * (S.saved >= 1 ? 1.8 : 1) * dt; if (it.x > span - CELL) it.x -= span; if (it.x < -CELL) it.x += span; }); });
       S.px += (cellX(S.c) - S.px) * Math.min(1, dt * 18); S.py += (cellY(S.r) - S.py) * Math.min(1, dt * 18);
       if (S.inv > 0) S.inv -= dt;
       const L = lanes.find(l => l.r === S.r);
