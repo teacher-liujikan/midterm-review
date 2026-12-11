@@ -47,7 +47,7 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 .card .big.ghost{background:#fff;color:var(--ink)}
 .card .row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
 .map{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:nowrap}
-.map .st img{width:100%;height:150px;object-fit:cover;object-position:center 55%;border-radius:14px;display:block;margin-bottom:4px;border:3px solid var(--ink)}
+.map .st img{width:100%;height:116px;object-fit:cover;object-position:center 55%;border-radius:14px;display:block;margin-bottom:4px;border:3px solid var(--ink)}
 .ico{height:1.15em;vertical-align:-.25em}
 .map .st{width:200px;padding:8px 8px 4px;border-radius:22px;border:4px solid var(--ink);background:#fff;font-size:27px;line-height:1.5}
 .map .st .e{font-size:52px;display:block}
@@ -109,6 +109,7 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 #op .pm .ok{position:absolute;left:50%;top:70px;transform:translateX(-50%) rotate(-10deg) scale(0);background:#3f8f5a;color:#fff;border:4px solid #fff;border-radius:18px;padding:2px 22px;font-size:38px;white-space:nowrap;transition:transform .35s cubic-bezier(.3,1.8,.5,1);box-shadow:0 4px 10px rgba(0,0,0,.3)}
 #op .pm.done{background:#e3f3d8;box-shadow:0 3px 0 #3a2a1c;translate:0 5px}
 #op .pm.done .ok{transform:translateX(-50%) rotate(-10deg) scale(1)}
+.ainote{font-size:22px !important;color:var(--muted);margin:6px 0 10px !important}
 </style>
 </head>
 <body>
@@ -121,7 +122,7 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
   <div id="op" hidden><div class="bg" id="opBg1"></div><div class="bg" id="opBg2"></div><div class="lay" id="opLay"></div>
     <button class="skip" type="button" id="opSkip">跳過 ⏭</button>
     <div class="box" id="opBox" hidden><span class="who">石虎</span><span id="opTxt"></span><span class="more">▼</span></div></div>
-  <p class="foot">© 范范老師（老師媽咪）設計｜歡迎教學使用，請勿商用</p>
+  <p class="foot">© 范范老師（老師媽咪）設計｜圖片由 AI 繪製，可能和真正的石虎不完全一樣｜歡迎教學使用，請勿商用</p>
 </div>
 <script>
 const $ = s => document.querySelector(s);
@@ -182,6 +183,7 @@ function home() {
     <p>小石虎要回到山林裡的家，可是路上好危險！<br>請你幫幫牠，平安通過三個關卡。</p>
     ${mapHtml()}
     <p class="quote">「我的家人和好友在穿越馬路時，被車撞倒了；穿過山林時，被可怕的夾子夾傷了；享用『雞肉沙西米』時，被毒死了……。」──〈石虎的告白〉</p>
+    <p class="ainote">🤖 小提醒：遊戲裡的圖片是 AI 畫的，可能和真正的石虎不太一樣喔！</p>
     <div class="row"><button class="big ghost" type="button" id="opBtn">看開場</button><button class="big" type="button" id="goBtn">出發！</button></div>`);
   $('#opBtn').onclick = opening;
   $('#goBtn').onclick = () => intro(G.stars.findIndex(x => !x) < 0 ? 0 : G.stars.findIndex(x => !x));
@@ -286,7 +288,7 @@ function emoji(t, x, y, size, flip) {
   cx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, 0, 0); cx.restore();
 }
 function catHead(x, y, s, alpha = 1) { cx.save(); cx.globalAlpha = alpha; cx.drawImage(catImg, x - s / 2, y - s / 2, s, s); cx.restore(); }
-const SPR = {}, SPR_K = { walk: .87, back: 1.12, hurt: .98, happy: 1.15, eat: 1.05 };
+const SPR = {}, SPR_K = { walk: .76, back: 1.12, hurt: .98, happy: 1.15, eat: 1.05 };
 for (const k in SPR_K) { SPR[k] = new Image(); SPR[k].src = 'cat-' + k + '.png'; }
 let face = 1, pose = 'walk';
 function cat(x, y, s, alpha = 1, p = pose) {
@@ -492,7 +494,7 @@ let started = false; const go = () => { if (!started) { started = true; requestA
 catImg.onload = go; if (catImg.complete) go(); setTimeout(go, 800);
 /* ---------- 開場 ---------- */
 const OP = [
-  { bg: 'bg-night.jpg', lay: `<div class="title">石虎回家大冒險</div><div class="sub">〈石虎的告白〉延伸遊戲</div><img src="cat-walk.png" class="walkacross" style="left:0;bottom:70px;height:190px" alt=""><div class="tap">👆 點一下開始</div>` },
+  { bg: 'bg-night.jpg', lay: `<div class="title">石虎回家大冒險</div><div class="sub">〈石虎的告白〉延伸遊戲<br><span style="font-size:24px;opacity:.9">圖片由 AI 繪製，可能和真正的石虎不完全一樣</span></div><img src="cat-walk.png" class="walkacross" style="left:0;bottom:70px;height:190px" alt=""><div class="tap">👆 點一下開始</div>` },
   { bg: 'bg-forest.jpg', lay: `<img src="cat-walk.png" class="walkin" style="left:560px;top:250px;height:290px" alt="">`, say: '嗨！我是石虎，臺灣唯一的野生貓科動物。我住在淺山的森林裡。' },
   { bg: 'bg-night.jpg', lay: `<img src="cat-back.png" class="popin" style="left:700px;top:330px;height:330px" alt="">`, say: '可是，我的家人和好朋友，一個一個不見了……' },
   { bg: 'bg-road.jpg', dim: true, lay: `<div style="position:absolute;left:0;right:0;top:110px;display:flex;justify-content:center;gap:70px">${[['car-red.png', '快速的車子', 0], ['trap.png', '藏起來的夾子', .5], ['food-poison.png', '有毒的雞肉', 1]].map(([f, t, d]) => `<div class="popin" style="animation-delay:${d}s;width:300px;background:#fffaf0;border:5px solid #3a2a1c;border-radius:26px;padding:22px 12px 14px;text-align:center;font-size:34px"><img src="${f}" alt="" style="position:static;height:150px;max-width:260px;object-fit:contain;display:block;margin:0 auto 10px">${t}</div>`).join('')}</div>`, say: '森林外面有好多危險：車子、夾子和毒餌……' },
