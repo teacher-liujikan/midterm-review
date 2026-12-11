@@ -68,6 +68,37 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 #toast{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:4;font-size:40px;padding:10px 30px;border-radius:20px;background:#fff;border:4px solid var(--ink);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
 #fs{font-family:sans-serif}
+
+/* 開場 */
+#op{position:absolute;inset:0;z-index:50;overflow:hidden;background:#101826;cursor:pointer}
+#op[hidden]{display:none}
+#op .bg{position:absolute;inset:0;background-size:cover;background-position:center;transition:opacity .9s,transform 8s linear;opacity:0}
+#op .bg.on{opacity:1;transform:scale(1.06)}
+#op .lay{position:absolute;inset:0;pointer-events:none}
+#op .lay img{position:absolute}
+#op .title{position:absolute;left:0;right:0;top:150px;text-align:center;color:#fff8e0;font-size:104px;font-weight:700;letter-spacing:6px;text-shadow:0 6px 0 #3a2a1c,0 0 30px rgba(0,0,0,.6);animation:drop 1s cubic-bezier(.3,1.6,.5,1) both}
+#op .sub{position:absolute;left:0;right:0;top:330px;text-align:center;color:#fff8e0;font-size:34px;text-shadow:0 3px 8px #000;animation:fadeIn 1s .8s both}
+#op .tap{position:absolute;left:0;right:0;margin:auto;width:fit-content;bottom:300px;padding:10px 34px;border-radius:40px;background:rgba(58,42,28,.75);color:#fff;font-size:36px;animation:blink 1.6s infinite}
+#op .box{position:absolute;left:120px;right:120px;bottom:44px;min-height:170px;background:rgba(255,250,240,.95);border:5px solid var(--ink);border-radius:28px;padding:30px 46px 26px;font-size:40px;line-height:1.75;box-shadow:0 10px 0 rgba(0,0,0,.25)}
+#op .box[hidden]{display:none}
+#op .who{position:absolute;left:36px;top:-30px;background:var(--sun);border:4px solid var(--ink);border-radius:16px;padding:2px 22px;font-size:30px;font-weight:700}
+#op .more{position:absolute;right:28px;bottom:14px;font-size:28px;color:var(--muted);animation:bob 1s infinite}
+#op .skip{position:absolute;right:26px;top:22px;z-index:3;font-size:26px;background:rgba(255,255,255,.85);border:3px solid var(--ink);border-radius:16px;padding:6px 18px}
+#op .yes{position:absolute;left:0;right:0;margin:auto;width:fit-content;bottom:255px;z-index:3;font-size:44px;padding:16px 60px;background:var(--sun);border:5px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);animation:pop .6s both}
+.walkin{animation:walkin 2.6s ease-out both}
+.walkacross{animation:across 9s linear infinite}
+.popin{animation:pop .6s cubic-bezier(.3,1.6,.5,1) both}
+.jump{animation:jump .9s ease-in-out infinite}
+.shake{animation:shake .5s 2}
+@keyframes walkin{from{transform:translateX(-700px)}to{transform:none}}
+@keyframes across{from{transform:translateX(-400px)}to{transform:translateX(2000px)}}
+@keyframes pop{from{transform:scale(0) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes drop{from{transform:translateY(-300px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes blink{50%{opacity:.55}}
+@keyframes jump{50%{transform:translateY(-40px)}}
+@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#op .yes.popin{animation:none}
 </style>
 </head>
 <body>
@@ -77,6 +108,9 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
   <div id="pad"><button class="u" data-d="u" type="button" aria-label="上">▲</button><button class="l" data-d="l" type="button" aria-label="左">◀</button><button class="r" data-d="r" type="button" aria-label="右">▶</button><button class="d" data-d="d" type="button" aria-label="下">▼</button></div>
   <div id="toast"></div>
   <div class="ov" id="ov"><div class="card" id="card"></div></div>
+  <div id="op" hidden><div class="bg" id="opBg1"></div><div class="bg" id="opBg2"></div><div class="lay" id="opLay"></div>
+    <button class="skip" type="button" id="opSkip">跳過 ⏭</button>
+    <div class="box" id="opBox" hidden><span class="who">石虎</span><span id="opTxt"></span><span class="more">▼</span></div></div>
   <p class="foot">© 陽明國小 范雅婷老師 設計｜第十一課〈石虎的告白〉延伸遊戲｜歡迎教學使用，請勿商用</p>
 </div>
 <script>
@@ -138,7 +172,8 @@ function home() {
     <p>小石虎要回到山林裡的家，可是路上好危險！<br>請你幫幫牠，平安通過三個關卡。</p>
     ${mapHtml()}
     <p class="quote">「我的家人和好友在穿越馬路時，被車撞倒了；穿過山林時，被可怕的夾子夾傷了；享用『雞肉沙西米』時，被毒死了……。」──〈石虎的告白〉</p>
-    <button class="big" type="button" id="goBtn">出發！</button>`);
+    <div class="row"><button class="big ghost" type="button" id="opBtn">看開場</button><button class="big" type="button" id="goBtn">出發！</button></div>`);
+  $('#opBtn').onclick = opening;
   $('#goBtn').onclick = () => intro(G.stars.findIndex(x => !x) < 0 ? 0 : G.stars.findIndex(x => !x));
 }
 
@@ -432,7 +467,46 @@ function drawIdle(s) {
 }
 let started = false; const go = () => { if (!started) { started = true; requestAnimationFrame(loop); } };
 catImg.onload = go; if (catImg.complete) go(); setTimeout(go, 800);
-home();
+/* ---------- 開場 ---------- */
+const OP = [
+  { bg: 'bg-night.jpg', lay: `<div class="title">石虎回家大冒險</div><div class="sub">〈石虎的告白〉延伸遊戲</div><img src="cat-walk.png" class="walkacross" style="left:0;bottom:70px;height:190px" alt=""><div class="tap">👆 點一下開始</div>` },
+  { bg: 'bg-forest.jpg', lay: `<img src="cat-walk.png" class="walkin" style="left:560px;top:250px;height:290px" alt="">`, say: '嗨！我是石虎，臺灣唯一的野生貓科動物。我住在淺山的森林裡。' },
+  { bg: 'bg-night.jpg', lay: `<img src="cat-back.png" class="popin" style="left:700px;top:330px;height:330px" alt="">`, say: '可是，我的家人和好朋友，一個一個不見了……' },
+  { bg: 'bg-road.jpg', dim: true, lay: `<div style="position:absolute;left:0;right:0;top:110px;display:flex;justify-content:center;gap:70px">${[['car-red.png', '快速的車子', 0], ['trap.png', '藏起來的夾子', .5], ['food-poison.png', '有毒的雞肉', 1]].map(([f, t, d]) => `<div class="popin" style="animation-delay:${d}s;width:300px;background:#fffaf0;border:5px solid #3a2a1c;border-radius:26px;padding:22px 12px 14px;text-align:center;font-size:34px"><img src="${f}" alt="" style="position:static;height:150px;max-width:260px;object-fit:contain;display:block;margin:0 auto 10px">${t}</div>`).join('')}</div>`, say: '森林外面有好多危險：車子、夾子和毒餌……' },
+  { bg: 'den.jpg', lay: `<img src="cat-happy.png" class="jump" style="left:640px;top:110px;height:400px" alt="">`, say: '現在，我要帶小石虎平安回家。你願意幫幫我嗎？', end: true },
+];
+let opI = 0, opTyping = null, opFull = '', opFlip = false;
+function opShow(i) {
+  opI = i; const sc = OP[i];
+  const b1 = $('#opBg1'), b2 = $('#opBg2'), nb = opFlip ? b1 : b2, ob = opFlip ? b2 : b1; opFlip = !opFlip;
+  nb.style.backgroundImage = `${sc.dim ? 'linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),' : ''}url(${sc.bg})`;
+  nb.classList.remove('on'); void nb.offsetWidth; nb.classList.add('on'); ob.classList.remove('on');
+  $('#opLay').innerHTML = sc.lay;
+  const box = $('#opBox'); box.hidden = !sc.say; $('#op .more').style.visibility = 'hidden';
+  $('#op .yes') && $('#op .yes').remove();
+  clearInterval(opTyping);
+  if (sc.say) {
+    opFull = sc.say; let n = 0; $('#opTxt').textContent = '';
+    opTyping = setInterval(() => { n++; $('#opTxt').textContent = opFull.slice(0, n); if (n % 2) beep(700 + Math.random() * 200, .03, 'triangle', .02); if (n >= opFull.length) opDone(); }, 70);
+  }
+}
+function opDone() {
+  clearInterval(opTyping); opTyping = null; $('#opTxt').textContent = opFull;
+  const sc = OP[opI];
+  if (sc.end) { const y = document.createElement('button'); y.className = 'yes'; y.type = 'button'; y.textContent = '我願意！🐾'; y.onclick = e => { e.stopPropagation(); SFX.win(); opClose(); }; $('#op').appendChild(y); }
+  else $('#op .more').style.visibility = 'visible';
+}
+function opNext() {
+  if (opTyping) return opDone();
+  if (OP[opI].end) return;
+  SFX.step(); opShow(opI + 1);
+}
+function opClose() { clearInterval(opTyping); $('#op').hidden = true; home(); }
+function opening() { $('#op').hidden = false; opShow(0); }
+$('#op').addEventListener('pointerdown', e => { if (e.target.closest('button')) return; opNext(); });
+$('#opSkip').onclick = e => { e.stopPropagation(); opClose(); };
+
+opening();
 </script>
 </body>
 </html>
