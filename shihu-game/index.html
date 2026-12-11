@@ -2,16 +2,22 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#24301f">
 <title>石虎回家大冒險</title>
 <link rel="stylesheet" href="../fonts/bpmf/bpmf.css">
 <style>
 :root{--ink:#3a2a1c;--paper:#fffaf0;--leaf:#3f8f5a;--leaf2:#cfe8c4;--sun:#f4b63f;--red:#d8443a;--muted:#7a6a58}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#24301f;overflow:hidden;touch-action:none}
-body{font-family:"Bpmf Zihi Kai Std","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#24301f;overflow:hidden;touch-action:none;overscroll-behavior:none;position:fixed;inset:0;width:100%}
+#view{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+#safe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+body{font-family:"Bpmf Zihi Kai Std","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-select:none}
 button{font-family:inherit;color:inherit;cursor:pointer}
-#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:#e9f3dc;border-radius:18px;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;background:#e9f3dc;border-radius:18px;overflow:hidden}
 canvas{position:absolute;inset:0;width:1600px;height:900px}
 /* HUD */
 #hud{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:22px;padding:0 26px;background:rgba(255,250,240,.92);border-bottom:3px solid var(--ink);font-size:28px;z-index:3}
@@ -20,7 +26,7 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 #hud .goal{margin-left:auto}
 #hud .icon{font-size:24px;padding:4px 14px;border-radius:12px;border:3px solid var(--ink);background:#fff}
 /* pad */
-#pad{position:absolute;right:26px;bottom:26px;width:300px;height:300px;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
+#pad{position:absolute;right:26px;bottom:26px;width:300px;height:300px;z-index:3;display:none;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
 #pad button{border:4px solid var(--ink);border-radius:22px;background:rgba(255,255,255,.92);font-size:44px;box-shadow:0 6px 0 var(--ink);font-family:sans-serif}
 #pad button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
 #pad .u{grid-area:1/2}#pad .l{grid-area:2/1}#pad .r{grid-area:2/3}#pad .d{grid-area:3/2}
@@ -110,9 +116,36 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 #op .pm.done{background:#e3f3d8;box-shadow:0 3px 0 #3a2a1c;translate:0 5px}
 #op .pm.done .ok{transform:translateX(-50%) rotate(-10deg) scale(1)}
 .ainote{font-size:22px !important;color:var(--muted);margin:6px 0 10px !important}
+
+/* ---- 手機：外接大按鈕（實際像素，不跟著舞台縮小） ---- */
+#pad.ext{right:auto;bottom:auto;width:auto;height:auto;z-index:6;gap:8px;grid-template-columns:repeat(3,var(--B));grid-template-rows:repeat(3,var(--B));opacity:.9}
+#pad.ext button{font-size:calc(var(--B)*.46);border-width:3px;border-radius:calc(var(--B)*.26);box-shadow:0 4px 0 var(--ink);touch-action:none}
+#pad.ext.lr{display:block !important;left:0 !important;top:0 !important;width:100%;height:100%;pointer-events:none}
+#pad.ext.lr button{position:absolute;visibility:visible;pointer-events:auto;width:calc(var(--B)*1.3);height:calc(var(--B)*1.3);bottom:calc(var(--ib) + 14px)}
+#pad.ext.lr .u,#pad.ext.lr .d{display:none}
+#pad.ext.lr .l{left:calc(var(--il) + 12px)}#pad.ext.lr .r{right:calc(var(--ir) + 12px)}
+/* ---- 平板、觸控電視：左右鍵分在兩邊，兩隻手好按 ---- */
+.touch #pad.lr{display:flex !important;left:26px;right:26px;width:auto;height:150px;justify-content:space-between;pointer-events:none}
+.touch #pad.lr button{width:150px;height:144px;pointer-events:auto;font-size:56px}
+.touch #pad.lr .u,.touch #pad.lr .d{display:none}
+/* ---- 手機：字和按鈕放大 ---- */
+.compact #hud{height:92px;font-size:38px;gap:26px;padding:0 30px}
+.compact #hud .icon{font-size:36px;padding:6px 22px;border-radius:16px}
+.compact .foot{display:none}
+.compact #toast{font-size:52px;top:380px}
+.compact .card .quote{display:none}
+.compact .card .big{font-size:44px;padding:18px 60px}
+.compact #op .skip{font-size:40px;padding:10px 28px}
+.compact #op .box{font-size:50px;left:60px;right:60px;bottom:30px;padding:34px 40px 28px}
+.compact #op .who{font-size:36px}
+.compact #op .yes{font-size:54px;bottom:330px}
+.compact #op .sub{font-size:40px}
+.compact #op .tap{font-size:46px}
+.noFs #fs{display:none}
 </style>
 </head>
 <body>
+<div id="view">
 <div id="stage">
   <canvas id="cv" width="1600" height="900"></canvas>
   <div id="hud"><span class="lv" id="hLv">石虎回家大冒險</span><span class="hearts" id="hHearts"></span><span class="goal" id="hGoal"></span><button class="icon" id="snd" type="button" aria-label="聲音">🔊</button><button class="icon" id="fs" type="button" aria-label="全螢幕">⛶</button></div>
@@ -124,13 +157,57 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
     <div class="box" id="opBox" hidden><span class="who">石虎</span><span id="opTxt"></span><span class="more">▼</span></div></div>
   <p class="foot">© 范范老師（老師媽咪）設計｜圖片由 AI 繪製，可能和真正的石虎不完全一樣｜歡迎教學使用，請勿商用</p>
 </div>
+</div>
 <script>
 const $ = s => document.querySelector(s);
 const cv = $('#cv'), cx = cv.getContext('2d');
 const W = 1600, H = 900;
-function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
-addEventListener('resize', fit); fit();
-$('#fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+/* ---------- 版面：電腦、電視、平板、手機都自動調整 ----------
+   直拿手機時整個畫面轉 90 度（請把手機橫著拿）；小螢幕觸控裝置改用外接大按鈕。 */
+const view = $('#view'), safeEl = document.createElement('div'); safeEl.id = 'safe'; document.body.appendChild(safeEl);
+const COARSE = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 0 && matchMedia('(hover:none)').matches);
+const LAY = { x: 0, y: 0, s: 1, rot: false, compact: false, VW: 0, VH: 0 };
+let padMode = 'none';
+function fit() {
+  const vw = innerWidth, vh = innerHeight, cs = getComputedStyle(safeEl), n = k => parseFloat(cs[k]) || 0;
+  const ins = { t: n('paddingTop'), r: n('paddingRight'), b: n('paddingBottom'), l: n('paddingLeft') };
+  const rot = vh > vw * 1.12, VW = rot ? vh : vw, VH = rot ? vw : vh;
+  const il = rot ? ins.t : ins.l, ir = rot ? ins.b : ins.r, it = rot ? ins.r : ins.t, ib = rot ? ins.l : ins.b;
+  const UW = VW - il - ir, UH = VH - it - ib, s = Math.min(UW / W, UH / H);
+  const compact = COARSE && s < .62;
+  const B = Math.round(Math.max(58, Math.min(92, VH * .19)));
+  const spare = UW - W * s;
+  // 四方向按鈕放右邊：舞台靠左，把右邊空位留給按鈕
+  const x = compact && padMode === 'all' ? il + Math.min(spare, 6) : il + spare / 2, y = it + (UH - H * s) / 2;
+  Object.assign(LAY, { x, y, s, rot, compact, VW, VH });
+  view.style.width = VW + 'px'; view.style.height = VH + 'px';
+  view.style.transform = rot ? 'rotate(90deg) translateY(-100%)' : 'none';
+  $('#stage').style.transform = `translate(${x}px,${y}px) scale(${s})`;
+  $('#stage').classList.toggle('compact', compact); $('#stage').classList.toggle('touch', COARSE && !compact);
+  const pad = $('#pad');
+  if (compact) {
+    if (pad.parentNode !== view) view.appendChild(pad);
+    pad.classList.add('ext');
+    view.style.setProperty('--B', B + 'px'); view.style.setProperty('--il', il + 'px'); view.style.setProperty('--ir', ir + 'px'); view.style.setProperty('--ib', ib + 'px');
+    const pw = B * 3 + 16;
+    pad.style.left = (VW - ir - 10 - pw) + 'px'; pad.style.top = (VH - ib - 10 - pw) + 'px';
+  } else {
+    if (pad.parentNode === view) $('#stage').insertBefore(pad, $('#toast'));
+    pad.classList.remove('ext'); pad.style.left = pad.style.top = '';
+  }
+  fitCard();
+}
+function fitCard() { // 手機上把說明卡片放大到剛好塞滿，不用捲動
+  const c = $('#card'); if (!c) return; c.style.zoom = 1;
+  if (!LAY.compact || $('#ov').hidden) return;
+  const z = Math.min(1.5, 868 / c.scrollHeight, 1560 / c.offsetWidth); if (z > 1.02) c.style.zoom = z;
+}
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250));
+if (window.visualViewport) visualViewport.addEventListener('resize', fit);
+['gesturestart', 'contextmenu', 'dblclick'].forEach(ev => addEventListener(ev, e => e.preventDefault()));
+if (!document.fullscreenEnabled && !document.webkitFullscreenEnabled) document.documentElement.classList.add('noFs');
+fit();
+$('#fs').onclick = () => { try { const d = document, el = d.documentElement; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else { const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } } catch (e) {} };
 
 /* ---------- 聲音 ---------- */
 let AC = null, soundOn = true;
@@ -170,7 +247,7 @@ function hud() {
   $('#hGoal').textContent = G.mode === 'play' && level ? level.goalText() : '';
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('show'), 1300); }
-function showCard(html, cls) { $('#card').innerHTML = html; $('#ov').className = 'ov' + (cls ? ' ' + cls : ''); $('#ov').hidden = false; }
+function showCard(html, cls) { $('#card').innerHTML = html; $('#ov').className = 'ov' + (cls ? ' ' + cls : ''); $('#ov').hidden = false; fitCard(); document.querySelectorAll('#card img').forEach(im => { if (!im.complete) im.addEventListener('load', fitCard, { once: true }); }); }
 function hideCard() { $('#ov').hidden = true; }
 function mapHtml() {
   return `<div class="map">${LEVELS.map((l, i) => `<div class="st ${G.stars[i] ? 'done' : i === G.lv ? 'now' : ''}"><img src="${l.pic}" alt="">${l.short}<br>${G.stars[i] ? '⭐'.repeat(G.stars[i]) : '　'}</div><span class="ar">→</span>`).join('')}<div class="st ${G.stars.every(x => x) ? 'done' : ''}"><img src="den.jpg" alt="">回到家<br>　</div></div>`;
@@ -191,9 +268,9 @@ function home() {
 
 /* ---------- 關卡說明 ---------- */
 const INTRO = [
-  () => `<h2><img src="car-red.png" alt="" class="ico"> 第一關：過馬路</h2><p>石虎晚上要出門找食物，可是田野中間有好多條馬路。看準車子的空隙，帶<b>兩隻</b>小石虎走到對面的山林！</p><p>按 ▲▼◀▶（或在畫面上滑一滑）移動。被車子碰到會少一顆心。</p>`,
+  () => `<h2><img src="car-red.png" alt="" class="ico"> 第一關：過馬路</h2><p>石虎晚上要出門找食物，可是田野中間有好多條馬路。看準車子的空隙，帶<b>兩隻</b>小石虎走到對面的山林！</p><p>${COARSE ? '按 ▲▼◀▶，或用手指滑一滑、點一點來移動。' : '用鍵盤的方向鍵 ↑↓←→ 移動，也可以用滑鼠點一點。'}被車子碰到會少一顆心。</p>`,
   () => `<h2>${TRAP_ICON} 第二關：穿過山林</h2><p>山林裡藏著可怕的捕獸夾！一開始夾子會出現 <b>5 秒</b>，請記住它們在哪裡，等樹葉蓋上以後，帶石虎走到上面的家。</p><p>踩到夾子會少一顆心，那個夾子就會露出來。</p>`,
-  () => `<h2><img src="food-mouse.png" alt="" class="ico"> 第三關：找食物</h2><p>天上掉下好多食物！按 ◀▶ 移動，接住石虎真正的食物，小心有毒的雞肉，吃到會少一顆心。接到 <b>12 個</b>就過關！</p>
+  () => `<h2><img src="food-mouse.png" alt="" class="ico"> 第三關：找食物</h2><p>天上掉下好多食物！${COARSE ? '按 ◀▶，或用手指左右拖，' : '用鍵盤的 ← → 方向鍵移動，'}接住石虎真正的食物，小心有毒的雞肉，吃到會少一顆心。接到 <b>12 個</b>就過關！</p>
      <div class="legend"><div class="ok">可以吃 ✅<br><span class="em"><img src="food-bird.png" alt="小鳥"><img src="food-frog.png" alt="青蛙"><img src="food-fish.png" alt="魚"><img src="food-mouse.png" alt="老鼠"></span></div><div class="bad">有毒，別吃 ❌<br><span class="em"><img src="food-poison.png" alt="有毒的雞肉"></span><br>（有毒的雞肉）</div></div>`
 ];
 function intro(i) {
@@ -245,8 +322,7 @@ function certificate() {
 }
 
 /* ---------- 操作 ---------- */
-let padMode = 'none';
-function setPad(m) { padMode = m; $('#pad').style.display = m === 'none' ? 'none' : 'grid'; $('#pad').classList.toggle('lr', m === 'lr'); }
+function setPad(m) { padMode = m; $('#pad').style.display = m === 'none' ? 'none' : 'grid'; $('#pad').classList.toggle('lr', m === 'lr'); fit(); }
 const held = { l: false, r: false };
 function press(d) { if (d === 'l') face = -1; if (d === 'r') face = 1; pose = d === 'u' ? 'back' : 'walk'; if (G.mode === 'play' && level) level.move(d); }
 document.querySelectorAll('#pad button').forEach(b => {
@@ -258,16 +334,25 @@ addEventListener('keydown', e => {
   const m = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' }[e.key];
   if (!m) return; e.preventDefault(); if (e.repeat && padMode !== 'lr') return; if (m === 'l' || m === 'r') { held[m] = true; if (level && level.drag) level.drag(null); } press(m);
 });
+addEventListener('keydown', e => { // Enter／空白鍵：下一步（電腦、電視簡報筆都好用）
+  if (e.key !== 'Enter' && e.key !== ' ') return; if (e.repeat) return;
+  if (!$('#op').hidden) { e.preventDefault(); const y = $('#op .yes'); if (y) y.click(); else opNext(); return; }
+  if (!$('#ov').hidden) { e.preventDefault(); const bs = document.querySelectorAll('#card .big'); if (bs.length) bs[bs.length - 1].click(); }
+});
 addEventListener('keyup', e => { const m = { ArrowLeft: 'l', ArrowRight: 'r', a: 'l', d: 'r' }[e.key]; if (m) held[m] = false; });
 // 滑一滑（格子關卡）；手指拖曳（接食物）
 let sw = null;
-function stagePt(e) { const r = $('#stage').getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+function stagePt(e) { const vx = LAY.rot ? e.clientY : e.clientX, vy = LAY.rot ? innerWidth - e.clientX : e.clientY; return [(vx - LAY.x) / LAY.s, (vy - LAY.y) / LAY.s]; }
 cv.addEventListener('pointerdown', e => { sw = stagePt(e); if (G.mode === 'play' && level && level.drag) level.drag(sw[0]); });
 cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons) sw = null; if (sw && G.mode === 'play' && level && level.drag) level.drag(stagePt(e)[0]); });
 addEventListener('pointerup', e => { if (e.target !== cv) { sw = null; return; } });
 cv.addEventListener('pointerup', e => {
   if (!sw) return; const p = stagePt(e), dx = p[0] - sw[0], dy = p[1] - sw[1]; sw = null;
-  if (padMode !== 'all' || Math.hypot(dx, dy) < 40) return;
+  if (padMode !== 'all') return;
+  if (Math.hypot(dx, dy) < 40) { // 點一下：往點的方向走一格
+    if (!level || !level.pos || G.mode !== 'play') return; const c = level.pos(), tx = p[0] - c[0], ty = p[1] - c[1];
+    if (Math.hypot(tx, ty) < 46) return; press(Math.abs(tx) > Math.abs(ty) ? (tx > 0 ? 'r' : 'l') : (ty > 0 ? 'd' : 'u')); return;
+  }
   press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'));
 });
 
@@ -326,6 +411,7 @@ function Road() {
       if (best > CELL * 3.2) L.items.push({ x: ((at + CELL) % span) - CELL, e: L.cars[(L.items.length + 1) % 2], w: 1 }); });
   }
   return {
+    pos: () => [S.px, S.py],
     pad: 'all',
     goalText: () => `已經帶過去：${'🐾'.repeat(S.saved)}${'・'.repeat(2 - S.saved)}`,
     move(d) {
@@ -358,8 +444,8 @@ function Road() {
       cx.setLineDash([]); }
       label('山林', OX - 46, cellY(0), 30, '#2f6f45'); label('田野', OX - 46, cellY(6), 30, '#4f7f2a');
       // 石虎出沒告示牌
-      rr(OX + COLS * CELL + 14, cellY(3) - 70, 120, 140, 14); cx.fillStyle = '#ffd54a'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke();
-      catHead(OX + COLS * CELL + 74, cellY(3) - 20, 62); label('石虎出沒', OX + COLS * CELL + 74, cellY(3) + 28, 22); label('請減速', OX + COLS * CELL + 74, cellY(3) + 54, 22, '#d8443a');
+      rr(OX + COLS * CELL + 14, cellY(1) - 70, 120, 140, 14); cx.fillStyle = '#ffd54a'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke();
+      catHead(OX + COLS * CELL + 74, cellY(1) - 20, 62); label('石虎出沒', OX + COLS * CELL + 74, cellY(1) + 28, 22); label('請減速', OX + COLS * CELL + 74, cellY(1) + 54, 22, '#d8443a');
       cx.save(); cx.beginPath(); cx.rect(OX, OY, COLS * CELL, ROWS * CELL); cx.clip();
       lanes.forEach(L => L.items.forEach(it => { it.w = vehW(it.e); vehicle(it.e, OX + it.x + it.w * CELL / 2, cellY(L.r) - 2, L.dir < 0); }));
       cx.restore();
@@ -386,6 +472,7 @@ function Trap() {
   const S = { c: start[0], r: start[1], px: cellX(start[0]), py: cellY(start[1]), show: 5, pre: 2.2, shown: new Set(), snap: 0 };
   const leaves = Array.from({ length: COLS * ROWS }, () => Math.random());
   return {
+    pos: () => [S.px, S.py],
     pad: 'all',
     goalText: () => S.pre > 0 ? '準備記住夾子…' : S.show > 0 ? `記住夾子！${Math.ceil(S.show)} 秒` : '走到上面的家',
     move(d) {
@@ -422,7 +509,7 @@ function Trap() {
       if (ready('den')) { const dw = 168, dh = dw * IMG.den.naturalHeight / IMG.den.naturalWidth, dx = cellX(goal[0]) - dw / 2, dy = cellY(0) - dh / 2 + 4; cx.save(); rr(dx, dy, dw, dh, 18); cx.clip(); cx.drawImage(IMG.den, dx, dy, dw, dh); cx.restore(); rr(dx, dy, dw, dh, 18); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); } else emoji('🏡', cellX(goal[0]), cellY(0), 84);
       rr(cellX(goal[0]) + 70, cellY(0) - 50, 52, 40, 10); cx.fillStyle = '#fff8e8'; cx.fill(); label('家', cellX(goal[0]) + 96, cellY(0) - 30, 28, '#3a2a1c');
       if (S.pre > 0) { const a = Math.min(1, (2.2 - S.pre) * 4); cx.save(); cx.globalAlpha = a; rr(W / 2 - 380, H / 2 - 120, 760, 220, 30); cx.fillStyle = 'rgba(255,250,240,.97)'; cx.fill(); cx.lineWidth = 6; cx.strokeStyle = '#3a2a1c'; cx.stroke(); label('記住夾子在哪裡！', W / 2, H / 2 - 40, 64); label('夾子只會出現 5 秒喔！', W / 2, H / 2 + 50, 36, '#d8443a'); cx.restore(); }
-      if (S.show > 0 && S.pre <= 0) { const bx = OX + COLS * CELL + 22, bw = W - bx - 22; rr(bx, 150, bw, 300, 26); cx.fillStyle = 'rgba(255,250,240,.96)'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); label('記住夾子', bx + bw / 2, 205, 40); label('在哪裡！', bx + bw / 2, 260, 40); label(String(Math.ceil(S.show)), bx + bw / 2, 360, 110, '#d8443a'); }
+      if (S.show > 0 && S.pre <= 0) { const bx = OX + COLS * CELL + 22, bw = W - bx - 22; rr(bx, 104, bw, 236, 26); cx.fillStyle = 'rgba(255,250,240,.96)'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); label('記住夾子', bx + bw / 2, 146, 38); label('在哪裡！', bx + bw / 2, 194, 38); label(String(Math.ceil(S.show)), bx + bw / 2, 276, 96, '#d8443a'); }
       cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 108, 1, S.snap > 0 ? 'hurt' : pose);
     }
   };
