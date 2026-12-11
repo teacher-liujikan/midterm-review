@@ -391,15 +391,17 @@ function Trap() {
         if (!ready('bg-forest')) { cx.fillStyle = (r + c) % 2 ? '#7fbf6a' : '#8ccb74'; cx.fillRect(x, y, CELL, CELL); }
         else if (r === 0 && c === 0) cx.drawImage(IMG['bg-forest'], OX, OY, COLS * CELL, ROWS * CELL);
         if (r === 0 || r === ROWS - 1) continue;
-        if (traps.has(k) && (S.show > 0 || S.shown.has(k))) { if (ready('trap')) cx.drawImage(IMG.trap, x + 6, y + 22, 96, 96 * IMG.trap.naturalHeight / IMG.trap.naturalWidth); else trapIcon(x + CELL / 2, y + CELL / 2, 36); }
+        if (traps.has(k) && (S.show > 0 || S.shown.has(k))) { cx.beginPath(); cx.arc(x + CELL / 2, y + CELL / 2, 48, 0, 7); cx.fillStyle = 'rgba(255,240,200,.72)'; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = 'rgba(216,68,58,.85)'; cx.stroke(); if (ready('trap')) cx.drawImage(IMG.trap, x + 6, y + 22, 96, 96 * IMG.trap.naturalHeight / IMG.trap.naturalWidth); else trapIcon(x + CELL / 2, y + CELL / 2, 36); }
         else if (S.show <= 0) { if (ready('grass')) { const g = 84 + leaves[r * COLS + c] * 14, gh = g * IMG.grass.naturalHeight / IMG.grass.naturalWidth; cx.drawImage(IMG.grass, x + CELL / 2 - g / 2, y + CELL / 2 - gh / 2, g, gh); } else emoji(leaves[r * COLS + c] > .5 ? '🌿' : '🍃', x + CELL / 2, y + CELL / 2, 56); }
       }
-      cx.fillStyle = '#5c8f3c'; cx.fillRect(OX, OY, COLS * CELL, CELL);
-      for (let i = 0; i < COLS; i++) if (i !== goal[0]) emoji('🌳', cellX(i), cellY(0), 70);
+      if (ready('bg-forest') && ready('grass')) { cx.fillStyle = 'rgba(40,70,30,.45)'; cx.fillRect(OX, OY, COLS * CELL, CELL);
+        for (let i = 0; i < COLS; i++) if (Math.abs(i - goal[0]) > 1) { const g = 104, gh = g * IMG.grass.naturalHeight / IMG.grass.naturalWidth; cx.drawImage(IMG.grass, cellX(i) - g / 2, cellY(0) - gh / 2, g, gh); } }
+      else { cx.fillStyle = '#5c8f3c'; cx.fillRect(OX, OY, COLS * CELL, CELL);
+      for (let i = 0; i < COLS; i++) if (i !== goal[0]) emoji('🌳', cellX(i), cellY(0), 70); }
       if (ready('den')) { const dw = 168, dh = dw * IMG.den.naturalHeight / IMG.den.naturalWidth, dx = cellX(goal[0]) - dw / 2, dy = cellY(0) - dh / 2 + 4; cx.save(); rr(dx, dy, dw, dh, 18); cx.clip(); cx.drawImage(IMG.den, dx, dy, dw, dh); cx.restore(); rr(dx, dy, dw, dh, 18); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); } else emoji('🏡', cellX(goal[0]), cellY(0), 84);
       rr(cellX(goal[0]) + 70, cellY(0) - 50, 52, 40, 10); cx.fillStyle = '#fff8e8'; cx.fill(); label('家', cellX(goal[0]) + 96, cellY(0) - 30, 28, '#3a2a1c');
-      if (S.show > 0) { rr(W / 2 - 300, H / 2 - 70, 600, 140, 28); cx.fillStyle = 'rgba(255,250,240,.93)'; cx.fill(); label(`記住夾子在哪裡！ ${Math.ceil(S.show)}`, W / 2, H / 2, 52); }
-      cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 90, 1, S.snap > 0 ? 'hurt' : pose);
+      if (S.show > 0) { const bx = OX + COLS * CELL + 22, bw = W - bx - 22; rr(bx, 150, bw, 300, 26); cx.fillStyle = 'rgba(255,250,240,.96)'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); label('記住夾子', bx + bw / 2, 205, 40); label('在哪裡！', bx + bw / 2, 260, 40); label(String(Math.ceil(S.show)), bx + bw / 2, 360, 110, '#d8443a'); }
+      cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 108, 1, S.snap > 0 ? 'hurt' : pose);
     }
   };
 }
