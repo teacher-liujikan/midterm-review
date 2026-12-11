@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>石虎回家大冒險</title>
+<link rel="stylesheet" href="../fonts/bpmf/bpmf.css">
+<style>
+:root{--ink:#3a2a1c;--paper:#fffaf0;--leaf:#3f8f5a;--leaf2:#cfe8c4;--sun:#f4b63f;--red:#d8443a;--muted:#7a6a58}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#24301f;overflow:hidden;touch-action:none}
+body{font-family:"Bpmf Zihi Kai Std","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;color:inherit;cursor:pointer}
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center;background:#e9f3dc;border-radius:18px;overflow:hidden}
+canvas{position:absolute;inset:0;width:1600px;height:900px}
+/* HUD */
+#hud{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:22px;padding:0 26px;background:rgba(255,250,240,.92);border-bottom:3px solid var(--ink);font-size:28px;z-index:3}
+#hud .lv{font-weight:700}
+#hud .hearts{letter-spacing:4px}
+#hud .goal{margin-left:auto}
+#hud .icon{font-size:24px;padding:4px 14px;border-radius:12px;border:3px solid var(--ink);background:#fff}
+/* pad */
+#pad{position:absolute;right:26px;bottom:26px;width:300px;height:300px;z-index:3;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:8px}
+#pad button{border:4px solid var(--ink);border-radius:22px;background:rgba(255,255,255,.92);font-size:44px;box-shadow:0 6px 0 var(--ink);font-family:sans-serif}
+#pad button:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+#pad .u{grid-area:1/2}#pad .l{grid-area:2/1}#pad .r{grid-area:2/3}#pad .d{grid-area:3/2}
+#pad.lr .u,#pad.lr .d{visibility:hidden}
+/* overlay cards */
+.ov{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;background:rgba(36,48,31,.55)}
+.ov[hidden]{display:none}
+.card{width:1240px;max-width:96%;max-height:820px;overflow:auto;background:var(--paper);border:5px solid var(--ink);border-radius:32px;padding:30px 50px;text-align:center;box-shadow:0 16px 0 rgba(0,0,0,.25);animation:pop .45s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.card h1{font-size:72px;margin:0 0 6px;letter-spacing:6px}
+.card h2{font-size:50px;margin:0 0 10px}
+.card p{font-size:31px;line-height:1.8;margin:8px 0}
+.card .quote{font-size:25px;background:#f3ead8;border-radius:18px;padding:10px 20px;margin:14px auto;max-width:900px}
+.card .big{font-size:36px;padding:14px 48px;border-radius:20px;border:4px solid var(--ink);background:var(--ink);color:#fff;box-shadow:0 7px 0 #000;margin-top:16px}
+.card .big.ghost{background:#fff;color:var(--ink)}
+.card .row{display:flex;justify-content:center;gap:24px;flex-wrap:wrap}
+.map{display:flex;justify-content:center;align-items:center;gap:10px;margin:12px 0 6px;flex-wrap:nowrap}
+.map .st{width:170px;padding:10px 6px;border-radius:22px;border:4px solid var(--ink);background:#fff;font-size:27px;line-height:1.5}
+.map .st .e{font-size:52px;display:block}
+.map .st.done{background:#dff2d4}
+.map .st.now{background:#fff3c4;animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.map .ar{font-size:40px;color:var(--muted);font-family:sans-serif}
+.legend{display:flex;justify-content:center;gap:30px;margin:12px 0;font-size:30px;flex-wrap:wrap}
+.legend div{border:3px solid var(--ink);border-radius:20px;padding:10px 20px;background:#fff}
+.legend .ok{border-color:var(--leaf)}.legend .bad{border-color:var(--red)}
+.legend .em{font-size:44px;letter-spacing:6px}
+.stars{font-size:64px;letter-spacing:10px;margin:6px 0}
+.tips{text-align:left;font-size:29px;line-height:1.75;margin:10px auto;max-width:900px}
+.tips li{margin:4px 0}
+.foot{position:absolute;left:24px;bottom:10px;font:15px sans-serif;color:rgba(58,42,28,.65);z-index:2}
+#toast{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:4;font-size:40px;padding:10px 30px;border-radius:20px;background:#fff;border:4px solid var(--ink);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1}
+#fs{font-family:sans-serif}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="cv" width="1600" height="900"></canvas>
+  <div id="hud"><span class="lv" id="hLv">石虎回家大冒險</span><span class="hearts" id="hHearts"></span><span class="goal" id="hGoal"></span><button class="icon" id="snd" type="button" aria-label="聲音">🔊</button><button class="icon" id="fs" type="button" aria-label="全螢幕">⛶</button></div>
+  <div id="pad"><button class="u" data-d="u" type="button" aria-label="上">▲</button><button class="l" data-d="l" type="button" aria-label="左">◀</button><button class="r" data-d="r" type="button" aria-label="右">▶</button><button class="d" data-d="d" type="button" aria-label="下">▼</button></div>
+  <div id="toast"></div>
+  <div class="ov" id="ov"><div class="card" id="card"></div></div>
+  <p class="foot">© 陽明國小 范雅婷老師 設計｜第十一課〈石虎的告白〉延伸遊戲｜歡迎教學使用，請勿商用</p>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), cx = cv.getContext('2d');
+const W = 1600, H = 900;
+function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('#stage').style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+$('#fs').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} };
+
+/* ---------- 聲音 ---------- */
+let AC = null, soundOn = true;
+function beep(f, d = .12, type = 'square', v = .06) {
+  if (!soundOn) return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.value = f; g.gain.value = v; o.connect(g); g.connect(AC.destination); o.start(); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.stop(AC.currentTime + d); } catch (e) {}
+}
+const SFX = { step: () => beep(520, .05, 'triangle', .04), hit: () => { beep(160, .3, 'sawtooth', .08); }, good: () => { beep(660, .08); setTimeout(() => beep(880, .1), 80); }, win: () => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .15, 'triangle', .07), i * 120)) };
+$('#snd').onclick = () => { soundOn = !soundOn; $('#snd').textContent = soundOn ? '🔊' : '🔇'; };
+
+/* ---------- 石虎圖 ---------- */
+const CAT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<path d="M52 82 L46 30 L88 60 Z" fill="#c99456" stroke="#5a3b1e" stroke-width="6" stroke-linejoin="round"/><path d="M148 82 L154 30 L112 60 Z" fill="#c99456" stroke="#5a3b1e" stroke-width="6" stroke-linejoin="round"/>
+<ellipse cx="100" cy="115" rx="66" ry="60" fill="#d9a560" stroke="#5a3b1e" stroke-width="6"/>
+<path d="M90 60 Q88 84 92 98" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M110 60 Q112 84 108 98" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>
+<path d="M100 58 L100 96 M80 64 Q76 80 78 92 M120 64 Q124 80 122 92" stroke="#5a3b1e" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M58 124 Q72 134 84 128" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M142 124 Q128 134 116 128" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
+<ellipse cx="76" cy="112" rx="11" ry="10" fill="#e9d35c" stroke="#3a2a1c" stroke-width="3"/><ellipse cx="124" cy="112" rx="11" ry="10" fill="#e9d35c" stroke="#3a2a1c" stroke-width="3"/>
+<ellipse cx="76" cy="112" rx="3.5" ry="8" fill="#2d2420"/><ellipse cx="124" cy="112" rx="3.5" ry="8" fill="#2d2420"/>
+<ellipse cx="100" cy="148" rx="26" ry="19" fill="#f6e3c7"/><path d="M93 139 L107 139 L100 147 Z" fill="#c0568a"/>
+<path d="M90 156 Q100 165 110 156" stroke="#2d2420" stroke-width="4" fill="none" stroke-linecap="round"/>
+<g fill="#5a3b1e"><circle cx="56" cy="98" r="4.5"/><circle cx="144" cy="98" r="4.5"/><circle cx="50" cy="140" r="4"/><circle cx="150" cy="140" r="4"/></g></svg>`;
+const catImg = new Image(); catImg.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(CAT_SVG);
+
+/* ---------- 共用狀態 ---------- */
+const TRAP_ICON = '<svg viewBox="0 0 80 60" width="60" height="46" style="vertical-align:middle"><ellipse cx="40" cy="38" rx="34" ry="20" fill="#8a8f96" stroke="#3a3f45" stroke-width="5"/><path d="M6 38 L14 14 L22 34 L30 8 L40 32 L50 8 L58 34 L66 14 L74 38" fill="none" stroke="#3a3f45" stroke-width="5" stroke-linejoin="round"/><circle cx="40" cy="38" r="7" fill="#d8443a"/></svg>';
+const LEVELS = [
+  { key: 'road', name: '第一關：過馬路', e: '🚗', short: '躲車子' },
+  { key: 'trap', name: '第二關：穿過山林', e: TRAP_ICON, short: '躲夾子' },
+  { key: 'food', name: '第三關：找食物', e: '🍗', short: '吃對食物' }
+];
+const G = { lv: 0, stars: [0, 0, 0], lives: 3, mode: 'menu', hits: 0 };
+let level = null;
+function hud() {
+  $('#hLv').textContent = G.mode === 'play' ? LEVELS[G.lv].name : '石虎回家大冒險';
+  $('#hHearts').textContent = G.mode === 'play' ? '❤️'.repeat(G.lives) + '🤍'.repeat(3 - G.lives) : '';
+  $('#hGoal').textContent = G.mode === 'play' && level ? level.goalText() : '';
+}
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('show'), 1300); }
+function showCard(html) { $('#card').innerHTML = html; $('#ov').hidden = false; }
+function hideCard() { $('#ov').hidden = true; }
+function mapHtml() {
+  return `<div class="map">${LEVELS.map((l, i) => `<div class="st ${G.stars[i] ? 'done' : i === G.lv ? 'now' : ''}"><span class="e">${l.e}</span>${l.short}<br>${G.stars[i] ? '⭐'.repeat(G.stars[i]) : '　'}</div><span class="ar">→</span>`).join('')}<div class="st ${G.stars.every(x => x) ? 'done' : ''}"><span class="e">🏡</span>回到家</div></div>`;
+}
+
+/* ---------- 封面 ---------- */
+function home() {
+  G.mode = 'menu'; hud(); setPad('none');
+  showCard(`<h1>石虎回家大冒險</h1>
+    <p>小石虎要回到山林裡的家，可是路上好危險！<br>請你幫幫牠，平安通過三個關卡。</p>
+    ${mapHtml()}
+    <p class="quote">「我的家人和好友在穿越馬路時，被車撞倒了；穿過山林時，被可怕的夾子夾傷了；享用『雞肉沙西米』時，被毒死了……。」──〈石虎的告白〉</p>
+    <button class="big" type="button" id="goBtn">🐾 出發！</button>`);
+  $('#goBtn').onclick = () => intro(G.stars.findIndex(x => !x) < 0 ? 0 : G.stars.findIndex(x => !x));
+}
+
+/* ---------- 關卡說明 ---------- */
+const INTRO = [
+  () => `<h2>🚗 第一關：過馬路</h2><p>石虎晚上要出門找食物，可是田野中間有好多條馬路。<br>看準車子的空隙，帶<b>兩隻</b>小石虎走到對面的山林！</p><p>按 ▲▼◀▶（或在畫面上滑一滑）移動。被車子碰到會少一顆心。</p>`,
+  () => `<h2>${TRAP_ICON} 第二關：穿過山林</h2><p>山林裡藏著可怕的捕獸夾！一開始夾子會出現 <b>5 秒</b>，<br>請記住它們在哪裡，等樹葉蓋上以後，帶石虎走到上面的家。</p><p>踩到夾子會少一顆心，那個夾子就會露出來。</p>`,
+  () => `<h2>🍗 第三關：找食物</h2><p>天上掉下好多食物！按 ◀▶ 移動，接住石虎真正的食物，<br>小心有毒的雞肉，吃到會少一顆心。接到 <b>12 個</b>就過關！</p>
+     <div class="legend"><div class="ok">可以吃 ✅<br><span class="em">🐦🐸🐟🐭</span></div><div class="bad">有毒，別吃 ❌<br><span class="em">☠️</span>（有毒的雞肉）</div></div>`
+];
+function intro(i) {
+  G.lv = i; G.mode = 'intro'; hud(); setPad('none');
+  showCard(INTRO[i]() + `<div class="row"><button class="big ghost" type="button" id="bkBtn">回地圖</button><button class="big" type="button" id="stBtn">開始！</button></div>`);
+  $('#bkBtn').onclick = home; $('#stBtn').onclick = () => start(i);
+}
+function start(i) {
+  hideCard(); G.lv = i; G.lives = 3; G.hits = 0; G.mode = 'play';
+  level = [Road, Trap, Food][i](); setPad(level.pad); hud(); beep(440, .1, 'triangle');
+}
+function hit(msg) {
+  G.lives--; G.hits++; SFX.hit(); toast(msg); hud(); shake = 14;
+  if (G.lives <= 0) { G.mode = 'over'; setTimeout(lose, 700); }
+}
+function lose() {
+  setPad('none');
+  showCard(`<h2>😿 小石虎受傷了</h2><p>別灰心，再試一次！<br>${LEVELS[G.lv].key === 'road' ? '小提醒：等車子過去再走。' : LEVELS[G.lv].key === 'trap' ? '小提醒：夾子出現的時候，先說出它們在哪幾排。' : '小提醒：看清楚，有骷髏頭的就是有毒的雞肉。'}</p>
+    <div class="row"><button class="big ghost" type="button" id="bkBtn">回地圖</button><button class="big" type="button" id="rtBtn">再試一次</button></div>`);
+  $('#bkBtn').onclick = home; $('#rtBtn').onclick = () => start(G.lv);
+}
+const LESSON = [
+  '開車經過石虎出沒的路段要<b>慢慢開</b>，有些地方還幫石虎蓋了<b>動物通道</b>，讓牠們從地下安全通過。',
+  '捕獸夾會讓石虎受傷，甚至失去腳掌。<b>別放捕獸夾</b>，石虎才能安心走在山林裡。',
+  '有人在雞肉裡放毒藥抓動物，石虎吃了就會死掉。<b>別用毒餌、少用農藥</b>，大家一起保護石虎。'
+];
+function win() {
+  G.mode = 'win'; SFX.win(); setPad('none');
+  const st = Math.max(1, 3 - G.hits); G.stars[G.lv] = Math.max(G.stars[G.lv], st);
+  const next = G.stars.findIndex(x => !x);
+  showCard(`<h2>🎉 ${LEVELS[G.lv].name} 過關！</h2><div class="stars">${'⭐'.repeat(st)}${'☆'.repeat(3 - st)}</div>
+    <p class="quote">🐾 石虎小知識：${LESSON[G.lv]}</p>
+    <div class="row"><button class="big ghost" type="button" id="rtBtn">再玩一次</button>${next >= 0 ? `<button class="big" type="button" id="nxBtn">下一關 →</button>` : `<button class="big" type="button" id="endBtn">🏡 回家囉！</button>`}</div>`);
+  $('#rtBtn').onclick = () => start(G.lv);
+  if (next >= 0) $('#nxBtn').onclick = () => intro(next); else $('#endBtn').onclick = ending;
+  hud();
+}
+function ending() {
+  G.mode = 'menu'; setPad('none'); hud();
+  const total = G.stars.reduce((a, b) => a + b, 0);
+  showCard(`<h1>🏡 小石虎平安回家了！</h1><div class="stars">${'⭐'.repeat(total)}</div><p>你一共得到 <b>${total}</b> 顆星，是石虎的好朋友！</p>
+    <ul class="tips"><li>🚗 經過石虎出沒的路段，請大人<b>慢慢開</b>。</li><li>${TRAP_ICON} <b>別放捕獸夾</b>，讓石虎安心走路。</li><li>☠️ <b>別用毒餌</b>，支持友善土地的農夫。</li></ul>
+    <p class="quote">「人類呀！你們可以把原來的家園還給我們嗎？」</p>
+    <div class="row"><button class="big" type="button" id="agBtn">再玩一次</button></div>`);
+  $('#agBtn').onclick = () => { G.stars = [0, 0, 0]; home(); };
+}
+
+/* ---------- 操作 ---------- */
+let padMode = 'none';
+function setPad(m) { padMode = m; $('#pad').style.display = m === 'none' ? 'none' : 'grid'; $('#pad').classList.toggle('lr', m === 'lr'); }
+const held = { l: false, r: false };
+function press(d) { if (G.mode === 'play' && level) level.move(d); }
+document.querySelectorAll('#pad button').forEach(b => {
+  const d = b.dataset.d;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (d === 'l' || d === 'r') held[d] = true; press(d); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { if (d === 'l' || d === 'r') held[d] = false; }));
+});
+addEventListener('keydown', e => {
+  const m = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', w: 'u', s: 'd', a: 'l', d: 'r' }[e.key];
+  if (!m) return; e.preventDefault(); if (e.repeat && padMode !== 'lr') return; if (m === 'l' || m === 'r') held[m] = true; press(m);
+});
+addEventListener('keyup', e => { const m = { ArrowLeft: 'l', ArrowRight: 'r', a: 'l', d: 'r' }[e.key]; if (m) held[m] = false; });
+// 滑一滑（格子關卡）；手指拖曳（接食物）
+let sw = null;
+function stagePt(e) { const r = $('#stage').getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; }
+cv.addEventListener('pointerdown', e => { sw = stagePt(e); if (G.mode === 'play' && level && level.drag) level.drag(sw[0]); });
+cv.addEventListener('pointermove', e => { if (sw && G.mode === 'play' && level && level.drag) level.drag(stagePt(e)[0]); });
+cv.addEventListener('pointerup', e => {
+  if (!sw) return; const p = stagePt(e), dx = p[0] - sw[0], dy = p[1] - sw[1]; sw = null;
+  if (padMode !== 'all' || Math.hypot(dx, dy) < 40) return;
+  press(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u'));
+});
+
+/* ---------- 畫圖工具 ---------- */
+let shake = 0;
+function emoji(t, x, y, size, flip) {
+  cx.save(); cx.translate(x, y); if (flip) cx.scale(-1, 1);
+  cx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, 0, 0); cx.restore();
+}
+function cat(x, y, s, alpha = 1) { cx.save(); cx.globalAlpha = alpha; cx.drawImage(catImg, x - s / 2, y - s / 2, s, s); cx.restore(); }
+function rr(x, y, w, h, r) { cx.beginPath(); cx.roundRect ? cx.roundRect(x, y, w, h, r) : cx.rect(x, y, w, h); }
+function trapIcon(x, y, r) {
+  cx.save(); cx.translate(x, y); cx.lineJoin = 'round';
+  cx.beginPath(); cx.ellipse(0, 6, r, r * .62, 0, 0, 7); cx.fillStyle = '#8a8f96'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a3f45'; cx.stroke();
+  cx.beginPath(); for (let i = 0; i <= 8; i++) { const a = Math.PI + i * Math.PI / 8; const rr2 = i % 2 ? r * .55 : r * .95; cx.lineTo(Math.cos(a) * rr2, 6 + Math.sin(a) * rr2 * .9); } cx.strokeStyle = '#3a3f45'; cx.lineWidth = 5; cx.stroke();
+  cx.beginPath(); cx.arc(0, 6, r * .22, 0, 7); cx.fillStyle = '#d8443a'; cx.fill(); cx.restore();
+}
+function label(t, x, y, size = 30, col = '#3a2a1c') { cx.font = `${size}px "Bpmf Zihi Kai Std","Noto Sans TC",sans-serif`; cx.fillStyle = col; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(t, x, y); }
+
+/* ---------- 第一關：過馬路（格子） ---------- */
+const COLS = 11, ROWS = 7, CELL = 108, OX = 90, OY = 96;
+const cellX = c => OX + c * CELL + CELL / 2, cellY = r => OY + r * CELL + CELL / 2;
+function Road() {
+  const lanes = [
+    { r: 1, dir: 1, sp: 150, cars: ['🚗', '🚙'], gap: 3.2 },
+    { r: 2, dir: -1, sp: 210, cars: ['🚕', '🚗'], gap: 3.6 },
+    { r: 3, dir: 1, sp: 120, cars: ['🚚', '🚌'], gap: 4.2, big: true },
+    { r: 4, dir: -1, sp: 260, cars: ['🛵', '🚗'], gap: 3.4 },
+    { r: 5, dir: 1, sp: 180, cars: ['🚙', '🚕'], gap: 3.0 }
+  ];
+  lanes.forEach(L => { L.items = []; const span = COLS * CELL; let x = Math.random() * CELL; while (x < span) { L.items.push({ x, e: L.cars[L.items.length % 2], w: L.big ? 1.7 : 1 }); x += CELL * (L.gap + Math.random() * 1.2); } });
+  const S = { c: 5, r: 6, px: cellX(5), py: cellY(6), saved: 0, inv: 0 };
+  return {
+    pad: 'all',
+    goalText: () => `已經帶過去：${'🐾'.repeat(S.saved)}${'・'.repeat(2 - S.saved)}`,
+    move(d) {
+      const nc = S.c + (d === 'l' ? -1 : d === 'r' ? 1 : 0), nr = S.r + (d === 'u' ? -1 : d === 'd' ? 1 : 0);
+      if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return;
+      S.c = nc; S.r = nr; SFX.step();
+      if (S.r === 0) { S.saved++; SFX.good(); toast(S.saved < 2 ? '🐾 安全到達山林！再帶一隻！' : '🎉 兩隻都平安過馬路了！'); hud(); if (S.saved >= 2) { G.mode = 'won'; setTimeout(win, 900); } else setTimeout(() => { S.c = 5; S.r = 6; S.px = cellX(5); S.py = cellY(6); }, 500); }
+    },
+    update(dt) {
+      lanes.forEach(L => { const span = COLS * CELL + 2 * CELL; L.items.forEach(it => { it.x += L.dir * L.sp * dt; if (it.x > span - CELL) it.x -= span; if (it.x < -CELL) it.x += span; }); });
+      S.px += (cellX(S.c) - S.px) * Math.min(1, dt * 18); S.py += (cellY(S.r) - S.py) * Math.min(1, dt * 18);
+      if (S.inv > 0) S.inv -= dt;
+      const L = lanes.find(l => l.r === S.r);
+      if (L && S.inv <= 0 && G.mode === 'play') {
+        const x = S.c * CELL + CELL / 2;
+        for (const it of L.items) { if (x + 34 > it.x + 14 && x - 34 < it.x + it.w * CELL - 14) { S.inv = 1.4; hit('💥 小心車子！'); S.c = 5; S.r = 6; break; } }
+      }
+    },
+    draw() {
+      // 田野、山林、馬路
+      cx.fillStyle = '#2f6f45'; cx.fillRect(OX, OY, COLS * CELL, CELL);
+      for (let i = 0; i < COLS; i++) emoji(i % 3 === 1 ? '🌳' : '🌲', cellX(i), cellY(0), 74);
+      label('山林', OX - 46, cellY(0), 30, '#2f6f45');
+      cx.fillStyle = '#9ccf7a'; cx.fillRect(OX, cellY(6) - CELL / 2, COLS * CELL, CELL);
+      for (let i = 0; i < COLS; i += 2) emoji('🌾', cellX(i), cellY(6) + 26, 34);
+      label('田野', OX - 46, cellY(6), 30, '#4f7f2a');
+      cx.fillStyle = '#555b61'; cx.fillRect(OX, OY + CELL, COLS * CELL, CELL * 5);
+      cx.strokeStyle = '#f2f2f2'; cx.lineWidth = 5; cx.setLineDash([36, 28]);
+      for (let r = 2; r <= 5; r++) { cx.beginPath(); cx.moveTo(OX, OY + r * CELL); cx.lineTo(OX + COLS * CELL, OY + r * CELL); cx.stroke(); }
+      cx.setLineDash([]);
+      // 石虎出沒告示牌
+      rr(OX + COLS * CELL + 14, cellY(3) - 70, 120, 140, 14); cx.fillStyle = '#ffd54a'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke();
+      cat(OX + COLS * CELL + 74, cellY(3) - 20, 62); label('石虎出沒', OX + COLS * CELL + 74, cellY(3) + 28, 22); label('請減速', OX + COLS * CELL + 74, cellY(3) + 54, 22, '#d8443a');
+      cx.save(); cx.beginPath(); cx.rect(OX, OY, COLS * CELL, ROWS * CELL); cx.clip();
+      lanes.forEach(L => L.items.forEach(it => emoji(it.e, OX + it.x + it.w * CELL / 2, cellY(L.r), L.big ? 96 : 80, L.dir > 0)));
+      cx.restore();
+      if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) cat(S.px, S.py, 92);
+    }
+  };
+}
+
+/* ---------- 第二關：躲夾子（記憶） ---------- */
+function Trap() {
+  const start = [5, 6], goal = [5, 0];
+  let traps;
+  const key = (c, r) => c + ',' + r;
+  function pathOk(set) {
+    const q = [start], seen = new Set([key(...start)]);
+    while (q.length) { const [c, r] = q.shift(); if (c === goal[0] && r === goal[1]) return true;
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr, k = key(nc, nr); if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS || seen.has(k) || set.has(k)) continue; seen.add(k); q.push([nc, nr]); } }
+    return false;
+  }
+  do { traps = new Set(); while (traps.size < 17) { const c = Math.floor(Math.random() * COLS), r = 1 + Math.floor(Math.random() * 5); if (Math.abs(c - 5) + Math.abs(r - 6) < 2) continue; traps.add(key(c, r)); } } while (!pathOk(traps));
+  const S = { c: start[0], r: start[1], px: cellX(start[0]), py: cellY(start[1]), show: 5, shown: new Set(), snap: 0 };
+  const leaves = Array.from({ length: COLS * ROWS }, () => Math.random());
+  return {
+    pad: 'all',
+    goalText: () => S.show > 0 ? `記住夾子！${Math.ceil(S.show)} 秒` : '走到上面的家 🏡',
+    move(d) {
+      if (S.show > 0) return;
+      const nc = S.c + (d === 'l' ? -1 : d === 'r' ? 1 : 0), nr = S.r + (d === 'u' ? -1 : d === 'd' ? 1 : 0);
+      if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return;
+      if (traps.has(key(nc, nr))) {
+        if (S.shown.has(key(nc, nr))) { toast('那裡有夾子，換一條路！'); return; }
+        S.shown.add(key(nc, nr)); S.snap = .6; hit('喀！踩到夾子了！'); return;
+      }
+      S.c = nc; S.r = nr; SFX.step();
+      if (S.c === goal[0] && S.r === goal[1]) { G.mode = 'won'; SFX.good(); toast('🏡 平安穿過山林！'); setTimeout(win, 900); }
+    },
+    update(dt) {
+      if (S.show > 0) { const before = Math.ceil(S.show); S.show -= dt; if (Math.ceil(S.show) !== before) { hud(); if (S.show > 0) beep(700, .06, 'triangle', .04); else { beep(300, .15, 'triangle'); toast('🍃 樹葉蓋起來了！出發！'); } } }
+      if (S.snap > 0) S.snap -= dt;
+      S.px += (cellX(S.c) - S.px) * Math.min(1, dt * 18); S.py += (cellY(S.r) - S.py) * Math.min(1, dt * 18);
+    },
+    draw() {
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const x = OX + c * CELL, y = OY + r * CELL, k = key(c, r);
+        cx.fillStyle = (r + c) % 2 ? '#7fbf6a' : '#8ccb74'; cx.fillRect(x, y, CELL, CELL);
+        if (r === 0 || r === ROWS - 1) continue;
+        if (traps.has(k) && (S.show > 0 || S.shown.has(k))) { trapIcon(x + CELL / 2, y + CELL / 2, 36); }
+        else if (S.show <= 0) { emoji(leaves[r * COLS + c] > .5 ? '🌿' : '🍃', x + CELL / 2, y + CELL / 2, 56); }
+      }
+      cx.fillStyle = '#5c8f3c'; cx.fillRect(OX, OY, COLS * CELL, CELL);
+      for (let i = 0; i < COLS; i++) if (i !== goal[0]) emoji('🌳', cellX(i), cellY(0), 70);
+      emoji('🏡', cellX(goal[0]), cellY(0), 84); label('家', cellX(goal[0]) + 62, cellY(0) - 30, 28, '#fff');
+      if (S.show > 0) { rr(W / 2 - 300, H / 2 - 70, 600, 140, 28); cx.fillStyle = 'rgba(255,250,240,.93)'; cx.fill(); label(`記住夾子在哪裡！ ${Math.ceil(S.show)}`, W / 2, H / 2, 52); }
+      cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 90);
+    }
+  };
+}
+
+/* ---------- 第三關：接食物 ---------- */
+function Food() {
+  const GOOD = ['🐦', '🐸', '🐟', '🐭'], NEED = 12;
+  const S = { x: W / 2, y: 790, got: 0, items: [], t: 0, next: .6, inv: 0, pop: [] };
+  return {
+    pad: 'lr',
+    goalText: () => `接到食物：${S.got} / ${NEED}`,
+    move(d) { /* 按住移動，於 update 處理；單點也挪一點 */ S.x += d === 'l' ? -40 : d === 'r' ? 40 : 0; },
+    drag(x) { S.tx = x; },
+    update(dt) {
+      if (held.l) S.x -= 620 * dt; if (held.r) S.x += 620 * dt;
+      if (S.tx != null) { S.x += (S.tx - S.x) * Math.min(1, dt * 12); }
+      S.x = Math.max(80, Math.min(W - 360, S.x));
+      S.t += dt; S.next -= dt; if (S.inv > 0) S.inv -= dt;
+      const speed = 190 + S.got * 9;
+      if (S.next <= 0 && G.mode === 'play') {
+        const bad = Math.random() < .34; S.items.push({ x: 110 + Math.random() * (W - 520), y: 70, bad, e: bad ? '🍗' : GOOD[Math.floor(Math.random() * 4)], vy: speed * (.85 + Math.random() * .3), rot: Math.random() * 6 });
+        S.next = Math.max(.55, 1.15 - S.got * .03);
+      }
+      S.items.forEach(it => { it.y += it.vy * dt; it.rot += dt * 2; });
+      S.items = S.items.filter(it => {
+        if (G.mode === 'play' && Math.abs(it.x - S.x) < 78 && Math.abs(it.y - S.y) < 62) {
+          if (it.bad) { if (S.inv <= 0) { S.inv = 1; hit('☠️ 有毒的雞肉！快吐出來！'); } }
+          else { S.got++; SFX.good(); S.pop.push({ x: it.x, y: it.y, t: .7, txt: '+1' }); hud(); if (S.got >= NEED) { G.mode = 'won'; toast('😋 吃飽飽了！'); setTimeout(win, 900); } }
+          return false;
+        }
+        return it.y < H + 60;
+      });
+      S.pop.forEach(p => { p.t -= dt; p.y -= 60 * dt; }); S.pop = S.pop.filter(p => p.t > 0);
+    },
+    draw() {
+      const g = cx.createLinearGradient(0, 64, 0, H); g.addColorStop(0, '#24344f'); g.addColorStop(1, '#3d5a3a'); cx.fillStyle = g; cx.fillRect(0, 64, W, H);
+      emoji('🌙', 1380, 130, 70);
+      for (let i = 0; i < 14; i++) emoji('🌲', 40 + i * 118, 860, 90);
+      S.items.forEach(it => { emoji(it.e, it.x, it.y, 74); if (it.bad) { cx.beginPath(); cx.arc(it.x + 30, it.y - 28, 22, 0, 7); cx.fillStyle = '#7b2fa8'; cx.fill(); emoji('☠️', it.x + 30, it.y - 28, 28); } });
+      S.pop.forEach(p => label(p.txt, p.x, p.y, 40, '#ffe27a'));
+      if (!(S.inv > 0 && Math.floor(S.inv * 10) % 2)) cat(S.x, S.y, 130);
+    }
+  };
+}
+
+/* ---------- 主迴圈 ---------- */
+let last = performance.now();
+function loop(t) {
+  const dt = Math.min(.05, (t - last) / 1000); last = t;
+  cx.setTransform(1, 0, 0, 1, 0, 0); cx.fillStyle = '#e9f3dc'; cx.fillRect(0, 0, W, H);
+  if (shake > 0) { cx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake); shake *= .85; if (shake < .5) shake = 0; }
+  if (level && (G.mode === 'play' || G.mode === 'won' || G.mode === 'over')) { if (G.mode === 'play' || G.mode === 'won') level.update(dt); level.draw(); }
+  else drawIdle(t / 1000);
+  requestAnimationFrame(loop);
+}
+function drawIdle(s) {
+  cx.fillStyle = '#cfe8c4'; cx.fillRect(0, 64, W, H);
+  for (let i = 0; i < 16; i++) emoji(i % 2 ? '🌳' : '🌲', 50 + i * 100, 820 + Math.sin(s + i) * 4, 96);
+  cat(200 + ((s * 120) % 1400), 700 + Math.abs(Math.sin(s * 6)) * -16, 110);
+}
+let started = false; const go = () => { if (!started) { started = true; requestAnimationFrame(loop); } };
+catImg.onload = go; if (catImg.complete) go(); setTimeout(go, 800);
+home();
+</script>
+</body>
+</html>
