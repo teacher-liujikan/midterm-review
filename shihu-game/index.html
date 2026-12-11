@@ -65,7 +65,7 @@ canvas{position:absolute;inset:0;width:1600px;height:900px}
 .tips{text-align:left;font-size:29px;line-height:1.75;margin:10px auto;max-width:900px}
 .tips li{margin:4px 0}
 .foot{position:absolute;left:24px;bottom:10px;font:15px sans-serif;color:rgba(58,42,28,.65);z-index:2}
-#toast{position:absolute;left:50%;top:110px;transform:translateX(-50%);z-index:4;font-size:40px;padding:10px 30px;border-radius:20px;background:#fff;border:4px solid var(--ink);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#toast{position:absolute;left:50%;top:400px;pointer-events:none;transform:translateX(-50%);z-index:4;font-size:40px;padding:10px 30px;border-radius:20px;background:#fff;border:4px solid var(--ink);opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
 #fs{font-family:sans-serif}
 
@@ -361,7 +361,7 @@ function Trap() {
   function pathOk(set) {
     const q = [start], seen = new Set([key(...start)]);
     while (q.length) { const [c, r] = q.shift(); if (c === goal[0] && r === goal[1]) return true;
-      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr, k = key(nc, nr); if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS || seen.has(k) || set.has(k)) continue; seen.add(k); q.push([nc, nr]); } }
+      for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nc = c + dc, nr = r + dr, k = key(nc, nr); if (nc < 0 || nr < 0 || nc >= COLS || nr >= ROWS || seen.has(k) || set.has(k) || (nr === 0 && nc !== goal[0])) continue; seen.add(k); q.push([nc, nr]); } }
     return false;
   }
   do { traps = new Set(); while (traps.size < 17) { const c = Math.floor(Math.random() * COLS), r = 1 + Math.floor(Math.random() * 5); if (Math.abs(c - 5) + Math.abs(r - 6) < 2) continue; traps.add(key(c, r)); } } while (!pathOk(traps));
@@ -374,6 +374,7 @@ function Trap() {
       if (S.show > 0) return;
       const nc = S.c + (d === 'l' ? -1 : d === 'r' ? 1 : 0), nr = S.r + (d === 'u' ? -1 : d === 'd' ? 1 : 0);
       if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return;
+      if (nr === 0 && nc !== goal[0]) { toast('🌿 草叢太密了，要從家門口進去！'); return; }
       if (traps.has(key(nc, nr))) {
         if (S.shown.has(key(nc, nr))) { toast('那裡有夾子，換一條路！'); return; }
         S.shown.add(key(nc, nr)); S.snap = .6; hit('喀！踩到夾子了！'); return;
@@ -397,7 +398,7 @@ function Trap() {
         else if (S.show <= 0) { if (ready('grass')) { const g = 84 + leaves[r * COLS + c] * 14, gh = g * IMG.grass.naturalHeight / IMG.grass.naturalWidth; cx.drawImage(IMG.grass, x + CELL / 2 - g / 2, y + CELL / 2 - gh / 2, g, gh); } else emoji(leaves[r * COLS + c] > .5 ? '🌿' : '🍃', x + CELL / 2, y + CELL / 2, 56); }
       }
       if (ready('bg-forest') && ready('grass')) { cx.fillStyle = 'rgba(40,70,30,.45)'; cx.fillRect(OX, OY, COLS * CELL, CELL);
-        for (let i = 0; i < COLS; i++) if (Math.abs(i - goal[0]) > 1) { const g = 104, gh = g * IMG.grass.naturalHeight / IMG.grass.naturalWidth; cx.drawImage(IMG.grass, cellX(i) - g / 2, cellY(0) - gh / 2, g, gh); } }
+        for (let i = 0; i < COLS; i++) if (i !== goal[0]) { const g = 104, gh = g * IMG.grass.naturalHeight / IMG.grass.naturalWidth; cx.drawImage(IMG.grass, cellX(i) - g / 2, cellY(0) - gh / 2, g, gh); } }
       else { cx.fillStyle = '#5c8f3c'; cx.fillRect(OX, OY, COLS * CELL, CELL);
       for (let i = 0; i < COLS; i++) if (i !== goal[0]) emoji('🌳', cellX(i), cellY(0), 70); }
       if (ready('den')) { const dw = 168, dh = dw * IMG.den.naturalHeight / IMG.den.naturalWidth, dx = cellX(goal[0]) - dw / 2, dy = cellY(0) - dh / 2 + 4; cx.save(); rr(dx, dy, dw, dh, 18); cx.clip(); cx.drawImage(IMG.den, dx, dy, dw, dh); cx.restore(); rr(dx, dy, dw, dh, 18); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); } else emoji('🏡', cellX(goal[0]), cellY(0), 84);
