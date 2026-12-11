@@ -365,11 +365,11 @@ function Trap() {
     return false;
   }
   do { traps = new Set(); while (traps.size < 17) { const c = Math.floor(Math.random() * COLS), r = 1 + Math.floor(Math.random() * 5); if (Math.abs(c - 5) + Math.abs(r - 6) < 2) continue; traps.add(key(c, r)); } } while (!pathOk(traps));
-  const S = { c: start[0], r: start[1], px: cellX(start[0]), py: cellY(start[1]), show: 5, shown: new Set(), snap: 0 };
+  const S = { c: start[0], r: start[1], px: cellX(start[0]), py: cellY(start[1]), show: 5, pre: 2.2, shown: new Set(), snap: 0 };
   const leaves = Array.from({ length: COLS * ROWS }, () => Math.random());
   return {
     pad: 'all',
-    goalText: () => S.show > 0 ? `記住夾子！${Math.ceil(S.show)} 秒` : '走到上面的家 🏡',
+    goalText: () => S.pre > 0 ? '準備記住夾子…' : S.show > 0 ? `記住夾子！${Math.ceil(S.show)} 秒` : '走到上面的家',
     move(d) {
       if (S.show > 0) return;
       const nc = S.c + (d === 'l' ? -1 : d === 'r' ? 1 : 0), nr = S.r + (d === 'u' ? -1 : d === 'd' ? 1 : 0);
@@ -382,6 +382,7 @@ function Trap() {
       if (S.c === goal[0] && S.r === goal[1]) { G.mode = 'won'; SFX.good(); toast('🏡 平安穿過山林！'); setTimeout(win, 900); }
     },
     update(dt) {
+      if (S.pre > 0) { S.pre -= dt; if (S.pre <= 0) { hud(); beep(700, .06, 'triangle', .04); } return; }
       if (S.show > 0) { const before = Math.ceil(S.show); S.show -= dt; if (Math.ceil(S.show) !== before) { hud(); if (S.show > 0) beep(700, .06, 'triangle', .04); else { beep(300, .15, 'triangle'); toast('🍃 樹葉蓋起來了！出發！'); } } }
       if (S.snap > 0) S.snap -= dt;
       S.px += (cellX(S.c) - S.px) * Math.min(1, dt * 18); S.py += (cellY(S.r) - S.py) * Math.min(1, dt * 18);
@@ -392,7 +393,7 @@ function Trap() {
         if (!ready('bg-forest')) { cx.fillStyle = (r + c) % 2 ? '#7fbf6a' : '#8ccb74'; cx.fillRect(x, y, CELL, CELL); }
         else if (r === 0 && c === 0) cx.drawImage(IMG['bg-forest'], OX, OY, COLS * CELL, ROWS * CELL);
         if (r === 0 || r === ROWS - 1) continue;
-        if (traps.has(k) && (S.show > 0 || S.shown.has(k))) { cx.beginPath(); cx.arc(x + CELL / 2, y + CELL / 2, 48, 0, 7); cx.fillStyle = 'rgba(255,240,200,.72)'; cx.fill(); cx.lineWidth = 4; cx.strokeStyle = 'rgba(216,68,58,.85)'; cx.stroke(); if (ready('trap')) cx.drawImage(IMG.trap, x + 6, y + 22, 96, 96 * IMG.trap.naturalHeight / IMG.trap.naturalWidth); else trapIcon(x + CELL / 2, y + CELL / 2, 36); }
+        if (traps.has(k) && ((S.show > 0 && S.pre <= 0) || S.shown.has(k))) { cx.beginPath(); cx.arc(x + CELL / 2, y + CELL / 2, 48, 0, 7); cx.fillStyle = 'rgba(255,248,225,.9)'; cx.fill(); cx.lineWidth = 6; cx.strokeStyle = '#d8443a'; cx.stroke(); if (ready('trap')) cx.drawImage(IMG.trap, x + 6, y + 22, 96, 96 * IMG.trap.naturalHeight / IMG.trap.naturalWidth); else trapIcon(x + CELL / 2, y + CELL / 2, 36); }
         else if (S.show <= 0) { if (ready('grass')) { const g = 84 + leaves[r * COLS + c] * 14, gh = g * IMG.grass.naturalHeight / IMG.grass.naturalWidth; cx.drawImage(IMG.grass, x + CELL / 2 - g / 2, y + CELL / 2 - gh / 2, g, gh); } else emoji(leaves[r * COLS + c] > .5 ? '🌿' : '🍃', x + CELL / 2, y + CELL / 2, 56); }
       }
       if (ready('bg-forest') && ready('grass')) { cx.fillStyle = 'rgba(40,70,30,.45)'; cx.fillRect(OX, OY, COLS * CELL, CELL);
@@ -401,7 +402,8 @@ function Trap() {
       for (let i = 0; i < COLS; i++) if (i !== goal[0]) emoji('🌳', cellX(i), cellY(0), 70); }
       if (ready('den')) { const dw = 168, dh = dw * IMG.den.naturalHeight / IMG.den.naturalWidth, dx = cellX(goal[0]) - dw / 2, dy = cellY(0) - dh / 2 + 4; cx.save(); rr(dx, dy, dw, dh, 18); cx.clip(); cx.drawImage(IMG.den, dx, dy, dw, dh); cx.restore(); rr(dx, dy, dw, dh, 18); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); } else emoji('🏡', cellX(goal[0]), cellY(0), 84);
       rr(cellX(goal[0]) + 70, cellY(0) - 50, 52, 40, 10); cx.fillStyle = '#fff8e8'; cx.fill(); label('家', cellX(goal[0]) + 96, cellY(0) - 30, 28, '#3a2a1c');
-      if (S.show > 0) { const bx = OX + COLS * CELL + 22, bw = W - bx - 22; rr(bx, 150, bw, 300, 26); cx.fillStyle = 'rgba(255,250,240,.96)'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); label('記住夾子', bx + bw / 2, 205, 40); label('在哪裡！', bx + bw / 2, 260, 40); label(String(Math.ceil(S.show)), bx + bw / 2, 360, 110, '#d8443a'); }
+      if (S.pre > 0) { const a = Math.min(1, (2.2 - S.pre) * 4); cx.save(); cx.globalAlpha = a; rr(W / 2 - 380, H / 2 - 120, 760, 220, 30); cx.fillStyle = 'rgba(255,250,240,.97)'; cx.fill(); cx.lineWidth = 6; cx.strokeStyle = '#3a2a1c'; cx.stroke(); label('記住夾子在哪裡！', W / 2, H / 2 - 40, 64); label('夾子只會出現 5 秒喔！', W / 2, H / 2 + 50, 36, '#d8443a'); cx.restore(); }
+      if (S.show > 0 && S.pre <= 0) { const bx = OX + COLS * CELL + 22, bw = W - bx - 22; rr(bx, 150, bw, 300, 26); cx.fillStyle = 'rgba(255,250,240,.96)'; cx.fill(); cx.lineWidth = 5; cx.strokeStyle = '#3a2a1c'; cx.stroke(); label('記住夾子', bx + bw / 2, 205, 40); label('在哪裡！', bx + bw / 2, 260, 40); label(String(Math.ceil(S.show)), bx + bw / 2, 360, 110, '#d8443a'); }
       cat(S.px, S.py + (S.snap > 0 ? Math.sin(S.snap * 40) * 6 : 0), 108, 1, S.snap > 0 ? 'hurt' : pose);
     }
   };
