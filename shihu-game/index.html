@@ -228,13 +228,13 @@ const COLS = 11, ROWS = 7, CELL = 108, OX = 90, OY = 96;
 const cellX = c => OX + c * CELL + CELL / 2, cellY = r => OY + r * CELL + CELL / 2;
 function Road() {
   const lanes = [
-    { r: 1, dir: 1, sp: 150, cars: ['🚗', '🚙'], gap: 3.2 },
-    { r: 2, dir: -1, sp: 210, cars: ['🚕', '🚗'], gap: 3.6 },
-    { r: 3, dir: 1, sp: 120, cars: ['🚚', '🚌'], gap: 4.2, big: true },
-    { r: 4, dir: -1, sp: 260, cars: ['🛵', '🚗'], gap: 3.4 },
-    { r: 5, dir: 1, sp: 180, cars: ['🚙', '🚕'], gap: 3.0 }
+    { r: 1, dir: 1, sp: 95, cars: ['🚗', '🚙'], gap: 4.6 },
+    { r: 2, dir: -1, sp: 125, cars: ['🚕', '🚗'], gap: 5.0 },
+    { r: 3, dir: 1, sp: 75, cars: ['🚚', '🚌'], gap: 5.6, big: true },
+    { r: 4, dir: -1, sp: 150, cars: ['🛵', '🚗'], gap: 5.2 },
+    { r: 5, dir: 1, sp: 110, cars: ['🚙', '🚕'], gap: 4.6 }
   ];
-  lanes.forEach(L => { L.items = []; const span = COLS * CELL; let x = Math.random() * CELL; while (x < span) { L.items.push({ x, e: L.cars[L.items.length % 2], w: L.big ? 1.7 : 1 }); x += CELL * (L.gap + Math.random() * 1.2); } });
+  lanes.forEach(L => { L.items = []; const span = COLS * CELL; let x = Math.random() * CELL; while (x < span) { L.items.push({ x, e: L.cars[L.items.length % 2], w: L.big ? 1.7 : 1 }); x += CELL * (L.gap + Math.random() * 1.5); } });
   const S = { c: 5, r: 6, px: cellX(5), py: cellY(6), saved: 0, inv: 0 };
   return {
     pad: 'all',
@@ -250,9 +250,9 @@ function Road() {
       S.px += (cellX(S.c) - S.px) * Math.min(1, dt * 18); S.py += (cellY(S.r) - S.py) * Math.min(1, dt * 18);
       if (S.inv > 0) S.inv -= dt;
       const L = lanes.find(l => l.r === S.r);
-      if (L && S.inv <= 0 && G.mode === 'play') {
+      if (L && S.inv <= 0 && G.mode === 'play' && Math.abs(S.py - cellY(S.r)) < 20) {
         const x = S.c * CELL + CELL / 2;
-        for (const it of L.items) { if (x + 34 > it.x + 14 && x - 34 < it.x + it.w * CELL - 14) { S.inv = 1.4; hit('💥 小心車子！'); S.c = 5; S.r = 6; break; } }
+        for (const it of L.items) { if (x + 22 > it.x + 24 && x - 22 < it.x + it.w * CELL - 24) { S.inv = 2; hit('💥 小心車子！看清楚再走！'); S.c = 5; S.r = 6; break; } }
       }
     },
     draw() {
