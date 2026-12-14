@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>昆蟲保命隊：語詞大作戰</title>
+<link rel="stylesheet" href="../fonts/bpmf/bpmf.css">
+<style>
+@font-face{font-family:"EduKai";src:url("https://teacher-liujikan.github.io/idiompractice/fonts/edukai-4.0.ttf") format("truetype");font-display:swap}
+:root{
+  --bg:#fbf4ea; --paper:#fffdf8; --ink:#2d2420; --muted:#86766a; --line:#eadccb;
+  --pole-r:#d8443a; --pole-b:#2f6fb5;
+  --ok:#2e9a5c; --no:#d8443a; --gold:#e6a817;
+  --kai:"Bpmf Zihi Kai Std","EduKai","BiauKai","DFKai-SB","Kaiti TC",serif;
+  --sans:"Bpmf Zihi Kai Std","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--pole-b);outline-offset:3px}
+.app{height:100vh;min-height:560px;display:flex;flex-direction:column;gap:1.2vh;padding:1.6vh 2vw}
+/* 頂部：守護隊招牌 */
+.sign{display:flex;align-items:center;gap:14px;flex:0 0 auto}
+.pole{width:56px;height:56px;border-radius:14px;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;flex:0 0 auto;font-size:32px;line-height:1}.pole::before{content:"🐞"}
+@keyframes spin{to{background-position:0 45px}}
+.sign h1{font-family:var(--kai);font-size:clamp(24px,min(3vw,5.5vh),44px);line-height:1.2;margin:0;letter-spacing:.06em}
+.sign .prog{margin-left:auto;font-size:clamp(16px,1.6vw,22px);color:var(--muted);font-variant-numeric:tabular-nums}
+/* 題目區 */
+.qbox{background:var(--paper);border:3px solid var(--ink);border-radius:22px;padding:1.6vh 2.4vw;display:flex;flex-direction:column;gap:1.4vh;flex:0 0 auto}
+.qtag{font-size:clamp(14px,1.4vw,20px);color:var(--muted);font-weight:700;letter-spacing:.1em}
+.qtag.bonus{color:var(--gold)}
+.qtag.turn{align-self:flex-start;display:inline-flex;align-items:center;gap:.4em;background:var(--c);color:#fff;font-size:clamp(24px,min(2.8vw,5vh),44px);letter-spacing:.04em;padding:.25em .9em;border-radius:999px;box-shadow:0 4px 0 rgba(0,0,0,.15);animation:turnIn .5s ease-out}
+.qtag.turn b{font-size:1.2em;background:#fff;color:var(--c);border-radius:.4em;padding:0 .3em;margin:0 .1em}
+.qtag.turn .gi{width:1.3em;height:1.3em}
+.qtag .bn{color:#fff;opacity:.9;font-size:.8em}
+.who-line{display:flex;flex-wrap:wrap;gap:.5em 1em;font-size:clamp(20px,min(2.2vw,4vh),36px)}.who-line span{color:var(--c);font-weight:700}.who-line b{font-size:1.25em}
+@keyframes turnIn{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+.sent{font-family:var(--kai);font-size:clamp(28px,3.8vw,58px);line-height:1.4}
+.blank{display:inline-block;min-width:3.4em;border-bottom:5px solid var(--ink);text-align:center;margin:0 .15em}
+.blank.fill{color:var(--ok)}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4vw}
+.opt{font-family:var(--kai);font-size:clamp(28px,3.6vw,54px);background:#fff;border:3px solid var(--ink);border-radius:18px;padding:1.4vh .6vw;color:var(--ink);transition:transform .15s}
+.opt:hover:not(:disabled){transform:translateY(-3px)}
+.opt.no{background:#fde4e1;border-color:var(--no);color:var(--no);text-decoration:line-through;animation:shake .4s}
+.opt.ok{background:#dff3e7;border-color:var(--ok);color:var(--ok)}
+.opt:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;min-height:56px}
+.msg{font-size:clamp(18px,2vw,28px);font-weight:700}
+.msg.ok{color:var(--ok)} .msg.no{color:var(--no)}
+.btn{border:3px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:14px;padding:10px 20px;font-size:clamp(16px,1.6vw,22px);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.who{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.who .btn{background:var(--c);border-color:var(--c)}
+/* 客人 */
+.shop{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:1.4vw;flex:1;min-height:0}
+.chair{background:var(--paper);border:2px solid var(--line);border-radius:20px;padding:1vh .8vw;display:flex;flex-direction:column;align-items:center;gap:.4vh;position:relative}
+.chair.lead{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold) inset}
+.chair h2{margin:0;font-size:clamp(18px,1.9vw,28px);color:var(--c)}
+.chair .sc{font-size:clamp(16px,1.6vw,22px);font-weight:700;font-variant-numeric:tabular-nums}
+.chair svg.guest{width:100%;max-width:240px;flex:1 1 0;min-height:0}
+.chair{min-height:0;overflow:hidden}
+.cover .shop{flex:0 0 auto;height:32vh}
+.strand{transition:opacity .5s,transform .5s;transform-box:fill-box;transform-origin:50% 50%}
+.strand.cut{opacity:0;transform:translateY(-50px) scale(.2) rotate(120deg)}
+.scis{position:absolute;top:18%;left:50%;width:64px;height:64px;transform:translate(-50%,0);pointer-events:none;opacity:0}
+.scis.go{animation:snip 0.9s ease-out}
+@keyframes snip{0%{opacity:1;transform:translate(-90%,0) rotate(-20deg)}50%{opacity:1;transform:translate(-30%,-10%) rotate(10deg)}100%{opacity:0;transform:translate(30%,0) rotate(-10deg)}}
+.crown{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:44px;display:none}
+.chair.win .crown{display:block}
+/* 開始 / 結束畫面 */
+.cover{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:1.4vh;text-align:center}
+.cover>h2{font-family:var(--kai);font-size:clamp(28px,min(3.6vw,6vh),56px);margin:0;line-height:1.25}
+.cover p{font-size:clamp(16px,min(1.6vw,2.8vh),24px);color:var(--muted);margin:0;line-height:1.7;max-width:44em}
+.set{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:clamp(16px,min(1.6vw,2.8vh),24px)}
+.set .seg{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:8px 16px;font-weight:700}
+.set .seg[aria-pressed="true"]{background:var(--ink);color:#fff}
+.foot{font-size:12px;color:var(--muted);text-align:right}
+@media (max-width:760px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}.shop{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.pole,.scis.go,.opt.no{animation:none}.strand{transition:none}}
+.gi{width:1.15em;height:1.15em;vertical-align:-.2em;display:inline-block}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+// ===== 題目 =====
+const WORDS = [
+  ['昆蟲', '蝴蝶、螞蟻和󠇡蜻蜓都是＿＿。'],
+  ['敵人', '小鳥是毛毛蟲的＿＿，毛毛蟲看到牠就趕快躲起來。'],
+  ['四周', '這間小木屋的＿＿都是大樹。'],
+  ['竹節蟲', '＿＿＿的身體細細長長，很像樹枝。'],
+  ['攻擊', '蜜蜂的窩被碰到了，蜜蜂就會出來＿＿。'],
+  ['保命', '遇到危險的時候，先＿＿最重要。'],
+  ['後翅', '小灰蝶的＿＿上有像眼睛的斑點。'],
+  ['放屁蟲', '椿象會放出很臭的氣體，所以又叫做＿＿＿。'],
+  ['演化', '生物經過很久很久的＿＿，才變成現在的樣子󠇡。'],
+  ['以免', '騎腳踏車要戴安全帽，＿＿受傷。'],
+  ['演技', '這位演員的＿＿很好，哭得󠇡像真的一󠇡樣。'],
+  ['擊退', '母雞張開翅膀，＿＿了想偷抓小雞的貓。']
+];
+const IDIOMS = [
+  ['聞風而逃', '小偷看到警察來了，嚇得󠇡＿＿＿＿。'],
+  ['五花八門', '夜市裡的東西󠇡＿＿＿＿，什麼都有。'],
+  ['胸有成竹', '他準備了很久，＿＿＿＿的走上臺比賽。'],
+  ['打退堂鼓', '爬山爬到一󠇡半好累，弟弟󠇡就想＿＿＿＿了。'],
+  ['勢均力敵', '兩隊的實力一󠇡樣強，比賽＿＿＿＿。']
+];
+const COLORS = ['#d8443a', '#2f6fb5', '#2e9a5c', '#9b59b6'];
+// 各組（異質分組）裡的四種同學：竹節蟲、椿象、小灰蝶、甲蟲
+const LCOLORS = ['#d2553f', '#c4870f', '#3c9a6a', '#5468c9'];
+const LNAMES = ['竹節蟲', '椿象', '小灰蝶', '甲蟲'];
+// 異質分組：每組都有竹節蟲、椿象、小灰蝶、甲蟲各一󠇡位同學
+// 教師端「分組」排好的第 1～4 組名單（同一󠇢台電腦開過教師端才會有）
+function homeNow() { try { const h = JSON.parse(localStorage.getItem('l12-home-now') || 'null'); return h && h.groups ? h.groups : null; } catch (e) { return null; } }
+function whoLine(g) {
+  const hs = homeNow(); if (!hs || g < 0) return '';
+  const role = 'ABCD'[g];
+  return `<div class="who-line">${hs.map((m, i) => { const ps = m.filter(x => x.lv === role).map(x => x.seat);
+    return `<span style="--c:${COLORS[i % COLORS.length]}">第 ${i + 1} 組 <b>${ps.length ? ps.join('、') + ' 號' : '任一󠇢人'}</b></span>`; }).join('')}</div>`;
+}
+const GNAMES = ['第 1 組', '第 2 組', '第 3 組', '第 4 組'];
+// 組別圖示用畫的（有些電腦沒有梳子󠇡、鏡子󠇡的表情符號）
+const SVGI = p => `<svg class="gi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const GICON = [
+  SVGI('<path d="M5 20L19 4"/><path d="M9 15l-4-1M9 15l1 4M14 10l-4-1M14 10l1 4M17 6l3 1"/>'),
+  SVGI('<path d="M12 4l6 4v6l-6 6-6-6V8z"/><path d="M6 8h12M12 8v12"/>'),
+  SVGI('<path d="M12 6v13"/><path d="M12 9C9 3 3 5 4 10c1 3 5 3 8 1M12 9c3-6 9-4 8 1-1 3-5 3-8 1M12 13c-3 0-6 2-5 5 2 2 4 0 5-2M12 13c3 0 6 2 5 5-2 2-4 0-5-2"/>'),
+  SVGI('<ellipse cx="12" cy="14" rx="6" ry="7"/><path d="M12 7v14M8 5l2 3M16 5l-2 3M6 12H3M18 12h3M7 18l-3 2M17 18l3 2"/>')
+];
+// 每題由各組的哪一󠇢種同學回答（-1 = 全班搶答）。竹節蟲最簡單、甲蟲最難；每種同學 4 題，最後 1 題全班搶答
+const ASSIGN = { '昆蟲': 0, '敵人': 0, '四周': 0, '竹節蟲': 0,
+  '攻擊': 1, '保命': 1, '後翅': 1, '放屁蟲': 1,
+  '演化': 2, '以免': 2, '演技': 2, '擊退': 2,
+  '聞風而逃': 3, '五花八門': 3, '胸有成竹': 3, '打退堂鼓': 3,
+  '勢均力敵': -1 };
+const HAIR = ['#3b2a20', '#7a4a22', '#1f1f2e', '#a0522d', '#4a3426', '#2b2b2b'];
+const SKIN = ['#f6d3b3', '#efc39d', '#f8dcc4', '#e8b88f', '#f3cfae', '#eebf98'];
+const STRANDS = 5; // 小昆蟲身邊的敵人數
+
+let G = { n: 4, bonus: true, phase: 'start', qs: [], i: 0, score: [], tried: [], pick: null, solved: false };
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildQs() {
+  const pool = [...WORDS.map(([w, s]) => ({ w, s, bonus: false })), ...IDIOMS.map(([w, s]) => ({ w, s, bonus: true }))];
+  const all = { w: WORDS, i: IDIOMS };
+  pool.forEach(q => { const src = q.bonus ? IDIOMS : WORDS; q.o = shuffle([q.w, ...shuffle(src.filter(x => x[0] !== q.w)).slice(0, 3).map(x => x[0])]); q.g = ASSIGN[q.w] ?? -1; });
+  // 輪流：竹節蟲 → 椿象 → 小灰蝶 → 甲蟲，每組同一󠇢輪內順序打亂；最後全班搶答
+  const by = [0, 1, 2, 3].map(g => shuffle(pool.filter(q => q.g === g)));
+  const out = []; for (let r = 0; r < 4; r++) for (let g = 0; g < 4; g++) if (by[g][r]) out.push(by[g][r]);
+  return [...out, ...pool.filter(q => q.g === -1)];
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ===== 音效（剪刀聲）=====
+let AC = null;
+function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return AC; }
+function snipSound() {
+  const a = ac(); if (!a) return;
+  [0, 0.16].forEach(t0 => {
+    const len = 0.06, buf = a.createBuffer(1, a.sampleRate * len, a.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = 'highpass'; f.frequency.value = 2500; g.gain.value = 0.6;
+    s.buffer = buf; s.connect(f); f.connect(g); g.connect(a.destination); s.start(a.currentTime + t0);
+  });
+}
+function tone(freqs, dur = 0.12) {
+  const a = ac(); if (!a) return;
+  freqs.forEach((fq, k) => { const o = a.createOscillator(), g = a.createGain(); o.type = 'triangle'; o.frequency.value = fq; g.gain.setValueAtTime(0.18, a.currentTime + k * dur); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + (k + 1) * dur); o.connect(g); g.connect(a.destination); o.start(a.currentTime + k * dur); o.stop(a.currentTime + (k + 1) * dur); });
+}
+
+// ===== 客人 =====
+// 小昆蟲：身邊有五個󠇡敵人（鳥、青蛙、蜘蛛、蜥蜴、螳螂），每答對一󠇢題擊退一󠇡個󠇡
+const VPOS = [[30, 56], [170, 50], [16, 140], [186, 134], [100, 4]];
+const VCOL = ['#2f7fb5', '#2e9a5c', '#7b5cc4', '#d08a1e', '#d8443a'];
+const VTXT = ['鳥', '蛙', '蛛', '蜥', '螳'];
+function virus(k, x, y, cut) {
+  const c = VCOL[k % VCOL.length], r = 18;
+  return `<g transform="translate(${x} ${y})"><g class="strand${cut ? ' cut' : ''}" data-k="${k}"><circle r="${r}" fill="#fff" stroke="${c}" stroke-width="3.5"/><text y="8" text-anchor="middle" font-size="21" font-weight="700" fill="${c}" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif">${VTXT[k]}</text></g></g>`;
+}
+function guestSVG(g, score) {
+  const cut = Math.min(score, STRANDS);
+  const extra = Math.max(0, score - STRANDS);
+  const c = COLORS[g % COLORS.length];
+  const safe = cut >= STRANDS;
+  const mouth = score >= 4 ? 'M88 108 Q100 120 112 108' : score >= 2 ? 'M90 110 Q100 116 110 110' : 'M91 114 Q100 108 109 114';
+  const eyeR = score >= 1 ? 6 : 3.5;
+  return `<svg class="guest" viewBox="-10 -24 220 260" role="img" aria-label="${GNAMES[g]}的小昆蟲，擊退了 ${cut} 個󠇡敵人">
+    <path d="M22 236 C40 196 160 196 178 236Z" fill="#7fbf6a" stroke="#3f7f3a" stroke-width="3"/>
+    <path d="M100 204 V236" stroke="#3f7f3a" stroke-width="3"/>
+    <g stroke="#2d2420" stroke-width="5" stroke-linecap="round" fill="none"><path d="M58 138 L34 128"/><path d="M54 164 L28 168"/><path d="M62 190 L40 206"/><path d="M142 138 L166 128"/><path d="M146 164 L172 168"/><path d="M138 190 L160 206"/></g>
+    <path d="M84 70 Q76 48 62 44" stroke="#2d2420" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M116 70 Q124 48 138 44" stroke="#2d2420" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="61" cy="43" r="5" fill="${c}"/><circle cx="139" cy="43" r="5" fill="${c}"/>
+    <ellipse cx="100" cy="160" rx="52" ry="50" fill="#e2503f" stroke="#2d2420" stroke-width="4"/>
+    <path d="M100 112 V210" stroke="#2d2420" stroke-width="4"/>
+    <g fill="#2d2420"><circle cx="76" cy="146" r="8"/><circle cx="124" cy="146" r="8"/><circle cx="70" cy="178" r="7"/><circle cx="130" cy="178" r="7"/><circle cx="90" cy="196" r="5"/><circle cx="110" cy="196" r="5"/></g>
+    <path d="M56 112 A44 40 0 0 1 144 112 Q100 132 56 112Z" fill="#3a2f2a" stroke="#2d2420" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="82" cy="94" r="11" fill="#fff"/><circle cx="118" cy="94" r="11" fill="#fff"/>
+    <circle cx="82" cy="95" r="${eyeR}" fill="#2d2420"/><circle cx="118" cy="95" r="${eyeR}" fill="#2d2420"/>
+    <path d="${mouth}" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M40 222 Q60 236 84 232" stroke="${c}" stroke-width="7" fill="none" stroke-linecap="round" opacity=".85"/>
+    ${safe ? '<path d="M14 236 Q36 212 58 236 M142 236 Q164 212 186 236" stroke="#3f9b6b" stroke-width="6" fill="none" stroke-linecap="round"/>' : ''}
+    ${VPOS.map((p, k) => virus(k, p[0], p[1], k < cut)).join('')}
+    ${extra >= 1 ? `<g fill="#e6a817"><path d="M30 36 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4z"/><path d="M172 28 l3 8 l8 3 l-8 3 l-3 8 l-3 -8 l-8 -3 l8 -3z"/></g>` : ''}
+    ${extra >= 2 ? `<path d="M100 214 l5 10 l11 1.5 l-8 8 l2 11 l-10 -5.5 l-10 5.5 l2 -11 l-8 -8 l11 -1.5z" fill="#f6c343" stroke="#c98a00" stroke-width="2"/>` : ''}
+    ${extra >= 3 ? `<path d="M84 62 q16 -22 32 0 l-4 10 h-24z" fill="#f6c343" stroke="#c98a00" stroke-width="2"/>` : ''}
+  </svg>`;
+}
+const SCIS = `<svg class="scis" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" fill="#fff" stroke="#2d2420" stroke-width="2"/><path d="M12 8v8" stroke="#2d2420" stroke-width="2"/><rect x="3" y="8" width="9" height="8" rx="4" fill="#ef6b75" stroke="#2d2420" stroke-width="2"/></svg>`;
+
+// ===== 畫面 =====
+function render() {
+  const app = document.getElementById('app');
+  if (G.phase === 'start') {
+    app.innerHTML = `${sign('')}
+    <section class="cover">
+      <h2>昆蟲保命隊出動！${G.n} 隻小昆蟲被敵人包圍了！</h2>
+      <p>每一󠇢題選出正確的語詞。答對的組，就可以幫自己的小昆蟲擊退一󠇡個󠇡敵人。<br>題目做完，看看哪一󠇢組最快把敵人全部擊退！</p>
+      <p>每一󠇢組都有竹節蟲、椿象、小灰蝶、甲蟲四位同學。每一󠇢題會指定由哪一󠇢種同學搶答，最後一󠇢題全班搶答！</p>
+      <div class="shop" style="--n:${G.n};width:100%;max-width:1200px">${Array.from({ length: G.n }, (_, g) => chair(g, 0)).join('')}</div>
+      <button class="btn" id="go">出發保命！</button>
+    </section>${foot()}`;
+    return;
+  }
+  if (G.phase === 'end') {
+    const max = Math.max(...G.score);
+    app.innerHTML = `${sign('')}
+    <section class="cover">
+      <h2>任務完成！</h2>
+      <p>${G.score.filter(s => s === max).length > 1 ? '好幾組並列第一，大家都是保命妙招大師！' : `${GNAMES[G.score.indexOf(max)]}的小昆蟲最快擊退敵人！`}　大家都會用這 ${WORDS.length} 個󠇡語詞了嗎？</p>
+      <div class="shop" style="--n:${G.n};width:100%">${G.score.map((s, g) => chair(g, s, s === max)).join('')}</div>
+      <button class="btn ghost" id="again">再玩一󠇡次</button>
+    </section>${foot()}`;
+    return;
+  }
+  const q = G.qs[G.i];
+  const lead = Math.max(...G.score);
+  app.innerHTML = `${sign(`第 ${G.i + 1} / ${G.qs.length} 題`)}
+  <section class="qbox">
+    <div class="qtag turn" style="--c:${q.g >= 0 ? LCOLORS[q.g] : 'var(--ink)'}">${q.g >= 0 ? `${GICON[q.g]} 輪到各組的 <b>${LNAMES[q.g]}</b> 同學搶答` : '全班搶答！'}${q.bonus ? '　<span class="bn">★ 成語題</span>' : ''}</div>${whoLine(q.g)}
+    <div class="sent">${esc(q.s).replace(/＿+/, `<span class="blank ${G.solved ? 'fill' : ''}">${G.solved ? esc(q.w) : '　'}</span>`)}</div>
+    <div class="opts">${q.o.map(w => `<button class="opt ${G.tried.includes(w) ? 'no' : ''} ${G.solved && w === q.w ? 'ok' : ''}" data-w="${esc(w)}" ${G.solved || G.tried.includes(w) ? 'disabled' : ''}>${esc(w)}</button>`).join('')}</div>
+    <div class="bar">${barHTML(q)}</div>
+  </section>
+  <div class="shop" style="--n:${G.n}">${G.score.map((s, g) => chair(g, s, false, lead > 0 && s === lead)).join('')}</div>${foot()}`;
+}
+function barHTML(q) {
+  if (G.solved && G.pick === null) return `<span class="msg ok">答對了！是哪一󠇢組答對的？</span>
+    <div class="who">${G.score.map((_, g) => `<button class="btn" style="--c:${COLORS[g % COLORS.length]}" data-g="${g}">${GNAMES[g]}</button>`).join('')}
+    <button class="btn ghost" data-g="-1">都沒有</button></div>`;
+  if (G.solved) return `<span class="msg ok">${G.pick >= 0 ? `${GNAMES[G.pick]}擊退一󠇡個󠇡敵人！` : '答案是「' + esc(q.w) + '」'}</span>
+    <button class="btn" id="next">${G.i + 1 < G.qs.length ? '下一󠇢題 →' : '看保命結果！'}</button>`;
+  return `${G.tried.length ? (q.g >= 0 ? `<span class="msg no">不󠇡對喔！其他組的${LNAMES[q.g]}同學可以舉手搶答。</span>` : '<span class="msg no">不󠇡對喔！其他組可以舉手搶答。</span>') : (q.g >= 0 ? `<span class="msg">各組的${LNAMES[q.g]}同學先舉手的先回答，老師點選他說的語詞。</span>` : '<span class="msg">先舉手的組回答，老師點選他們說的語詞。</span>')}
+    <button class="btn ghost" id="reveal">公布答案</button>`;
+}
+function chair(g, s, win = false, lead = false) {
+  return `<div class="chair ${win ? 'win' : ''} ${lead ? 'lead' : ''}" style="--c:${COLORS[g % COLORS.length]}" data-chair="${g}">
+    <span class="crown" aria-hidden="true">👑</span>
+    <h2>${GNAMES[g]}</h2>${guestSVG(g, s)}${SCIS}<span class="sc">答對 ${s} 題</span></div>`;
+}
+const sign = prog => `<header class="sign"><span class="pole" aria-hidden="true"></span><h1>昆蟲保命隊：語詞大作戰</h1><span class="prog">${prog}</span></header>`;
+const foot = () => `<div class="foot">第十二課〈昆蟲的保命妙招〉語詞遊戲・© 范范老師（老師媽咪）設計</div>`;
+
+// ===== 操作 =====
+function award(g) {
+  G.pick = g;
+  if (g >= 0) {
+      const before = G.score[g]; G.score[g]++;
+      render();
+      const ch = document.querySelector(`[data-chair="${g}"]`);
+      // 先畫出還沒剪的樣子󠇡，再剪掉
+      if (before < STRANDS) { const st = ch.querySelector(`.strand[data-k="${before}"]`); st && st.classList.remove('cut'); requestAnimationFrame(() => requestAnimationFrame(() => st && st.classList.add('cut'))); }
+      const sc = ch.querySelector('.scis'); sc.classList.add('go'); snipSound();
+    } else render();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  ac();
+  if (t.dataset.n) { G.n = +t.dataset.n; render(); return; }
+  if (t.dataset.b) { G.bonus = t.dataset.b === '1'; render(); return; }
+  if (t.id === 'go' || t.id === 'again') { G.qs = buildQs(); G.i = 0; G.score = Array(G.n).fill(0); G.tried = []; G.pick = null; G.solved = false; G.phase = 'play'; render(); return; }
+  if (t.classList.contains('opt')) {
+    const q = G.qs[G.i]; const w = t.dataset.w;
+    if (w === q.w) { G.solved = true; tone([523, 659, 784]); } else { G.tried.push(w); tone([220, 180], 0.15); }
+    render(); return;
+  }
+  if (t.id === 'reveal') { G.solved = true; G.pick = -1; render(); return; }
+  if (t.dataset.g !== undefined) { award(+t.dataset.g); return; }
+  if (t.id === 'next') {
+    if (G.i + 1 < G.qs.length) { G.i++; G.tried = []; G.pick = null; G.solved = false; } else { G.phase = 'end'; tone([523, 659, 784, 1046], 0.16); }
+    render(); return;
+  }
+});
+render();
+</script>
+</body>
+</html>
