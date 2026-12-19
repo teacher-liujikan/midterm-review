@@ -76,7 +76,7 @@ h2{font-size:clamp(30px,4.2vw,46px);font-weight:900;margin-bottom:18px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 26px 24px;min-width:0}
 .card .num{font-family:var(--serif);font-size:42px;font-weight:900;color:var(--red);line-height:1}
 .card h3{font-size:22px;margin:10px 0 8px}
-.card p{color:var(--muted);font-size:16.5px}
+.card p{color:var(--muted);font-size:19px}
 @media (max-width:860px){.cards{grid-template-columns:1fr}}
 
 /* 五節課時間軸 */
@@ -313,6 +313,87 @@ h2{margin-bottom:10px}
 #dlg form{display:grid;gap:10px}
 #dlg input{font:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:12px;padding:9px 14px;background:var(--paper)}
 #dlg .row{display:flex;gap:10px;justify-content:flex-end}
+
+/* 字放大（投影用） */
+body{font-size:20px}
+.lead{font-size:22px}.one{font-size:19px}
+.chip{font-size:18px;padding:6px 18px}
+.hero-tag{font-size:16px}
+.kicker{font-size:16px}.kicker b{font-size:17px}
+.tl h3{font-size:25px}.flow{font-size:18px;gap:8px}.flow span{padding:3px 12px}
+.tl .dot{font-size:17px;width:72px;height:72px}.tl{grid-template-columns:72px 1fr}.timeline::before,.tl-fill{left:35px}
+.dev-cap{font-size:18px}.frame .cap{font-size:17px;padding:10px 16px}
+.try p{font-size:17px}.try p b{font-size:20px}
+.grp h3{font-size:28px}.grp .lv{font-size:15px}.grp .rng{font-size:17px}
+.ans-h h3{font-size:24px}.task{font-size:18px}.say p small{font-size:14px}
+.qb{font-size:17.5px}.qb .t{height:34px}.qb .t span{line-height:34px}.qb .k{font-size:14px}
+.dist-x{font-size:14px}.legend{font-size:16px}
+.tabs-g button{font-size:17px}
+.jig-ctrl button{font-size:17px}.jig-note{font-size:19px}
+.ladder p small{font-size:14px}
+.rf ul{font-size:19px}.rf h3{font-size:23px}
+.chart-card h3{font-size:23px}.chart-card .note{font-size:16px}.kpi .l{font-size:16px}
+.cutdemo .task{font-size:18px}
+#unlock{font-size:16px}
+/* 示意動畫 */
+.demo{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 26px;min-width:0}
+.demo-h{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.demo-h h3{font-size:24px}
+.demo-h .tip{font-size:13.5px;font-weight:700;color:var(--muted);border:1.5px solid var(--line);border-radius:99px;padding:1px 10px}
+.pair{display:grid;grid-template-columns:1fr 64px 1fr;gap:10px;align-items:center}
+.pane{background:var(--paper);border-radius:16px;padding:14px 16px;min-width:0}
+.pane .pt{font-size:15px;font-weight:700;color:var(--muted);margin-bottom:10px;letter-spacing:.06em}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:18px}
+.trow:last-child{border-bottom:0}
+.sw{width:50px;height:28px;border-radius:99px;background:#d6ccbf;position:relative;transition:background .35s;flex:none}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.sw.on{background:var(--red)}.sw.on::after{transform:translateX(22px)}
+.sw.press{box-shadow:0 0 0 6px rgba(200,50,60,.15)}
+.arrow{font-size:30px;color:var(--red);text-align:center;opacity:.25;transition:opacity .3s}
+.arrow.go{opacity:1;animation:nudge .6s ease}
+@keyframes nudge{50%{transform:translateX(8px)}}
+.scard{display:flex;align-items:center;gap:10px;border-radius:12px;padding:9px 12px;margin-bottom:8px;background:#ebe4da;color:#a99d93;font-size:18px;font-weight:700;transition:background .4s,color .4s,transform .4s}
+.scard:last-child{margin-bottom:0}
+.scard .ic{width:28px;text-align:center}
+.scard.open{background:#fff;color:var(--ink);box-shadow:0 4px 14px rgba(60,40,20,.1);transform:scale(1.03)}
+.scard.open .ic{color:var(--red)}
+@media (max-width:700px){.pair{grid-template-columns:1fr}.arrow{transform:rotate(90deg)}}
+.tabs16{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}@media (max-width:700px){.tabs16{gap:4px}.tab16{border-width:2px;font-size:11px}.demo{padding:18px 16px}}
+.tab16{min-width:0;aspect-ratio:4/3;border-radius:7px;border:3px solid #3a332d;background:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--muted);transition:background .3s,color .3s,transform .3s}
+.tab16.sent{background:#e3f3ea;color:#1f7a4a;transform:translateY(-3px)}
+.board{display:grid;gap:10px}
+.board .big{font-family:var(--serif);font-size:44px;font-weight:900;line-height:1}
+.board .big small{font-size:20px;color:var(--muted)}
+.prog{height:14px;border-radius:99px;background:var(--paper2);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#1f7a4a;transition:width .4s}
+.mini-dots{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.mini-dots i{width:22px;height:22px;border-radius:50%;background:var(--c);animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}}
+.sorter{position:relative;height:300px}
+.bucket{position:absolute;bottom:0;width:23%;height:120px;border:2.5px solid var(--c);border-top:0;border-radius:0 0 16px 16px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;font-weight:700;color:var(--c);font-size:17px;background:color-mix(in srgb,var(--c) 6%,transparent)}
+.sdot{position:absolute;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;background:#bfb3a6;color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;transition:left 1s cubic-bezier(.5,0,.3,1),top 1s cubic-bezier(.5,0,.3,1),background .5s}
+.morning{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:6px}
+.mstep{border-radius:16px;padding:16px;background:var(--paper);border:2px solid transparent;transition:.4s;min-width:0}
+.mstep .em{font-size:34px;line-height:1}
+.mstep b{display:block;font-size:19px;margin:8px 0 4px}
+.mstep p{font-size:16px;color:var(--muted)}
+.mstep.on{border-color:var(--red);background:#fff;transform:translateY(-4px);box-shadow:0 10px 24px rgba(60,40,20,.1)}
+.clock{display:flex;align-items:center;gap:14px;margin-top:16px;font-size:17px;color:var(--muted)}
+.clock .prog{flex:1}.clock .prog i{background:var(--red)}
+@media (max-width:860px){.morning{grid-template-columns:1fr 1fr}}
+.road{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:36px;position:relative}
+.road .st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0}
+.road .st .n{font-family:var(--serif);font-weight:900;font-size:30px;color:var(--red)}
+.road .st h3{font-size:22px;margin:4px 0 6px}.road .st p{font-size:17px;color:var(--muted)}
+.road .st.hl{border:2px solid var(--red)}
+@media (max-width:860px){.road{grid-template-columns:1fr 1fr}}
+.spectrum{margin-top:30px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 26px}
+.spec-bar{height:16px;border-radius:99px;background:linear-gradient(90deg,var(--paper2),var(--red));margin:16px 0 10px;position:relative}
+.spec-ends{display:flex;justify-content:space-between;gap:20px;font-size:17px}
+.spec-ends p{max-width:46%}
+.spec-ends b{display:block;font-size:19px}
+.honest{margin-top:30px;font-family:var(--serif);font-size:clamp(21px,2.4vw,27px);line-height:1.7;text-align:center;max-width:34em;margin-inline:auto}
+.honest em{font-style:normal;color:var(--red)}
 .poem h3 span{font-family:var(--serif)}
 </style>
 </head>
@@ -320,6 +401,7 @@ h2{margin-bottom:10px}
 <div id="bar"></div>
 <nav id="toc" aria-label="段落">
   <a href="#hero"><span>開場</span><i></i></a>
+  <a href="#focus"><span>系統定位</span><i></i></a>
   <a href="#map"><span>五節課</span><i></i></a>
   <a href="#site"><span>學生看到的畫面</span><i></i></a>
   <a href="#preview"><span>預習自學</span><i></i></a>
@@ -327,6 +409,7 @@ h2{margin-bottom:10px}
   <a href="#dayi"><span>分組刪減大意</span><i></i></a>
   <a href="#jigsaw"><span>拼圖式寫作</span><i></i></a>
   <a href="#data"><span>前測與後測</span><i></i></a>
+  <a href="#after"><span>之後的發展</span><i></i></a>
   <a href="#reflect"><span>省思</span><i></i></a>
 </nav>
 
@@ -346,9 +429,50 @@ h2{margin-bottom:10px}
   <div class="scroll-hint">往下滑<i></i></div>
 </section>
 
+<section id="focus">
+  <div class="wrap">
+    <div class="kicker rv"><b>01</b>這套系統的定位</div>
+    <h2 class="rv d1">第一次自己做的學習系統</h2>
+    <p class="lead rv d2">重點放在三件事：</p>
+    <div class="cards mt">
+      <div class="card rv"><div class="num">①</div><h3>即時開關卡</h3><p>老師按一下，學生平板馬上打開這一關。</p></div>
+      <div class="card rv d1"><div class="num">②</div><h3>老師收數據</h3><p>學生一作答，老師後台就看得到。</p></div>
+      <div class="card rv d2"><div class="num">③</div><h3>用簡單的方式分組</h3><p>一份小測驗分四組，做差異化。</p></div>
+    </div>
+    <div class="two mt" style="align-items:stretch">
+      <div class="demo rv">
+        <div class="demo-h"><h3>① 老師開關，學生解鎖</h3><span class="tip">示意動畫</span></div>
+        <div class="pair">
+          <div class="pane"><div class="pt">教師後台</div>
+            <div class="trow"><span>預習單</span><span class="sw" data-k="0"></span></div>
+            <div class="trow"><span>語詞小測驗</span><span class="sw" data-k="1"></span></div>
+            <div class="trow"><span>刪減大意</span><span class="sw" data-k="2"></span></div>
+          </div>
+          <div class="arrow" id="unArrow">➜</div>
+          <div class="pane"><div class="pt">學生平板</div>
+            <div class="scard" data-k="0"><span class="ic">🔒</span>預習單</div>
+            <div class="scard" data-k="1"><span class="ic">🔒</span>語詞小測驗</div>
+            <div class="scard" data-k="2"><span class="ic">🔒</span>刪減大意</div>
+          </div>
+        </div>
+      </div>
+      <div class="demo rv d1">
+        <div class="demo-h"><h3>② 學生交卷，老師即時看到</h3><span class="tip">示意動畫</span></div>
+        <div class="tabs16" id="tabs16"></div>
+        <div class="board" style="margin-top:18px">
+          <div class="big"><span id="sentN">0</span><small> / 16 已完成</small></div>
+          <div class="prog"><i id="sentBar"></i></div>
+          <div class="mini-dots" id="sentDots"></div>
+        </div>
+      </div>
+    </div>
+    <p class="honest rv">系統還不算完整，<br>但用網頁做到<em>即時開關卡、即時收數據</em>，是這套系統最特別的地方。</p>
+  </div>
+</section>
+
 <section id="map" class="alt">
   <div class="wrap">
-    <div class="kicker rv"><b>01</b>五節課</div>
+    <div class="kicker rv"><b>02</b>五節課</div>
     <h2 class="rv d1">每一節都在同一個網站上</h2>
     <div class="timeline" id="tl">
       <div class="tl-fill" id="tlFill"></div>
@@ -366,7 +490,7 @@ h2{margin-bottom:10px}
 
 <section id="site">
   <div class="wrap">
-    <div class="kicker rv"><b>02</b>學生看到的畫面</div>
+    <div class="kicker rv"><b>03</b>學生看到的畫面</div>
     <h2 class="rv d1">掃 QR code、點座號，就開始</h2>
     <div class="show">
       <div class="rv">
@@ -394,7 +518,7 @@ h2{margin-bottom:10px}
 
 <section id="preview" class="alt">
   <div class="wrap">
-    <div class="kicker rv"><b>03</b>預習自學</div>
+    <div class="kicker rv"><b>04</b>預習自學</div>
     <h2 class="rv d1">紙本寫完，網站對答案</h2>
     <p class="lead rv d2">第一次作答就記錄下來，老師上課前就知道哪一題要講。</p>
     <div class="split mt">
@@ -408,7 +532,7 @@ h2{margin-bottom:10px}
   <div class="wrap">
     <div class="focus-head">
       <span class="badge-focus rv">分享重點</span>
-      <div class="kicker rv" style="justify-content:center;width:100%"><b>04</b>數據分組</div>
+      <div class="kicker rv" style="justify-content:center;width:100%"><b>05</b>數據分組</div>
       <h2 class="rv d1">14 題語詞小測驗，交出就分好組</h2>
     </div>
     <div class="groups">
@@ -418,6 +542,15 @@ h2{margin-bottom:10px}
       <div class="grp rv d3" style="--c:var(--D)"><span class="cnt" data-g="D"></span><div class="lv">第四關</div><h3>魔鏡組</h3><span class="rng">12～14 題</span></div>
     </div>
     <p class="one rv" style="text-align:center">學生只看到組名，看不到「第幾關」。</p>
+    <div class="demo rv mt">
+      <div class="demo-h"><h3>交出測驗 → 自動分進四組</h3><span class="tip">示意動畫</span></div>
+      <div class="sorter" id="sorter">
+        <div class="bucket" style="left:1%;--c:var(--A)">剪刀組</div>
+        <div class="bucket" style="left:26%;--c:var(--B)">梳子組</div>
+        <div class="bucket" style="left:51%;--c:var(--C)">吹風機組</div>
+        <div class="bucket" style="left:76%;--c:var(--D)">魔鏡組</div>
+      </div>
+    </div>
     <div class="split mt">
       <div class="frame rv"><img src="img/vquiz.jpg" alt="語詞小測驗" loading="lazy"><div class="cap">讀音、字形、語詞、成語，由淺到深</div></div>
       <div class="ans rv d1" data-slot="quiz"></div>
@@ -429,7 +562,7 @@ h2{margin-bottom:10px}
   <div class="wrap">
     <div class="focus-head">
       <span class="badge-focus rv">差異化・第二節</span>
-      <div class="kicker rv" style="justify-content:center;width:100%"><b>05</b>分組刪減大意</div>
+      <div class="kicker rv" style="justify-content:center;width:100%"><b>06</b>分組刪減大意</div>
       <h2 class="rv d1">點掉不重要的，留下大意</h2>
       <p class="lead rv d2">四組做不同長度的段落，最後接成全課大意。</p>
     </div>
@@ -455,7 +588,7 @@ h2{margin-bottom:10px}
   <div class="wrap">
     <div class="focus-head">
       <span class="badge-focus rv">公開觀課・第四節</span>
-      <div class="kicker rv" style="justify-content:center;width:100%"><b>06</b>拼圖式寫作</div>
+      <div class="kicker rv" style="justify-content:center;width:100%"><b>07</b>拼圖式寫作</div>
       <h2 class="rv d1">四個人、四種難度，<br>拼成一篇短文</h2>
     </div>
     <div class="jigsaw rv">
@@ -491,7 +624,7 @@ h2{margin-bottom:10px}
 
 <section id="data" class="alt">
   <div class="wrap">
-    <div class="kicker rv"><b>07</b>前測與後測</div>
+    <div class="kicker rv"><b>08</b>前測與後測</div>
     <h2 class="rv d1">上課前後，修辭題答對多少</h2>
     <p class="lead rv d2">前測：打倒修辭亂髮怪。後測：出口卡。只算第一次作答。</p>
     <div class="split mt">
@@ -502,9 +635,41 @@ h2{margin-bottom:10px}
   </div>
 </section>
 
-<section id="reflect">
+<section id="after">
   <div class="wrap">
-    <div class="kicker rv"><b>08</b>省思</div>
+    <div class="kicker rv"><b>09</b>之後的發展</div>
+    <h2 class="rv d1">模型做好了，之後每一課都能用</h2>
+    <div class="road">
+      <div class="st rv"><div class="n">第七課</div><h3>試做</h3><p>第一次把一課放進網站。</p></div>
+      <div class="st hl rv d1"><div class="n">第八課</div><h3>公開觀課</h3><p>完整跑完五節課。</p></div>
+      <div class="st rv d2"><div class="n">第九～十二課</div><h3>交給 AI 備課</h3><p>模型做好了，把備課手冊交給 AI，每一課都用同一套。</p></div>
+      <div class="st rv d3"><div class="n">現在</div><h3>學生會自己來</h3><p>預習、訂正、檢討，孩子自己完成。</p></div>
+    </div>
+    <div class="demo rv mt">
+      <div class="demo-h"><h3>現在班上的早上二十分鐘</h3><span class="tip">示意動畫</span></div>
+      <div class="morning">
+        <div class="mstep"><div class="em">📝</div><b>自己改預習單</b><p>前一天寫好的，自己對答案。</p></div>
+        <div class="mstep"><div class="em">📖</div><b>課本給老師看</b><p>寫上文體、描好生字、圈好語詞。</p></div>
+        <div class="mstep"><div class="em">📱</div><b>平板自己檢討</b><p>錯的題目看解析、再試一次。</p></div>
+        <div class="mstep"><div class="em">✅</div><b>老師只要收</b><p>收預習單，看後台就好。</p></div>
+      </div>
+      <div class="clock"><span>0 分</span><div class="prog"><i id="clockBar"></i></div><span>20 分</span></div>
+    </div>
+    <div class="spectrum rv">
+      <div class="demo-h"><h3>每個孩子的進度不一樣</h3></div>
+      <div class="spec-bar"></div>
+      <div class="spec-ends">
+        <p><b>第一張預習單</b>就在家自律完成。</p>
+        <p style="text-align:right"><b>到第十二課</b>知道要做哪些事，但還沒做好。</p>
+      </div>
+    </div>
+    <p class="honest rv">新的系統剛進教室，都會有一段<em>陣痛期</em>。<br>但這樣的課程很有趣。</p>
+  </div>
+</section>
+
+<section id="reflect" class="alt">
+  <div class="wrap">
+    <div class="kicker rv"><b>10</b>省思</div>
     <h2 class="rv d1">做得好的，和要改的</h2>
     <div class="reflect">
       <div class="rf rv"><h3>看到的改變 <span class="tag">亮點</span></h3><ul>
@@ -652,7 +817,7 @@ const GKEYS = ['A', 'B', 'C', 'D'];
 const PRE = { stage: 'rq', types: { 擬人: ['r1', 'r4'], 摹寫: ['r2', 'r5'], 諧音: ['r3', 'r6'] } };
 const POST = { stage: 'exit', types: { 擬人: ['e1'], 摹寫: ['e3'], 諧音: ['e4'] }, extra: { 句型: ['e5', 'e2'], 綜合: ['e6'] } };
 const PREVIEW_KINDS = { 提取: ['q1', 'q2', 'q4', 'q6', 'q7', 'q8'], 推論: ['q3', 'q5'], 詮釋: ['q9', 'q10'] };
-const CACHE = 'l8-share-v2';
+const CACHE = 'l8-share-v3';
 const PARA = { A: '第十～十一段', B: '第一段', C: '第二～五段', D: '第六～九段' };
 const EXPERT_ID = { xa2: 'A', xb2: 'B', xc2: 'C', xd2: 'D' };
 const LV_NAME = { A: '骨架', B: '加聲音', C: '變成人', D: '把＿全數＿' };
@@ -671,7 +836,8 @@ const txt = v => String(v ?? '').replace(/[\u{E0100}-\u{E01EF}]/gu, '').trim();
 function compute(j) {
   const bySeat = {};
   for (const r of j.recs || []) { const s = String(r.seat); if (!/^\d+$/.test(s)) continue; (bySeat[s] = bySeat[s] || {})[r.stage] = r; }
-  const seats = Object.keys(bySeat).sort((a, b) => a - b);
+  const SIZE = +(j.cfg?.size || 16);
+  const seats = Object.keys(bySeat).filter(x => +x >= 1 && +x <= SIZE).sort((a, b) => a - b); // 17、18 號是測試座號，不算
   const allIds = o => Object.values(o).flat();
   const stu = seats.map(s => {
     const by = bySeat[s];
@@ -698,7 +864,7 @@ function compute(j) {
   }
   // 作品牆
   const wall = [1, 2, 3, 4].map(() => ({ A: [], B: [], C: [], D: [] }));
-  for (const s of stu) { const r = s.by.expert; if (!r?.ans) continue;
+  for (const s of stu) { const r = s.by.expert; if (!r?.ans) continue; /* 只有班上座號 */
     const id = Object.keys(EXPERT_ID).find(k => txt(r.ans[k])); if (!id) continue;
     const ovv = j.cfg?.ov?.v?.[s.s]; const home = +(ovv || r.extra?.home || 0); if (!(home >= 1 && home <= 4)) continue;
     wall[home - 1][EXPERT_ID[id]].push(txt(r.ans[id])); }
@@ -840,6 +1006,57 @@ $('#loadForm').onsubmit = async e => {
 };
 try { DATA = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (_) {}
 renderAll();
+
+/* ---------- 示意動畫：只在看得到時播放 ---------- */
+function whenVisible(el, start, stop) {
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), { threshold: .35 }).observe(el);
+}
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ① 開關卡
+(() => {
+  const sws = [...document.querySelectorAll('#focus .sw')], cards = [...document.querySelectorAll('#focus .scard')], ar = $('#unArrow');
+  let k = 0, t = null;
+  const reset = () => { sws.forEach(x => x.classList.remove('on', 'press')); cards.forEach(c => { c.classList.remove('open'); c.querySelector('.ic').textContent = '🔒'; }); };
+  const step = () => {
+    if (k === 3) { k = 0; reset(); return; }
+    const i = k++; sws[i].classList.add('press', 'on');
+    setTimeout(() => { sws[i].classList.remove('press'); ar.classList.remove('go'); void ar.offsetWidth; ar.classList.add('go'); }, 350);
+    setTimeout(() => { cards[i].classList.add('open'); cards[i].querySelector('.ic').textContent = '▶'; }, 900);
+  };
+  whenVisible($('#focus .pair'), () => { if (!t) { if (reduce) { sws.forEach(x => x.classList.add('on')); cards.forEach(c => { c.classList.add('open'); c.querySelector('.ic').textContent = '▶'; }); return; } t = setInterval(step, 1600); step(); } }, () => { clearInterval(t); t = null; });
+})();
+// ② 收數據
+(() => {
+  const box = $('#tabs16'); box.innerHTML = Array.from({ length: 16 }, (_, i) => `<div class="tab16">${i + 1}</div>`).join('');
+  const tabs = [...box.children]; const cols = ['var(--A)', 'var(--B)', 'var(--C)', 'var(--D)'];
+  let order = [], n = 0, t = null;
+  const reset = () => { order = [...Array(16).keys()].sort(() => Math.random() - .5); n = 0; tabs.forEach(x => x.classList.remove('sent')); $('#sentN').textContent = 0; $('#sentBar').style.width = 0; $('#sentDots').innerHTML = ''; };
+  const step = () => {
+    if (n >= 16) { if (n++ > 18) reset(); return; }
+    const i = order[n++]; tabs[i].classList.add('sent'); $('#sentN').textContent = n; $('#sentBar').style.width = n / 16 * 100 + '%';
+    $('#sentDots').insertAdjacentHTML('beforeend', `<i style="--c:${cols[i % 4]}"></i>`);
+  };
+  reset();
+  whenVisible(box, () => { if (!t) { if (reduce) { while (n < 16) step(); return; } t = setInterval(step, 420); } }, () => { clearInterval(t); t = null; });
+})();
+// ③ 分組
+(() => {
+  const box = $('#sorter'); const SC = [3, 13, 8, 10, 5, 12, 7, 11, 2, 14, 9, 6, 10, 13, 8, 4];
+  const GCOL = ['var(--A)', 'var(--B)', 'var(--C)', 'var(--D)'];
+  const gi = v => { const i = GROUP_CUT.findIndex(x => v <= x); return i < 0 ? 3 : i; };
+  const dots = SC.map(v => { const d = document.createElement('div'); d.className = 'sdot'; d.textContent = v; box.appendChild(d); return { d, v, g: gi(v) }; });
+  const lineUp = () => dots.forEach((o, i) => { o.d.style.left = (3 + i * 6.25) + '%'; o.d.style.top = '40px'; o.d.style.background = '#bfb3a6'; });
+  const sort = () => { const cnt = [0, 0, 0, 0]; dots.forEach((o, i) => { const c = cnt[o.g]++;
+    setTimeout(() => { o.d.style.left = (1 + o.g * 25 + 4 + (c % 4) * 4.6) + '%'; o.d.style.top = (260 - Math.floor(c / 4) * 40) + 'px'; o.d.style.background = GCOL[o.g]; }, i * 90); }); };
+  lineUp(); let ph = 0, t = null;
+  whenVisible(box, () => { if (!t) { if (reduce) { sort(); return; } sort(); ph = 1; t = setInterval(() => { ph = 1 - ph; ph ? sort() : lineUp(); }, 3800); } }, () => { clearInterval(t); t = null; });
+})();
+// ④ 早上二十分鐘
+(() => {
+  const st = [...document.querySelectorAll('.mstep')]; let k = 0, t = null;
+  const step = () => { st.forEach((x, i) => x.classList.toggle('on', i === k)); $('#clockBar').style.width = ((k + 1) / st.length * 100) + '%'; k = (k + 1) % st.length; };
+  whenVisible($('.morning'), () => { if (!t) { step(); if (!reduce) t = setInterval(step, 2000); } }, () => { clearInterval(t); t = null; });
+})();
 </script>
 </body>
 </html>
