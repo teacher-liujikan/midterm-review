@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>魔「髮」哥哥 公開觀課分享</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#faf6ef; --paper2:#f3ece0; --card:#fffdf9; --ink:#2b2420; --muted:#6f6359; --line:#e4d9c9;
+  --red:#c8323c; --red-soft:#f8e3e3;
+  --A:#d9556b; --B:#d79a1c; --C:#2f9a8a; --D:#3c6fc4;
+  --pre:#b9aea3; --post:#c8323c;
+  --serif:"Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+h1,h2,h3{font-family:var(--serif);line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left,0px)) max(20px,env(safe-area-inset-right,0px))}
+
+/* 進度條、側邊目錄 */
+#bar{position:fixed;left:0;top:0;height:4px;width:0;background:var(--red);z-index:30;transition:width .1s linear}
+#toc{position:fixed;right:max(18px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:12px}
+#toc a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:var(--muted);font-size:13px}
+#toc a span{opacity:0;transform:translateX(6px);transition:.25s;white-space:nowrap;background:var(--card);padding:2px 10px;border-radius:99px;border:1px solid var(--line)}
+#toc a i{width:10px;height:10px;border-radius:50%;border:2px solid var(--muted);transition:.25s;flex:none}
+#toc a:hover span,#toc a.on span{opacity:1;transform:none}
+#toc a.on i{background:var(--red);border-color:var(--red);transform:scale(1.25)}
+@media (max-width:980px){#toc{display:none}}
+
+/* 區塊 */
+section{padding-block:110px;position:relative}
+section.alt{background:var(--paper2)}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:14px;letter-spacing:.18em;color:var(--red);font-weight:700;margin-bottom:14px}
+.kicker b{font-family:var(--serif);font-size:15px;border:1.5px solid var(--red);border-radius:6px;padding:0 8px;letter-spacing:0}
+h2{font-size:clamp(30px,4.2vw,46px);font-weight:900;margin-bottom:18px}
+.lead{font-size:20px;color:var(--muted);max-width:44em}
+.mt{margin-top:48px}
+
+/* 出現動畫（輕微） */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.rv.d1{transition-delay:.12s}.rv.d2{transition-delay:.24s}.rv.d3{transition-delay:.36s}.rv.d4{transition-delay:.48s}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+
+/* 封面 */
+#hero{min-height:100vh;display:flex;align-items:center;padding-block:80px;overflow:hidden}
+#hero .wrap{width:100%}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.hero-tag{display:inline-block;background:var(--ink);color:var(--paper);padding:4px 14px;border-radius:99px;font-size:14px;letter-spacing:.1em;margin-bottom:22px}
+#hero h1{font-size:clamp(42px,6.4vw,78px);font-weight:900;letter-spacing:.02em}
+#hero h1 em{font-style:normal;color:var(--red);display:inline-block;animation:sway 4s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(-4deg) translateY(-3px)}}
+#hero .sub{font-family:var(--serif);font-size:clamp(20px,2.4vw,28px);margin:18px 0 26px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:5px 16px;font-size:15px}
+.hero-card{position:relative;aspect-ratio:1/1;max-width:440px;margin-left:auto;width:100%}
+.hero-card .shot{position:absolute;border-radius:16px;box-shadow:0 20px 50px rgba(60,40,20,.18);border:1px solid var(--line);overflow:hidden;background:#fff}
+.hero-card .s1{width:78%;left:0;top:6%;transform:rotate(-4deg);animation:float1 7s ease-in-out infinite}
+.hero-card .s2{width:72%;right:0;bottom:6%;transform:rotate(3deg);animation:float2 8s ease-in-out infinite}
+@keyframes float1{50%{transform:rotate(-4deg) translateY(-10px)}}
+@keyframes float2{50%{transform:rotate(3deg) translateY(8px)}}
+.scroll-hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);font-size:13px;color:var(--muted);text-align:center;letter-spacing:.2em}
+.scroll-hint i{display:block;width:2px;height:34px;margin:8px auto 0;background:linear-gradient(var(--muted),transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media (max-width:860px){.hero-grid{grid-template-columns:1fr}.hero-card{max-width:360px;margin:20px auto 0}}
+
+/* 卡片 */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 26px 24px;min-width:0}
+.card .num{font-family:var(--serif);font-size:42px;font-weight:900;color:var(--red);line-height:1}
+.card h3{font-size:22px;margin:10px 0 8px}
+.card p{color:var(--muted);font-size:16.5px}
+@media (max-width:860px){.cards{grid-template-columns:1fr}}
+
+/* 五節課時間軸 */
+.timeline{position:relative;margin-top:46px;display:grid;gap:18px}
+.timeline::before{content:"";position:absolute;left:31px;top:10px;bottom:10px;width:3px;background:var(--line);border-radius:3px}
+.tl-fill{position:absolute;left:31px;top:10px;width:3px;background:var(--red);border-radius:3px;height:0;transition:height 1.6s ease}
+.tl{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:start;position:relative}
+.tl .dot{width:64px;height:64px;border-radius:50%;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font-family:var(--serif);font-weight:900;font-size:15px;z-index:1;transition:.5s}
+.tl.in .dot{border-color:var(--red);color:var(--red)}
+.tl.key .dot{background:var(--red);color:#fff;border-color:var(--red)}
+.tl .body{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 22px}
+.tl.key .body{border:2px solid var(--red);box-shadow:0 10px 30px rgba(200,50,60,.10)}
+.tl h3{font-size:20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.flow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:15px}
+.flow span{background:var(--paper2);border-radius:8px;padding:2px 10px}
+.flow span.hl{background:var(--red-soft);color:var(--red);font-weight:700}
+.tag{font-family:var(--sans);font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px;background:var(--red);color:#fff}
+.tag.gray{background:var(--muted)}
+
+/* 圖文並排 */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:54px;align-items:center}
+.split.rev>:first-child{order:2}
+.split h3{font-size:28px;margin-bottom:14px}
+.split .txt p+p{margin-top:12px}
+.frame{border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 18px 44px rgba(60,40,20,.14);background:#fff}
+.frame .cap{font-size:14px;color:var(--muted);padding:8px 14px;border-top:1px solid var(--line);background:var(--card)}
+ul.ticks{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px}
+ul.ticks li{padding-left:30px;position:relative}
+ul.ticks li::before{content:"";position:absolute;left:4px;top:.55em;width:14px;height:8px;border-left:3px solid var(--red);border-bottom:3px solid var(--red);transform:rotate(-45deg)}
+@media (max-width:860px){.split{grid-template-columns:1fr;gap:28px}.split.rev>:first-child{order:0}}
+
+/* 三種端 */
+.ends{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:40px}
+.end{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-width:0;transition:transform .3s,box-shadow .3s}
+.end:hover{transform:translateY(-4px);box-shadow:0 16px 36px rgba(60,40,20,.12)}
+.end .ph{aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line)}
+.end .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.end .tx{padding:18px 22px 22px}
+.end h3{font-size:21px;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.end h3 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--red-soft);color:var(--red);font-size:18px}
+.end p{font-size:16px;color:var(--muted)}
+@media (max-width:860px){.ends{grid-template-columns:1fr}}
+
+/* 預習三步驟 */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative;min-width:0}
+.step::before{counter-increment:s;content:counter(s);position:absolute;top:-16px;left:18px;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-family:var(--serif)}
+.step h3{font-size:19px;margin:8px 0 6px}
+.step p{font-size:15.5px;color:var(--muted)}
+@media (max-width:860px){.steps{grid-template-columns:1fr 1fr}}
+
+/* 差異化：分組 */
+.focus-head{text-align:center;max-width:820px;margin:0 auto}
+.focus-head .lead{margin:0 auto}
+.badge-focus{display:inline-block;background:var(--red);color:#fff;font-weight:700;border-radius:99px;padding:4px 18px;font-size:15px;margin-bottom:16px;letter-spacing:.1em}
+.groups{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:40px}
+.grp{border-radius:18px;padding:20px 18px;background:var(--card);border:2px solid var(--c);position:relative;overflow:hidden;min-width:0}
+.grp::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:var(--c)}
+.grp .lv{font-size:13px;font-weight:700;color:var(--c);letter-spacing:.1em}
+.grp h3{font-size:24px;margin:4px 0 8px}
+.grp .rng{font-family:var(--serif);font-size:15px;background:var(--paper2);display:inline-block;border-radius:8px;padding:0 10px;margin-bottom:8px}
+.grp p{font-size:15px;color:var(--muted)}
+.grp .cnt{position:absolute;right:14px;top:12px;font-family:var(--serif);font-weight:900;font-size:30px;color:var(--c);opacity:.9}
+@media (max-width:860px){.groups{grid-template-columns:1fr 1fr}}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:30px}
+.compare .frame .cap b{color:var(--ink)}
+@media (max-width:860px){.compare{grid-template-columns:1fr}}
+
+/* 拼圖式動畫 */
+.jigsaw{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin-top:40px}
+.jig-ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:16px}
+.jig-ctrl button{font:inherit;font-size:15px;border:1.5px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 18px;cursor:pointer;transition:.2s}
+.jig-ctrl button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.jig-stage{position:relative;width:100%;max-width:820px;margin:0 auto;aspect-ratio:820/430}
+.jig-stage .zone{position:absolute;border:2px dashed var(--line);border-radius:18px;display:flex;align-items:flex-start;justify-content:center;font-size:clamp(11px,1.6vw,15px);font-weight:700;color:var(--muted);padding-top:6px;transition:.5s}
+.kid{position:absolute;width:6.2%;aspect-ratio:1;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;font-size:clamp(10px,1.5vw,15px);box-shadow:0 3px 8px rgba(0,0,0,.15);transition:left 1.1s cubic-bezier(.5,0,.3,1),top 1.1s cubic-bezier(.5,0,.3,1);transform:translate(-50%,-50%)}
+.jig-note{text-align:center;color:var(--muted);margin-top:14px;font-size:16px;min-height:3.4em}
+.jig-note b{color:var(--ink)}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.lvl{border-left:5px solid var(--c);background:var(--paper);border-radius:10px;padding:10px 14px;font-size:15px;min-width:0}
+.lvl b{display:block;font-family:var(--serif);font-size:17px}
+.lvl code{font-family:var(--serif);background:var(--card);border-radius:6px;padding:0 6px}
+@media (max-width:860px){.levels{grid-template-columns:1fr 1fr}}
+
+.flow-big{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:30px}
+.flow-big .f{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:700;font-size:16px;text-align:center}
+.flow-big .f small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.flow-big .f.hl{border-color:var(--red);background:var(--red-soft)}
+.flow-big .ar{color:var(--muted);font-size:20px}
+
+/* 數據 */
+.data-lock{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;margin-top:34px}
+.data-lock p{color:var(--muted);font-size:16px;max-width:36em}
+.data-lock form{display:flex;gap:10px;flex-wrap:wrap}
+.data-lock input{font:inherit;font-size:16px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;width:9em;background:var(--paper)}
+.btn{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:12px;padding:9px 22px;background:var(--ink);color:#fff;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.status{font-size:15px;color:var(--muted);width:100%}
+.status.err{color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-width:0}
+.kpi .v{font-family:var(--serif);font-size:40px;font-weight:900;line-height:1.1}
+.kpi .v small{font-size:18px;color:var(--muted)}
+.kpi .l{font-size:14.5px;color:var(--muted)}
+@media (max-width:860px){.kpis{grid-template-columns:1fr 1fr}}
+.chart-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin-top:22px;min-width:0}
+.chart-card h3{font-size:21px;margin-bottom:4px}
+.chart-card .note{font-size:14.5px;color:var(--muted);margin-bottom:16px}
+.legend{display:flex;gap:18px;font-size:14px;color:var(--muted);margin-bottom:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px}
+.bars{display:grid;gap:14px}
+.brow{display:grid;grid-template-columns:7.5em 1fr;gap:14px;align-items:center}
+.brow .bl{font-weight:700;font-size:16px}
+.brow .bl small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.track{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:1fr 7.2em;gap:10px;align-items:center}
+.bar b{display:block;height:22px;border-radius:6px;background:var(--paper2);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:6px;transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.bar span{font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.bar.pre i{background:var(--pre)}.bar.post i{background:var(--post)}
+.delta{font-size:13px;font-weight:700;border-radius:99px;padding:0 8px;margin-left:6px}
+.delta.up{background:#e3f3ea;color:#1f7a4a}.delta.dn{background:var(--red-soft);color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media (max-width:860px){.two{grid-template-columns:1fr}.brow{grid-template-columns:5.5em 1fr}}
+.slope{width:100%;height:auto;display:block}
+.empty{border:2px dashed var(--line);border-radius:16px;padding:26px;text-align:center;color:var(--muted)}
+.empty b{color:var(--ink)}
+.tbl-wrap{overflow-x:auto}
+table.mini{border-collapse:collapse;width:100%;font-size:15px}
+table.mini th,table.mini td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+table.mini th{color:var(--muted);font-weight:500}
+table.mini td:first-child,table.mini th:first-child{text-align:left}
+
+/* 省思 */
+.reflect{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:36px}
+.rf{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px;min-width:0}
+.rf h3{font-size:20px;margin-bottom:10px;display:flex;gap:10px;align-items:center}
+.rf h3 .tag{font-size:12px}
+.rf ul{margin:0;padding-left:1.2em;color:var(--muted);font-size:16px;display:grid;gap:6px}
+.quote{font-family:var(--serif);font-size:clamp(20px,2.4vw,26px);line-height:1.7;border-left:5px solid var(--red);padding:6px 0 6px 24px;margin-top:40px;max-width:40em}
+@media (max-width:860px){.reflect{grid-template-columns:1fr}}
+
+footer{padding:60px 0 80px;text-align:center;color:var(--muted);font-size:14px}
+footer h2{color:var(--ink);font-size:clamp(28px,4vw,40px);margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<nav id="toc" aria-label="段落">
+  <a href="#hero"><span>開場</span><i></i></a>
+  <a href="#idea"><span>設計理念</span><i></i></a>
+  <a href="#map"><span>五節課地圖</span><i></i></a>
+  <a href="#site"><span>網站怎麼用</span><i></i></a>
+  <a href="#preview"><span>預習自學</span><i></i></a>
+  <a href="#diff"><span>差異化分組</span><i></i></a>
+  <a href="#jigsaw"><span>拼圖式寫作</span><i></i></a>
+  <a href="#data"><span>實施成效</span><i></i></a>
+  <a href="#reflect"><span>省思</span><i></i></a>
+</nav>
+
+<!-- 開場 -->
+<section id="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="hero-tag rv">數位精進・公開觀課分享</span>
+      <h1 class="rv d1">一個網站<br>串起<em>五</em>節國語課</h1>
+      <p class="sub rv d2">南一版三上 第八課〈魔「髮」哥哥〉<br>學習站 × 差異化教學</p>
+      <div class="chips rv d3">
+        <span class="chip">三年級 16 位學生</span><span class="chip">學生一人一台平板</span><span class="chip">教室電視</span><span class="chip">教師後台即時看數據</span>
+      </div>
+    </div>
+    <div class="hero-card rv d2" aria-hidden="true">
+      <div class="shot s1"><img src="img/home.jpg" alt=""></div>
+      <div class="shot s2"><img src="img/barber.jpg" alt=""></div>
+    </div>
+  </div>
+  <div class="scroll-hint">往下滑<i></i></div>
+</section>
+
+<!-- 設計理念 -->
+<section id="idea" class="alt">
+  <div class="wrap">
+    <div class="kicker rv"><b>01</b>設計理念</div>
+    <h2 class="rv d1">同一個學習目標，給不同的路</h2>
+    <p class="lead rv d2">班上 16 個孩子，起點不一樣。我們把一整課的學習放進同一個網站：學生自己預習、自己對答案；老師從後台看到每個人的作答，再依數據分組，讓每一組做「剛好有挑戰」的任務。</p>
+    <div class="cards mt">
+      <div class="card rv"><div class="num">01</div><h3>預習自學</h3><p>預習單三部曲，學生在網站上自己對答案、看解析，老師只要檢核。</p></div>
+      <div class="card rv d1"><div class="num">02</div><h3>數據分組</h3><p>14 題語詞小測驗做完，網站依分數自動分成四組，老師可以再微調。</p></div>
+      <div class="card rv d2"><div class="num">03</div><h3>差異化任務</h3><p>同質分組練段落大意；拼圖式分組寫短文，每個人負責一句不同難度的句子。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 五節課 -->
+<section id="map">
+  <div class="wrap">
+    <div class="kicker rv"><b>02</b>五節課地圖</div>
+    <h2 class="rv d1">網站陪著學生走完一課</h2>
+    <p class="lead rv d2">每一節課的關卡都由老師在後台打開。紅色框是今天分享的差異化重點。</p>
+    <div class="timeline" id="tl">
+      <div class="tl-fill" id="tlFill"></div>
+      <div class="tl rv"><div class="dot">第一節</div><div class="body"><h3>預習與生字語詞</h3>
+        <div class="flow"><span>預習單檢討</span><span>生字筆順</span><span>多音字・形近字</span><span>成語檢核</span><span class="hl">語詞小測驗 → 自動分組</span><span>語詞大改造電視遊戲</span></div></div></div>
+      <div class="tl key rv"><div class="dot">第二節</div><div class="body"><h3>同質分組：分組刪減大意 <span class="tag">差異化</span></h3>
+        <div class="flow"><span class="hl">四組各負責不同難度的段落</span><span>點掉不重要的語塊</span><span>寫一句話大意</span><span>教師端對著課文檢討</span></div></div></div>
+      <div class="tl rv"><div class="dot">第三節</div><div class="body"><h3>課文深究</h3>
+        <div class="flow"><span>課文提問</span><span>討論角色心情</span></div></div></div>
+      <div class="tl key rv"><div class="dot">第四節</div><div class="body"><h3>修辭與句型：拼圖式寫作 <span class="tag">公開觀課</span></h3>
+        <div class="flow"><span>修辭導學</span><span>打倒修辭亂髮怪</span><span>句型導學</span><span class="hl">專家組（四種難度）</span><span class="hl">回原組拼成短文</span><span>作品牆</span><span>出口卡</span></div></div></div>
+      <div class="tl rv"><div class="dot">第五節</div><div class="body"><h3>習作</h3>
+        <div class="flow"><span>習作練習</span><span>錯題回饋</span></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 網站怎麼用 -->
+<section id="site" class="alt">
+  <div class="wrap">
+    <div class="kicker rv"><b>03</b>網站怎麼用</div>
+    <h2 class="rv d1">三個畫面，一個網站</h2>
+    <p class="lead rv d2">不用帳號、不用下載。學生掃 QR code、點自己的座號就能開始；作答自動存到後台。</p>
+    <div class="ends">
+      <div class="end rv"><div class="ph"><img src="img/login.jpg" alt="學生登入畫面" loading="lazy"></div><div class="tx"><h3><span class="ic">①</span>學生平板</h3><p>掃 QR code → 點座號 → 進入闖關地圖。灰色關卡等老師打開，做完的關卡會打勾。</p></div></div>
+      <div class="end rv d1"><div class="ph"><img src="img/barber.jpg" alt="教室電視遊戲畫面" loading="lazy"></div><div class="tx"><h3><span class="ic">②</span>教室電視</h3><p>全班一起玩的語詞遊戲、修辭亂髮怪，答對就把亂髮剪掉，各組同步看到進度。</p></div></div>
+      <div class="end rv d2"><div class="ph"><img src="img/teacher.jpg" alt="教師後台畫面" loading="lazy"></div><div class="tx"><h3><span class="ic">③</span>教師後台</h3><p>開關每一關、即時看全班作答、調整分組、看作品牆，課堂節奏掌握在老師手上。</p></div></div>
+    </div>
+    <div class="split mt">
+      <div class="frame rv"><img src="img/home.jpg" alt="學生闖關地圖" loading="lazy"><div class="cap">學生的闖關地圖：依節次排列，做到哪裡一目了然。</div></div>
+      <div class="txt rv d1">
+        <h3>老師在後台「開到第幾節」</h3>
+        <p>每一關都有開關。上課時老師一鍵打開這一節的關卡，學生端約十幾秒內就會更新。</p>
+        <ul class="ticks">
+          <li>作答看板：誰做完、誰卡住，一眼看到</li>
+          <li>分組頁：網站算好的組別，老師可以拖拉微調</li>
+          <li>作品牆：學生寫的句子直接投影出來分享</li>
+          <li>老師預覽模式：課前先把每一關走一遍</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 預習自學 -->
+<section id="preview">
+  <div class="wrap">
+    <div class="kicker rv"><b>04</b>預習自學</div>
+    <h2 class="rv d1">先讓學生自己讀懂，再進教室</h2>
+    <p class="lead rv d2">預習單沿用班上熟悉的「預習國語三部曲」。紙本寫完，再到網站自己對答案，每一題都有解析。</p>
+    <div class="steps">
+      <div class="step rv"><h3>首部曲：看聽跟念</h3><p>看課文、聽音檔、跟著念，最後念給聆聽者聽並簽名。</p></div>
+      <div class="step rv d1"><h3>二部曲：生字練習</h3><p>在課本上描生字、紅筆描部首、圈出生字語詞。</p></div>
+      <div class="step rv d2"><h3>三部曲：閱讀理解</h3><p>提取、推論、詮釋三種層次的選擇題。</p></div>
+      <div class="step rv d3"><h3>網站對答案</h3><p>點一下就對答案、看解析；老師檢核通過，才能挑戰加分遊戲。</p></div>
+    </div>
+    <div class="split rev mt">
+      <div class="frame rv"><img src="img/pre.jpg" alt="網站上的預習單" loading="lazy"><div class="cap">網站版預習單：課文可以朗讀，語詞卡點一下看解釋。</div></div>
+      <div class="txt rv d1">
+        <h3>預習做完，課堂省下時間</h3>
+        <p>以前預習單收回來要一份一份改。現在學生自己對答案，老師在後台只看「錯在哪裡」。</p>
+        <ul class="ticks">
+          <li>第一次作答就記錄下來，看得出真正的起點</li>
+          <li>錯的題目可以再試，訂正時看解析</li>
+          <li>老師檢核：「通過」或「要訂正」，學生端馬上看到</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 差異化：分組 -->
+<section id="diff" class="alt">
+  <div class="wrap">
+    <div class="focus-head">
+      <span class="badge-focus rv">分享重點</span>
+      <div class="kicker rv" style="justify-content:center;width:100%"><b>05</b>差異化分組</div>
+      <h2 class="rv d1">讓數據決定分組，<br>讓每一組都有剛好的挑戰</h2>
+      <p class="lead rv d2">第一節的 14 題語詞小測驗，題目由淺到深（讀音、字形、語詞、成語漫畫、成語挑戰）。學生交出後，網站依分數自動分成四組，組名配合課文的理髮店主題。</p>
+    </div>
+    <div class="groups">
+      <div class="grp rv" style="--c:var(--A)"><span class="cnt" data-g="A"></span><div class="lv">第一關</div><h3>剪刀組</h3><span class="rng">0～6 題</span><p>先把基本的讀音和語詞弄熟，任務最短、提示最多。</p></div>
+      <div class="grp rv d1" style="--c:var(--B)"><span class="cnt" data-g="B"></span><div class="lv">第二關</div><h3>梳子組</h3><span class="rng">7～9 題</span><p>語詞會了，開始練習把句子整理得更精簡。</p></div>
+      <div class="grp rv d2" style="--c:var(--C)"><span class="cnt" data-g="C"></span><div class="lv">第三關</div><h3>吹風機組</h3><span class="rng">10～11 題</span><p>段落比較長，要自己判斷哪些可以刪。</p></div>
+      <div class="grp rv d3" style="--c:var(--D)"><span class="cnt" data-g="D"></span><div class="lv">第四關</div><h3>魔鏡組</h3><span class="rng">12～14 題</span><p>最長、最難的段落，提示最少。</p></div>
+    </div>
+    <p class="note rv" style="text-align:center;color:var(--muted);font-size:14px;margin-top:14px">學生只看得到自己的組名；「第幾關」的程度對應只在教師端出現。</p>
+
+    <div class="split mt">
+      <div class="txt rv">
+        <h3>第二節：同質分組刪減大意</h3>
+        <p>四組讀的是不同的段落。學生點掉不重要的語塊，剩下的句子再改寫成一句話大意。</p>
+        <ul class="ticks">
+          <li>剪刀組：短段落，一次刪一句</li>
+          <li>魔鏡組：長段落，要整合好幾句</li>
+          <li>卡住可以按「提示」，一層一層給</li>
+          <li>四組做完，教師端把四段的大意接起來，就是全課的大意</li>
+        </ul>
+      </div>
+      <div class="compare rv d1" style="margin-top:0;grid-template-columns:1fr">
+        <div class="frame"><img src="img/dayi-a.jpg" alt="剪刀組的任務" loading="lazy"><div class="cap"><b>剪刀組</b>：較短的段落</div></div>
+        <div class="frame"><img src="img/dayi-d.jpg" alt="魔鏡組的任務" loading="lazy"><div class="cap"><b>魔鏡組</b>：較長、要整合的段落</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 拼圖式 -->
+<section id="jigsaw">
+  <div class="wrap">
+    <div class="focus-head">
+      <span class="badge-focus rv">公開觀課・第四節</span>
+      <div class="kicker rv" style="justify-content:center;width:100%"><b>06</b>拼圖式寫作</div>
+      <h2 class="rv d1">四個人，四種難度，<br>拼成同一篇短文</h2>
+      <p class="lead rv d2">每個原組都有剪刀、梳子、吹風機、魔鏡各一位。先到「專家組」和同程度的同學一起練一種句子，再回原組，把四句拼成一篇以聲音為主角的四句小短文。</p>
+    </div>
+
+    <div class="jigsaw rv">
+      <div class="jig-ctrl" role="group" aria-label="切換分組階段">
+        <button type="button" data-ph="0" class="on">① 原組</button>
+        <button type="button" data-ph="1">② 專家組</button>
+        <button type="button" data-ph="2">③ 回原組拼短文</button>
+        <button type="button" id="jigPlay">▶ 自動播放</button>
+      </div>
+      <div class="jig-stage" id="jigStage"></div>
+      <p class="jig-note" id="jigNote"></p>
+      <div class="levels">
+        <div class="lvl" style="--c:var(--A)"><b>① 剪刀專家</b>骨架句 <code>＿的＿好＿</code></div>
+        <div class="lvl" style="--c:var(--B)"><b>② 梳子專家</b>摹寫：寫出主角的聲音</div>
+        <div class="lvl" style="--c:var(--C)"><b>③ 吹風機專家</b>擬人：把主角當成人</div>
+        <div class="lvl" style="--c:var(--D)"><b>④ 魔鏡專家</b>句型 <code>把＿全數＿</code></div>
+      </div>
+    </div>
+
+    <div class="flow-big">
+      <div class="f rv">修辭導學<small>擬人・摹寫・諧音</small></div><span class="ar">→</span>
+      <div class="f rv d1">打倒修辭亂髮怪<small>全班合力（前測）</small></div><span class="ar">→</span>
+      <div class="f rv d2">句型導學<small>範例短文點一句看層次</small></div><span class="ar">→</span>
+      <div class="f hl rv d3">專家組 → 回原組<small>各寫一句，拼成短文</small></div><span class="ar">→</span>
+      <div class="f rv d4">作品牆<small>上台發表</small></div><span class="ar">→</span>
+      <div class="f rv d4">出口卡<small>6 題（後測）</small></div>
+    </div>
+
+    <div class="split mt">
+      <div class="frame rv"><img src="img/expert.jpg" alt="專家任務畫面" loading="lazy"><div class="cap">專家任務：依組別給不同的句子任務，提示分三層。</div></div>
+      <div class="txt rv d1">
+        <h3>同一個主角，四種句子</h3>
+        <p>每個原組有一個容易聯想聲音的主角：雨、哨子、鬧鐘、鞭炮。四個人寫同一個主角，回原組後把重複的主角換成「它」，短文就順了。</p>
+        <ul class="ticks">
+          <li>程度不同的孩子都有一句「只有我會寫」的句子</li>
+          <li>回原組時，每個人都要教組員自己那一句</li>
+          <li>四句連起來，從骨架到修辭，看得到句子怎麼「升級」</li>
+        </ul>
+      </div>
+    </div>
+    <div class="split rev mt">
+      <div class="frame rv"><img src="img/wall.jpg" alt="小短文作品牆" loading="lazy"><div class="cap">作品牆：四組的短文同時投影，邊看邊分享。</div></div>
+      <div class="txt rv d1">
+        <h3>作品牆：寫完馬上被看見</h3>
+        <p>學生在平板上送出句子，作品牆就依原組、句子順序排好。上台發表時，全班一起看「同一個句型，四種寫法」。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 數據 -->
+<section id="data" class="alt">
+  <div class="wrap">
+    <div class="kicker rv"><b>07</b>實施成效</div>
+    <h2 class="rv d1">前測與後測：數字怎麼說</h2>
+    <p class="lead rv d2">前測是第四節開頭的「打倒修辭亂髮怪」（擬人、摹寫、諧音各 2 題），後測是下課前的「出口卡」。只計算學生<b>第一次</b>的作答，不算訂正後的答案。</p>
+
+    <div class="data-lock rv" id="lock">
+      <p>數據直接從學習站後台讀取，只在這台電腦上顯示，不會公開。輸入教師密碼後載入（只呈現全班統計與座號匿名的結果）。</p>
+      <form id="loadForm" autocomplete="off">
+        <input id="cls" value="三甲" aria-label="班級代碼">
+        <input id="key" type="password" placeholder="教師密碼" aria-label="教師密碼">
+        <button class="btn" type="submit">載入數據</button>
+      </form>
+      <div class="status" id="status" role="status"></div>
+    </div>
+
+    <div id="dataOut"></div>
+  </div>
+</section>
+
+<!-- 省思 -->
+<section id="reflect">
+  <div class="wrap">
+    <div class="kicker rv"><b>08</b>省思與調整</div>
+    <h2 class="rv d1">做得好的，和下一課要改的</h2>
+    <div class="reflect">
+      <div class="rf rv"><h3>看到的改變 <span class="tag">亮點</span></h3><ul>
+        <li>分組刪減大意時，孩子認真討論，對段落很熟悉，不再是老師用螢光筆直接宣告答案。</li>
+        <li>能力好的孩子聚在一起，討論的深度正是老師期待的樣子。</li>
+        <li>專家組討論效果很好；回原組一起順稿、拼短文也進行得很順。</li>
+      </ul></div>
+      <div class="rf rv d1"><h3>遇到的問題 <span class="tag gray">待改進</span></h3><ul>
+        <li>一開始學生搞不清楚怎麼跑桌（專家組 ↔ 原組），需要更清楚的移動指示。</li>
+        <li>題量要依組調整：最難一組完成時間約是其他組的 1.5 倍。</li>
+        <li>少數學生語詞小測驗沒做完，打不開專家任務。</li>
+        <li>全班打亂髮怪時，答完還差一刀才過關。</li>
+      </ul></div>
+      <div class="rf rv"><h3>已經改好的 <span class="tag">第九課起</span></h3><ul>
+        <li>沒做完檢測的學生，可以在專家任務自己選身分，不會卡住。</li>
+        <li>學生端也看得到作品牆，不只投影在電視上。</li>
+        <li>分組名稱、打怪主題依每一課的課文重新設計。</li>
+      </ul></div>
+      <div class="rf rv d1"><h3>下一步</h3><ul>
+        <li>上台報告時加入「小組互評」：其他組依內容、通順、發表打分數。</li>
+        <li>前測、後測固定放在同一節的頭尾，數據更好比較。</li>
+        <li>同一套架構延用到第九課以後的每一課。</li>
+      </ul></div>
+    </div>
+    <p class="quote rv">「這樣分組上課很棒，小朋友認真討論、對段落很熟悉。」</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2>謝謝聆聽</h2>
+    <p>南一版三上 第八課〈魔「髮」哥哥〉學習站・數位精進公開觀課分享</p>
+    <p style="margin-top:6px">© 范范老師（老師媽咪）設計｜歡迎教學使用，請勿商用</p>
+  </div>
+</footer>
+
+<script>
+/* ---------- 捲動：進度條、目錄、出現動畫 ---------- */
+const $ = s => document.querySelector(s);
+const secs = [...document.querySelectorAll('section')];
+const links = [...document.querySelectorAll('#toc a')];
+addEventListener('scroll', () => {
+  const h = document.documentElement; $('#bar').style.width = (h.scrollTop / (h.scrollHeight - h.clientHeight) * 100) + '%';
+  let cur = secs[0].id; for (const s of secs) if (s.getBoundingClientRect().top < innerHeight * .4) cur = s.id;
+  links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
+}, { passive: true });
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.rv').forEach(el => io.observe(el));
+const tlObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { $('#tlFill').style.height = 'calc(100% - 20px)'; tlObs.disconnect(); } }), { threshold: .25 });
+tlObs.observe($('#tl'));
+
+/* ---------- 拼圖式分組動畫 ---------- */
+const GC = { A: 'var(--A)', B: 'var(--B)', C: 'var(--C)', D: 'var(--D)' };
+const GN = { A: '剪刀', B: '梳子', C: '吹風機', D: '魔鏡' };
+const TOPIC = ['雨', '哨子', '鬧鐘', '鞭炮'];
+const stage = $('#jigStage');
+const kids = [];
+const zonesHome = TOPIC.map((t, i) => ({ x: 4 + i * 24, y: 8, w: 21, h: 84, label: `第 ${i + 1} 組・主角「${t}」` }));
+const zonesExp = ['A', 'B', 'C', 'D'].map((g, i) => ({ x: 4 + i * 24, y: 8, w: 21, h: 84, label: `${GN[g]}專家組`, g }));
+const zEls = [];
+for (let i = 0; i < 4; i++) { const z = document.createElement('div'); z.className = 'zone'; stage.appendChild(z); zEls.push(z); }
+['A', 'B', 'C', 'D'].forEach((g, gi) => { for (let h = 0; h < 4; h++) { const k = document.createElement('div'); k.className = 'kid'; k.style.setProperty('--c', GC[g]); k.textContent = h + 1; k.title = `第 ${h + 1} 組・${GN[g]}`; stage.appendChild(k); kids.push({ el: k, g, gi, h }); } });
+const NOTES = [
+  '<b>① 原組</b>：每組 4 人，剪刀、梳子、吹風機、魔鏡各一位（圓圈裡的數字是原組）。每組有自己的主角。',
+  '<b>② 專家組</b>：同程度的人聚在一起，練同一種句子。剪刀練骨架句，魔鏡練「把＿全數＿」。',
+  '<b>③ 回原組</b>：每個人帶回自己那一句，四句接成一篇短文，再把重複的主角換成「它」。'
+];
+function jig(ph) {
+  document.querySelectorAll('.jig-ctrl [data-ph]').forEach(b => b.classList.toggle('on', +b.dataset.ph === ph));
+  const zs = ph === 1 ? zonesExp : zonesHome;
+  zs.forEach((z, i) => { Object.assign(zEls[i].style, { left: z.x + '%', top: z.y + '%', width: z.w + '%', height: z.h + '%', borderColor: ph === 1 ? GC[z.g] : (ph === 2 ? 'var(--red)' : 'var(--line)'), borderStyle: ph === 2 ? 'solid' : 'dashed' }); zEls[i].textContent = z.label; });
+  kids.forEach(k => {
+    const zi = ph === 1 ? k.gi : k.h, slot = ph === 1 ? k.h : k.gi, z = zs[zi];
+    const cx = z.x + z.w * (slot % 2 ? .7 : .3), cy = z.y + z.h * (slot < 2 ? .38 : .7);
+    k.el.style.left = cx + '%'; k.el.style.top = cy + '%';
+  });
+  $('#jigNote').innerHTML = NOTES[ph];
+}
+jig(0);
+document.querySelectorAll('.jig-ctrl [data-ph]').forEach(b => b.onclick = () => { stopPlay(); jig(+b.dataset.ph); });
+let playT = null;
+function stopPlay() { clearInterval(playT); playT = null; $('#jigPlay').textContent = '▶ 自動播放'; }
+$('#jigPlay').onclick = () => { if (playT) return stopPlay(); let p = 0; jig(0); $('#jigPlay').textContent = '⏸ 暫停'; playT = setInterval(() => { p = (p + 1) % 3; jig(p); }, 2600); };
+new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting && !playT) { $('#jigPlay').click(); o.disconnect(); } }), { threshold: .5 }).observe(stage);
+
+/* ---------- 實施成效：讀取學習站後台 ---------- */
+const API_URL = 'https://guoyu-class.tina12345920.workers.dev/api';
+const TAG = '-L8';
+const GROUP_CUT = [6, 9, 11]; // 語詞小測驗分數 ≤6 剪刀、≤9 梳子、≤11 吹風機、其餘魔鏡
+const GKEYS = ['A', 'B', 'C', 'D'];
+// 前測：打倒修辭亂髮怪；後測：出口卡
+const PRE = { stage: 'rq', types: { 擬人: ['r1', 'r4'], 摹寫: ['r2', 'r5'], 諧音: ['r3', 'r6'] } };
+const POST = { stage: 'exit', types: { 擬人: ['e1'], 摹寫: ['e3'], 諧音: ['e4'] }, extra: { 句型: ['e5', 'e2'], 綜合: ['e6'] } };
+const PREVIEW_KINDS = { 提取: ['q1', 'q2', 'q4', 'q6', 'q7', 'q8'], 推論: ['q3', 'q5'], 詮釋: ['q9', 'q10'] };
+const CACHE = 'l8-share-stats';
+
+function rate(rec, ids) { // 第一次作答的答對率；沒作答回傳 null
+  if (!rec) return null; const f = rec.first || {}; const got = ids.filter(i => f[i] != null);
+  if (!got.length) return null; return got.filter(i => f[i] === true).length / got.length;
+}
+function avg(a) { a = a.filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; }
+function groupOf(seat, by, cfg) {
+  const ov = cfg?.ov?.s?.[seat]; if (ov) return ov;
+  const q = by['vquiz']; if (q && q.done && q.score != null) { const i = GROUP_CUT.findIndex(x => q.score <= x); return GKEYS[i < 0 ? 3 : i]; }
+  const e = by['expert']; return e?.extra?.lv || null;
+}
+function compute(j) {
+  const bySeat = {};
+  for (const r of j.recs || []) { const s = String(r.seat); if (!/^\d+$/.test(s)) continue; (bySeat[s] = bySeat[s] || {})[r.stage] = r; }
+  const seats = Object.keys(bySeat).sort((a, b) => a - b);
+  const allIds = o => Object.values(o).flat();
+  const stu = seats.map(s => {
+    const by = bySeat[s];
+    const pre = rate(by[PRE.stage], allIds(PRE.types)), post = rate(by[POST.stage], allIds(POST.types));
+    const t = {}; for (const k of Object.keys(PRE.types)) t[k] = [rate(by[PRE.stage], PRE.types[k]), rate(by[POST.stage], POST.types[k])];
+    const x = {}; for (const k of Object.keys(POST.extra)) x[k] = rate(by[POST.stage], POST.extra[k]);
+    const pv = {}; for (const k of Object.keys(PREVIEW_KINDS)) pv[k] = rate(by['pre'], PREVIEW_KINDS[k]);
+    return { g: groupOf(s, by, j.cfg), pre, post, t, x, pv, preDone: !!by['pre']?.done, quiz: by['vquiz']?.done ? by['vquiz'].score : null, exitAll: rate(by[POST.stage], allIds(POST.types).concat(allIds(POST.extra))) };
+  });
+  const paired = stu.filter(s => s.pre != null && s.post != null);
+  const out = {
+    at: new Date().toLocaleString('zh-TW', { hour12: false }), size: j.cfg?.size || 16, n: seats.length,
+    preDone: stu.filter(s => s.preDone).length, quizN: stu.filter(s => s.quiz != null).length,
+    preN: stu.filter(s => s.pre != null).length, postN: stu.filter(s => s.post != null).length, pairN: paired.length,
+    groups: Object.fromEntries(GKEYS.map(g => [g, stu.filter(s => s.g === g).length])),
+    pvKinds: Object.fromEntries(Object.keys(PREVIEW_KINDS).map(k => [k, avg(stu.map(s => s.pv[k]))])),
+    pairPre: avg(paired.map(s => s.pre)), pairPost: avg(paired.map(s => s.post)),
+    types: Object.fromEntries(Object.keys(PRE.types).map(k => [k, [avg(paired.map(s => s.t[k][0])), avg(paired.map(s => s.t[k][1]))]])),
+    extra: Object.fromEntries(Object.keys(POST.extra).map(k => [k, avg(stu.map(s => s.x[k]))])),
+    byGroup: Object.fromEntries(GKEYS.map(g => { const p = paired.filter(s => s.g === g); return [g, { n: p.length, pre: avg(p.map(s => s.pre)), post: avg(p.map(s => s.post)) }]; })),
+    up: paired.filter(s => s.post > s.pre + 1e-9).length, same: paired.filter(s => Math.abs(s.post - s.pre) < 1e-9).length, down: paired.filter(s => s.post < s.pre - 1e-9).length,
+    slope: paired.map(s => [s.pre, s.post, s.g]),
+    exitAll: avg(stu.map(s => s.exitAll))
+  };
+  return out;
+}
+const pct = v => v == null ? '—' : Math.round(v * 100) + '%';
+function bars(rows) {
+  return `<div class="bars">${rows.map(r => {
+    const d = r.pre != null && r.post != null ? Math.round((r.post - r.pre) * 100) : null;
+    return `<div class="brow"><div class="bl">${r.label}${r.sub ? `<small>${r.sub}</small>` : ''}</div><div class="track">
+      <div class="bar pre"><b><i data-w="${r.pre == null ? 0 : r.pre * 100}"></i></b><span>前 ${pct(r.pre)}</span></div>
+      <div class="bar post"><b><i data-w="${r.post == null ? 0 : r.post * 100}"></i></b><span>後 ${pct(r.post)}${d == null ? '' : `<span class="delta ${d >= 0 ? 'up' : 'dn'}">${d > 0 ? '+' : d === 0 ? '±' : ''}${d}</span>`}</span></div>
+    </div></div>`; }).join('')}</div>`;
+}
+function single(rows) {
+  return `<div class="bars">${rows.map(r => `<div class="brow"><div class="bl">${r.label}${r.sub ? `<small>${r.sub}</small>` : ''}</div><div class="track"><div class="bar post"><b><i data-w="${r.v == null ? 0 : r.v * 100}" style="background:${r.c || 'var(--post)'}"></i></b><span>${pct(r.v)}</span></div></div></div>`).join('')}</div>`;
+}
+function slopeSvg(pts) {
+  const W = 520, H = 300, x0 = 110, x1 = 410, y = v => 30 + (1 - v) * 230;
+  const jit = {}; let lines = '';
+  pts.forEach(([a, b, g], i) => { const k = a + '|' + b; jit[k] = (jit[k] || 0) + 1; const o = (jit[k] - 1) * 4;
+    lines += `<line x1="${x0}" y1="${y(a) + o}" x2="${x1}" y2="${y(b) + o}" stroke="${GC[g] || '#999'}" stroke-width="2.5" stroke-opacity=".75"/><circle cx="${x0}" cy="${y(a) + o}" r="5" fill="${GC[g] || '#999'}"/><circle cx="${x1}" cy="${y(b) + o}" r="5" fill="${GC[g] || '#999'}"/>`; });
+  const grid = [0, .5, 1].map(v => `<line x1="${x0 - 30}" x2="${x1 + 30}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${x0 - 40}" y="${y(v) + 5}" text-anchor="end" font-size="13" fill="var(--muted)">${v * 100}%</text>`).join('');
+  return `<svg class="slope" viewBox="0 0 ${W} ${H}" role="img" aria-label="每位學生前測到後測的變化">${grid}<text x="${x0}" y="${H - 8}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">前測</text><text x="${x1}" y="${H - 8}" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">後測</text>${lines}</svg>`;
+}
+function render(o) {
+  const el = $('#dataOut');
+  document.querySelectorAll('.grp .cnt').forEach(c => { const n = o.groups[c.dataset.g]; c.textContent = n ? n + ' 人' : ''; });
+  const need = [];
+  if (o.preN < o.size * .6) need.push(`前測（打倒修辭亂髮怪）只有 ${o.preN} 人有作答紀錄`);
+  if (o.postN < o.size * .6) need.push(`後測（出口卡）只有 ${o.postN} 人有作答紀錄`);
+  const warn = need.length ? `<div class="empty" style="margin-top:22px"><b>數據不足，建議補測</b><br>${need.join('；')}。可以在學習站後台重新打開這一關，請沒做的學生補做。</div>` : '';
+  const g = o.byGroup;
+  el.innerHTML = `
+    <div class="kpis">
+      <div class="kpi rv"><div class="v">${o.preDone}<small> / ${o.size}</small></div><div class="l">完成網站預習單</div></div>
+      <div class="kpi rv d1"><div class="v">${o.quizN}<small> / ${o.size}</small></div><div class="l">完成語詞小測驗並分組</div></div>
+      <div class="kpi rv d2"><div class="v">${o.pairN}<small> 人</small></div><div class="l">前測、後測都有作答</div></div>
+      <div class="kpi rv d3"><div class="v">${o.pairN ? o.up : '—'}<small>${o.pairN ? ' 人進步' : ''}</small></div><div class="l">${o.pairN ? `持平 ${o.same} 人・退步 ${o.down} 人` : '等待前後測數據'}</div></div>
+    </div>
+    ${warn}
+    ${o.pairN ? `
+    <div class="two">
+      <div class="chart-card rv"><h3>修辭辨識：前測 → 後測</h3><p class="note">只計前後測都有作答的 ${o.pairN} 位學生，第一次作答的答對率。</p>
+        <div class="legend"><span><i style="background:var(--pre)"></i>前測：打倒修辭亂髮怪</span><span><i style="background:var(--post)"></i>後測：出口卡</span></div>
+        ${bars([{ label: '整體', pre: o.pairPre, post: o.pairPost }, ...Object.entries(o.types).map(([k, v]) => ({ label: k, pre: v[0], post: v[1] }))])}
+      </div>
+      <div class="chart-card rv d1"><h3>每一位學生的變化</h3><p class="note">一條線是一位學生（顏色是組別，座號不顯示）。往上斜就是進步。</p>${slopeSvg(o.slope)}
+        <div class="legend" style="justify-content:center">${GKEYS.map(k => `<span><i style="background:${GC[k]}"></i>${GN[k]}組</span>`).join('')}</div></div>
+    </div>
+    <div class="chart-card rv"><h3>各組的進步幅度</h3><p class="note">差異化任務之後，每一組的前後測答對率。</p>
+      ${bars(GKEYS.map(k => ({ label: GN[k] + '組', sub: g[k].n ? g[k].n + ' 人' : '無資料', pre: g[k].pre, post: g[k].post })))}
+    </div>` : `<div class="empty" style="margin-top:22px"><b>還沒有可以比較的前測和後測</b><br>補測完成後，重新按「載入數據」就會出現前後測比較圖。</div>`}
+    <div class="two">
+      <div class="chart-card rv"><h3>出口卡：句型與綜合題</h3><p class="note">只有後測有的題目：「＿的＿好＿」「把＿全數＿」，以及一句話同時用兩種修辭。</p>
+        ${single([...Object.entries(o.extra).map(([k, v]) => ({ label: k, v })), { label: '出口卡全部', v: o.exitAll, c: 'var(--ink)' }])}</div>
+      <div class="chart-card rv d1"><h3>預習單：三種閱讀層次</h3><p class="note">學生在網站上第一次作答的答對率。</p>
+        ${single(Object.entries(o.pvKinds).map(([k, v]) => ({ label: k, v, c: k === '提取' ? 'var(--C)' : k === '推論' ? 'var(--B)' : 'var(--A)' })))}</div>
+    </div>
+    <p style="text-align:right;color:var(--muted);font-size:13px;margin-top:12px">資料讀取時間：${o.at}</p>`;
+  el.querySelectorAll('.rv').forEach(x => io.observe(x));
+  const barObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%'); barObs.unobserve(e.target); } }), { threshold: .3 });
+  el.querySelectorAll('.chart-card').forEach(c => barObs.observe(c));
+}
+$('#loadForm').onsubmit = async e => {
+  e.preventDefault(); const st = $('#status'); st.className = 'status'; st.textContent = '讀取中……';
+  try {
+    const u = API_URL + '?' + new URLSearchParams({ a: 'all', c: $('#cls').value.trim() + TAG, k: $('#key').value });
+    const r = await fetch(u); const j = await r.json(); if (!j.ok) throw new Error(j.err || 'error');
+    const o = compute(j); render(o); st.textContent = `已載入：${o.n} 位學生的作答紀錄。`;
+    try { localStorage.setItem(CACHE, JSON.stringify(o)); } catch (_) {}
+  } catch (err) {
+    st.className = 'status err'; st.textContent = /key/i.test(err.message) ? '密碼不對，請再試一次。' : '讀取失敗，請確認網路，或稍後再試。';
+  }
+};
+try { const c = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (c) { render(c); $('#status').textContent = `顯示上次載入的數據（${c.at}）。要更新請重新載入。`; } } catch (_) {}
+</script>
+</body>
+</html>
