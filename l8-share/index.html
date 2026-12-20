@@ -908,11 +908,11 @@ function slotQuiz(o) {
 }
 let dayiG = 'D';
 function slotDayi(o) {
-  const head = `<div class="ans-h"><h3>各組學生刪減後的句子</h3><span class="real">真實作答</span></div>`;
-  if (!o) return head + emptyBox('載入後，這裡會出現四組學生刪出來的句子和自己寫的大意。');
+  const head = `<div class="ans-h"><h3>各組刪減後的句子</h3><span class="real">真實作答</span></div>`;
+  if (!o) return head + emptyBox('載入後，這裡會出現每一組刪出來的句子和自己寫的大意。');
   const tabs = `<div class="tabs-g">${GKEYS.map(k => `<button type="button" data-dg="${k}" class="${k === dayiG ? 'on' : ''}" style="--c:${GC[k]}">${GN[k]}組</button>`).join('')}</div>`;
   const items = o.dayi[dayiG] || [];
-  const body = items.map(it => `<p class="task"><b>${esc(it.q)}</b></p>${it.outs.length ? `<div class="say hand" style="--c:${GC[dayiG]}">${it.outs.slice(0, it.t === 'text' ? 6 : 4).map(x => `<p>${esc(x.v)}${x.n > 1 ? `<small>${x.n} 人</small>` : ''}${x.ok === true ? '<small class="ok">✓ 抓到重點</small>' : x.ok === false ? '<small class="no">再想想</small>' : ''}</p>`).join('')}</div>` : '<p class="one">（這一題沒有作答紀錄）</p>'}`).join('');
+  const body = items.map(it => `<p class="task"><b>${esc(it.q)}</b></p>${it.outs.length ? `<div class="say hand" style="--c:${GC[dayiG]}">${it.outs.slice(0, it.t === 'text' ? 6 : 4).map(x => `<p>${esc(x.v)}${x.n > 1 ? `<small>${x.n} 組</small>` : ''}${x.ok === true ? '<small class="ok">✓ 抓到重點</small>' : x.ok === false ? '<small class="no">再想想</small>' : ''}</p>`).join('')}</div>` : '<p class="one">（這一題沒有作答紀錄）</p>'}`).join('');
   return head + tabs + `<p class="one" style="margin-top:0">負責課文：${PARA[dayiG]}</p>` + body;
 }
 function slotWall(o) {
