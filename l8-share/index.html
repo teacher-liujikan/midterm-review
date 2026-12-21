@@ -424,6 +424,8 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
 .rp.img .rp-h{font-size:clamp(30px,4.5vw,52px)}
 .rp-fig{margin-top:8px}
 .pg-diff{align-items:center;margin-top:56px}
+.bonus-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:12px}.bonus-grid .cap{font-size:14px}
+@media (max-width:860px){.bonus-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rp-q{margin:6px 0 0;padding-left:1.4em;display:grid;gap:8px;font-size:16px;color:var(--muted);max-width:46em}
 /* 刪減大意卡片 */
 .src{background:var(--card);border:2px solid var(--c);border-radius:16px;padding:12px 16px 10px;display:grid;gap:4px}
@@ -603,9 +605,11 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
     <div class="split mt pg-diff">
       <div class="rv"><div class="rp-tag">差異化，從這裡就開始</div>
         <h3 class="rp-h" style="font-size:clamp(28px,4vw,44px)">其實從預習單開始，就已經在差異化了</h3>
-        <p class="rp-note">預習單完成、老師檢核通過，「加分挑戰」就自動打開。快的孩子去挑戰部首配對、找不同、筆順手寫；還在寫的孩子照自己的速度慢慢完成，每個人都有事做。</p></div>
+        <p class="rp-note">預習單完成、老師檢核通過，「加分挑戰」就自動打開。快的孩子去挑戰部首配對、找不同、筆順挑戰、成語練功房；還在寫的孩子照自己的速度慢慢完成，每個人都有事做。</p></div>
       <div class="frame rv d1"><img src="img/bonus-gate.jpg" alt="闖關地圖：預習單與加分挑戰" loading="lazy"><div class="cap">闖關地圖：預習單旁邊就是加分挑戰</div></div>
     </div>
+    <div class="rv" style="margin-top:36px"><div class="rp-tag">加分挑戰裡有什麼</div></div>
+    <div class="bonus-grid"><div class="frame rv"><img src="img/bonus-radical.jpg" alt="🧩 部首配對：點生字，再點它的部首" loading="lazy"><div class="cap">🧩 部首配對：點生字，再點它的部首</div></div><div class="frame rv d1"><img src="img/bonus-diff.jpg" alt="🔍 找不同：分辨形近字" loading="lazy"><div class="cap">🔍 找不同：分辨形近字</div></div><div class="frame rv"><img src="img/bonus-stroke.jpg" alt="✍️ 筆順挑戰：照筆順一筆一筆寫" loading="lazy"><div class="cap">✍️ 筆順挑戰：照筆順一筆一筆寫</div></div><div class="frame rv d1"><img src="img/bonus-idiom.jpg" alt="📜 成語練功房：課本與延伸成語" loading="lazy"><div class="cap">📜 成語練功房：課本與延伸成語</div></div></div>
   </div>
 </section>
 
