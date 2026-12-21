@@ -21,7 +21,7 @@ button{font:inherit;cursor:pointer;border:0}
 #start .lead{font-size:clamp(20px,2.6vw,30px);color:#D9E2CF;margin:0;max-width:30em;line-height:1.6}
 .team{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .team .t{background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 18px 12px;width:150px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.team .t svg{width:120px;height:80px}
+
 .team .t span{font-size:22px}
 .big-btn{background:var(--orange);color:#fff;font-size:clamp(26px,3vw,36px);padding:14px 46px;border-radius:999px;box-shadow:0 6px 0 #9c4517;transition:transform .1s}
 .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9c4517}
@@ -99,6 +99,7 @@ footer{color:#BFD0B5;font-size:15px;text-align:center;padding-top:10px}
   <h1>天敵來了！<b>保命大作戰</b></h1>
   <p class="lead">你是一隻小昆蟲，肚子餓的天敵正在靠近！<br>答對題目、選對保命妙招，才能平安逃走。</p>
   <div class="team" id="team"></div>
+  <p class="rules" style="color:#F7D9A8">※ 遊戲插圖由 AI 繪製，可能和真正的昆蟲、動物不完全一樣。</p>
   <p class="rules">每一關：兩題語文題＋一題選保命招數。<br>答錯一題，天敵就靠近一步；靠近三步就會被抓到喔！</p>
   <button class="big-btn" id="go">開始挑戰</button>
 </section>
@@ -136,7 +137,7 @@ footer{color:#BFD0B5;font-size:15px;text-align:center;padding-top:10px}
   </div>
 </section>
 
-<footer>© 范范老師（老師媽咪）設計｜歡迎教學使用，請勿商用</footer>
+<footer>© 范范老師（老師媽咪）設計｜圖片由 AI 繪製，可能和真正的昆蟲、動物不完全一樣｜歡迎教學使用，請勿商用</footer>
 </div>
 
 <script>
@@ -198,35 +199,22 @@ const STAGES = [
    ok:'你放出難聞的氣體，蜥蜴「聞風而逃」，被你擊退了！',bubble:'好臭好臭！快逃！'}
 ];
 
-/* ---------------- 圖 ---------------- */
-const ART = {
-  stick:(s=1)=>`<g stroke="#5E7A2E" stroke-linecap="round" fill="none"><path d="M-110 0 L120 0" stroke-width="12" class="sk"/><g stroke-width="4" class="legs"><path d="M-60 0 L-80 -40 L-100 -60"/><path d="M-50 0 L-70 35 L-95 55"/><path d="M10 0 L0 -40 L15 -70"/><path d="M20 0 L10 40 L25 70"/><path d="M80 0 L100 -35 L130 -50"/><path d="M90 0 L110 35 L135 50"/></g><path d="M-110 -2 L-150 -40 M-110 2 L-150 -18" stroke-width="3"/></g><circle cx="-112" cy="0" r="9" fill="#5E7A2E"/>`,
-  lyc:()=>`<g transform="translate(-130,-150) scale(.48)"><g stroke="#2F3440" stroke-width="7" stroke-linecap="round" fill="none"><path d="M140 300 L60 150"/><path d="M150 296 L110 140"/><path d="M200 330 L180 400"/><path d="M270 335 L270 405"/><path d="M340 330 L360 400"/></g><circle cx="60" cy="150" r="11" fill="#2F3440"/><circle cx="110" cy="140" r="11" fill="#2F3440"/><path d="M180 320 C 190 130, 360 50, 450 80 C 530 110, 560 230, 540 320 Z" fill="#AEBBCB" stroke="#6F7E92" stroke-width="6"/><path d="M230 300 C 260 200, 350 140, 440 130 M260 312 C 300 230, 390 190, 480 190 M300 318 C 350 270, 430 250, 520 260" stroke="#fff" stroke-width="7" fill="none"/><g class="tail"><path d="M535 318 C 575 330, 610 360, 640 395" stroke="#2F3440" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M525 320 C 560 345, 585 380, 600 420" stroke="#2F3440" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="505" cy="292" r="26" fill="#E58A3A"/><circle cx="505" cy="292" r="12" fill="#1E2228"/></g><ellipse cx="300" cy="325" rx="150" ry="22" fill="#4B5260"/><circle cx="150" cy="315" r="30" fill="#4B5260"/><circle cx="140" cy="308" r="9" fill="#fff"/></g>`,
-  beetle:()=>`<g stroke="#3B2A1A" stroke-width="5" stroke-linecap="round"><path d="M-30 18 L-48 40"/><path d="M0 22 L-4 44"/><path d="M30 18 L48 40"/><path d="M-62 -6 L-86 -30"/></g><path d="M-55 20 C -60 -40, 50 -50, 62 20 Z" fill="#2C5F8A" stroke="#173A57" stroke-width="5"/><path d="M4 -24 L4 20" stroke="#173A57" stroke-width="4"/><circle cx="-60" cy="4" r="16" fill="#173A57"/><circle cx="-66" cy="0" r="4" fill="#fff"/>`,
-  stink:()=>`<g stroke="#4A3418" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-40 -10 L-70 -30"/><path d="M-40 20 L-72 36"/><path d="M40 -10 L70 -30"/><path d="M40 20 L72 36"/><path d="M-14 -52 L-34 -80"/><path d="M14 -52 L34 -80"/></g><ellipse cx="0" cy="-48" rx="18" ry="13" fill="#8C6A2E"/><path d="M0 -38 L52 -18 L58 30 L0 70 L-58 30 L-52 -18 Z" fill="#C99A47" stroke="#8C6A2E" stroke-width="5"/><path d="M0 -34 L0 66" stroke="#8C6A2E" stroke-width="3"/>`,
-  bird:()=>`<g class="flap"><ellipse cx="0" cy="0" rx="70" ry="48" fill="#4F7FB8"/><circle cx="-58" cy="-30" r="34" fill="#4F7FB8"/><path d="M-90 -32 L-130 -22 L-90 -18 Z" fill="#E7A33A"/><circle cx="-66" cy="-38" r="7" fill="#fff"/><circle cx="-68" cy="-38" r="3.5" fill="#111"/><path d="M-10 -20 C 30 -80, 80 -60, 60 -10 Z" fill="#3A6496"/><path d="M60 0 L110 -20 L104 20 Z" fill="#3A6496"/><path d="M-20 46 L-26 70 M10 46 L6 70" stroke="#E7A33A" stroke-width="5"/></g>`,
-  frog:()=>`<ellipse cx="0" cy="0" rx="78" ry="52" fill="#5DA15A"/><circle cx="-40" cy="-46" r="24" fill="#5DA15A"/><circle cx="20" cy="-46" r="24" fill="#5DA15A"/><circle cx="-40" cy="-48" r="11" fill="#fff"/><circle cx="20" cy="-48" r="11" fill="#fff"/><circle cx="-43" cy="-48" r="5" fill="#111"/><circle cx="17" cy="-48" r="5" fill="#111"/><path d="M-60 -6 Q -10 22 40 -6" stroke="#2E5A2A" stroke-width="5" fill="none"/><ellipse cx="-70" cy="44" rx="30" ry="12" fill="#4A8848"/><ellipse cx="62" cy="44" rx="30" ry="12" fill="#4A8848"/>`,
-  lizard:()=>`<path d="M60 0 C 120 0, 170 20, 210 50" stroke="#6C8F3A" stroke-width="16" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="80" ry="28" fill="#7FA845"/><ellipse cx="-88" cy="-6" rx="34" ry="22" fill="#7FA845"/><circle cx="-96" cy="-14" r="6" fill="#111"/><g stroke="#6C8F3A" stroke-width="10" stroke-linecap="round"><path d="M-40 20 L-60 44"/><path d="M40 20 L58 44"/><path d="M-30 -20 L-50 -40"/><path d="M40 -20 L58 -40"/></g><path d="M-122 -2 L-138 -6 M-122 -2 L-138 4" stroke="#C23B3B" stroke-width="3"/>`
-};
+/* ---------------- 圖（AI 繪製） ---------------- */
+const IMG={stick:[260,106],'stick-hide':[260,46],lyc:[185,149],beetle:[160,95],stink:[120,128],bird:[190,146],frog:[170,149],lizard:[250,87]};
+const img=(k,cx,by,extra='')=>{const[w,h]=IMG[k];return `<image href="img/${k}.png" x="${cx-w/2}" y="${by-h}" width="${w}" height="${h}" ${extra}/>`};
+const POS={stick:[300,145],lyc:[300,140],beetle:[300,142],stink:[300,455]};
+const PPOS={bird:[650,170],frog:[660,470],lizard:[650,462]};
 function world(st){
-  const ground = st.id==='beetle';
-  const insectPos = {stick:'translate(330 300)',lyc:'translate(330 300)',beetle:'translate(330 286)',stink:'translate(330 262)'}[st.id];
-  const predY = {bird:150,frog:400,lizard:300}[st.pred];
-  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFEBDD"/><stop offset="1" stop-color="#A7D3BA"/></linearGradient></defs>
-  <rect width="800" height="500" fill="url(#sky)"/>
-  <circle cx="680" cy="80" r="44" fill="#F7E3A1" opacity=".8"/>
-  <path d="M0 430 C 200 400, 500 450, 800 420 L800 500 L0 500 Z" fill="#7FAE5C"/>
-  <path d="M0 455 C 220 440, 520 470, 800 450 L800 500 L0 500 Z" fill="#6A9A4A"/>
-  <path d="M-10 310 C 150 300, 330 312, 560 296" stroke="#7A5A2E" stroke-width="18" fill="none" stroke-linecap="round"/>
-  <path d="M200 305 C 230 260, 260 250, 300 240" stroke="#7A5A2E" stroke-width="8" fill="none" stroke-linecap="round"/>
-  <ellipse cx="300" cy="236" rx="30" ry="14" fill="#6E9A45" transform="rotate(-20 300 236)"/>
-  <ellipse cx="470" cy="286" rx="34" ry="15" fill="#6E9A45" transform="rotate(-30 470 286)"/>
-  <ellipse cx="120" cy="296" rx="30" ry="13" fill="#6E9A45" transform="rotate(25 120 296)"/>
-  <g id="insect" transform="${insectPos}"><g id="insectIn">${ART[st.id]()}</g></g>
-  <g id="puffs" transform="translate(400 250)"><circle class="puff" r="36" fill="#9DBA4E"/><circle class="puff" cx="40" cy="-20" r="30" fill="#AFC45C"/><circle class="puff" cx="80" cy="10" r="40" fill="#9DBA4E"/><circle class="puff" cx="120" cy="-30" r="32" fill="#B8CC66"/></g>
-  <g id="pwrap" transform="translate(0 ${predY})"><g id="pred" class="pred"><g transform="translate(760 0)">${ART[st.pred]()}</g></g></g>`;
+  const [cx,by]=POS[st.id];const [px,py]=PPOS[st.pred];
+  let ins=img(st.id,cx,by,'id="insImg"');
+  if(st.id==='stick')ins+=img('stick-hide',cx,by-4,'id="hideImg" opacity="0" style="transition:opacity 1.2s"');
+  if(st.id==='lyc')ins+=`<path id="chip" d="M${cx+50} ${by-40} l16 6 l-6 16 z" fill="#C9D2DE" opacity="0"/>`;
+  return `<image href="img/bg.jpg" x="0" y="0" width="800" height="500" preserveAspectRatio="xMidYMid slice"/>
+  <g id="insect"><g id="insectIn">${ins}</g></g>
+  <g id="puffs" transform="translate(${cx+20} ${by-70})"><circle class="puff" r="36" fill="#9DBA4E"/><circle class="puff" cx="40" cy="-20" r="30" fill="#AFC45C"/><circle class="puff" cx="80" cy="10" r="40" fill="#9DBA4E"/><circle class="puff" cx="120" cy="-30" r="32" fill="#B8CC66"/></g>
+  <g id="pred" class="pred"><g class="${st.pred==='bird'?'flap':''}">${img(st.pred,px,py)}</g></g>`;
 }
-function teamCard(id,name){return `<div class="t"><svg viewBox="-160 -90 320 180">${ART[id]()}</svg><span>${name}</span></div>`}
+function teamCard(id,name){return `<div class="t"><img src="img/${id}.png" alt="" style="width:120px;height:80px;object-fit:contain"><span>${name}</span></div>`}
 
 /* ---------------- 遊戲流程 ---------------- */
 const $=s=>document.querySelector(s);
@@ -266,7 +254,7 @@ function startStage(){
 }
 function setDanger(){
   [...$('#meter').children].forEach((i,k)=>i.classList.toggle('on',k<S.danger));
-  const x=[0,-140,-260,-370][S.danger];
+  const x=[0,-110,-200,-280][S.danger];
   $('#pred').style.transform=`translateX(${x}px)`;
   $('#stars').textContent='★'.repeat(S.stars.reduce((a,b)=>a+b,0));
 }
@@ -306,29 +294,27 @@ function playTrick(){
     $('#next').textContent=S.stage<STAGES.length-1?'下一關 ▶':'看結果 ▶';$('#next').classList.add('on');
     [...$('#dots').children].forEach(d=>d.className='done');};
   if(st.id==='stick'){
-    ins.querySelector('.legs').style.transition='opacity 1s';ins.querySelector('.legs').style.opacity='.15';
-    ins.querySelectorAll('path,circle').forEach(p=>{p.style.transition='stroke 1s, fill 1s';if(p.getAttribute('stroke')||p.closest('g[stroke]'))p.style.stroke='#7A5A2E';if(p.tagName==='circle')p.style.fill='#7A5A2E'});
-    ins.querySelector('g').style.stroke='#7A5A2E';
-    setTimeout(()=>{bubble(st.bubble,40,6)},900);
-    setTimeout(()=>{pred.style.transition='transform 1.4s ease-in';pred.style.transform='translate(300px,-300px)'},2200);
-    setTimeout(done,3000);
+    $('#hideImg').setAttribute('opacity','1');$('#insImg').style.transition='opacity 1.2s';$('#insImg').style.opacity='0';
+    setTimeout(()=>{bubble(st.bubble,40,6)},1100);
+    setTimeout(()=>{pred.style.transition='transform 1.4s ease-in';pred.style.transform='translate(300px,-300px)'},2300);
+    setTimeout(done,3100);
   }else if(st.id==='lyc'){
-    pred.style.transition='transform .5s ease-in';pred.style.transform='translate(-410px,90px)';
-    setTimeout(()=>{const t=ins.querySelector('.tail');t.style.transition='transform 1s ease-in, opacity 1s';t.style.transformBox='fill-box';t.style.transform='translate(40px,260px) rotate(120deg)';t.style.opacity='0';
-      bubble(st.bubble,30,8)},550);
-    setTimeout(()=>{ins.style.transition='transform 1.4s ease-in';ins.style.transform='translate(-420px,-320px)'},1100);
-    setTimeout(()=>{pred.style.transition='transform 1s';pred.style.transform='translate(-300px,0)'},1300);
-    setTimeout(done,2600);
+    pred.style.transition='transform .5s ease-in';pred.style.transform='translate(-250px,-10px)';
+    setTimeout(()=>{const c=$('#chip');c.setAttribute('opacity','1');c.style.transition='transform 1.2s ease-in, opacity 1.2s';c.style.transform='translate(20px,280px) rotate(160deg)';c.style.transformBox='fill-box';c.style.transformOrigin='center';setTimeout(()=>c.style.opacity='0',600);
+      bubble(st.bubble,30,6)},550);
+    setTimeout(()=>{ins.style.transition='transform 1.4s ease-in';ins.style.transform='translate(-420px,-260px)'},1100);
+    setTimeout(()=>{pred.style.transition='transform 1s';pred.style.transform='translate(200px,0)'},1500);
+    setTimeout(done,2700);
   }else if(st.id==='beetle'){
     ins.style.transition='transform 1s cubic-bezier(.5,0,.8,1)';ins.style.transformBox='fill-box';ins.style.transformOrigin='center';
-    ins.style.transform='translate(0,150px) rotate(180deg)';
-    setTimeout(()=>bubble(st.bubble,48,52),1300);
-    setTimeout(()=>{pred.style.transition='transform 1.4s ease-in';pred.style.transform='translate(300px,0)'},2400);
+    ins.style.transform='translate(0,300px) rotate(180deg)';
+    setTimeout(()=>bubble(st.bubble,48,48),1300);
+    setTimeout(()=>{pred.style.transition='transform 1.4s ease-in';pred.style.transform='translate(320px,0)'},2400);
     setTimeout(done,3200);
   }else{
-    $('#puffs').setAttribute('transform','translate(390 250)');$('#world').classList.add('go');
-    setTimeout(()=>bubble(st.bubble,40,20),800);
-    setTimeout(()=>{pred.style.transition='transform 1s ease-in';pred.style.transform='translate(400px,0)'},1500);
+    $('#world').classList.add('go');
+    setTimeout(()=>bubble(st.bubble,45,45),800);
+    setTimeout(()=>{pred.style.transition='transform 1s ease-in';pred.style.transform='translate(420px,0)'},1500);
     setTimeout(done,2500);
   }
 }
