@@ -396,6 +396,39 @@ body{font-size:20px}
 .spec-ends b{display:block;font-size:19px}
 .honest{margin-top:30px;font-family:var(--serif);font-size:clamp(21px,2.4vw,27px);line-height:1.7;text-align:center;max-width:34em;margin-inline:auto}
 .honest em{font-style:normal;color:var(--red)}
+
+/* 刪減大意卡片 */
+.dlist{display:grid;gap:18px}
+.ditem{border-left:5px solid var(--c);padding-left:16px}
+.dcard{background:var(--paper);border-radius:14px;padding:12px 16px;margin-top:10px;animation:dIn .5s ease both}
+.before{display:flex;flex-wrap:wrap;gap:6px}
+.ck{font-size:19px;padding:2px 8px;border-radius:8px;background:#fff;border:1.5px solid var(--line)}
+.ck.x{color:#b5a99d;background:transparent;border-style:dashed;position:relative}
+.ck.x::after{content:"";position:absolute;left:4px;right:4px;top:52%;height:3px;background:var(--red);border-radius:2px;transform-origin:left;transform:scaleX(0);animation:strike .45s ease forwards;animation-delay:var(--d)}
+.after{font-size:22px;margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;color:var(--ink)}
+.after.own{margin-top:0}
+.after .ar{font-family:var(--sans);color:var(--c);font-weight:700}
+.dn,.dk{font-family:var(--sans);font-size:13px;font-weight:700;border-radius:99px;padding:1px 10px}
+.dn{background:var(--paper2);color:var(--muted)}.dk.ok{background:#e3f3ea;color:#1f7a4a}.dk.no{background:#fde8e4;color:var(--red)}
+@keyframes strike{to{transform:scaleX(1)}}
+@keyframes dIn{from{opacity:0;transform:translateY(8px)}}
+/* 句子升級表 */
+.mx-ctrl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.mx-ctrl button{font:inherit;font-size:16px;font-weight:700;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:4px 16px;cursor:pointer}
+.mx-ctrl button.on{background:var(--ink);color:var(--card)}
+.mx-wrap{overflow-x:auto;padding-bottom:6px}
+.mx{display:grid;grid-template-columns:9.5em repeat(4,minmax(190px,1fr));gap:8px;min-width:880px}
+.mx-top{font-family:var(--serif);font-size:26px;font-weight:900;text-align:center;padding:8px 0 4px;border-bottom:3px solid var(--ink);transition:opacity .4s}
+.mx-top small{display:block;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--muted)}
+.mx-side,.mx-top{cursor:pointer}
+.mx-side{display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-radius:14px;background:var(--c);color:#fff;transition:opacity .4s}
+.mx-side b{font-size:20px}.mx-side small{font-size:13px;opacity:.9}
+.mx-cell{font-size:21px;line-height:1.5;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:2px solid transparent;transition:opacity .4s,transform .4s,border-color .4s,box-shadow .4s;animation:dIn .5s ease both;animation-delay:var(--d)}
+.mx-cell.none{color:#bdb1a5;font-size:15px}
+.mx[data-mode="row"] .mx-cell:not(.hl),.mx[data-mode="row"] .mx-side:not(.hl),.mx[data-mode="col"] .mx-cell:not(.hl),.mx[data-mode="col"] .mx-top:not(.hl){opacity:.28}
+.mx[data-mode="row"]:not(:has(.hl)) .mx-cell,.mx[data-mode="row"]:not(:has(.hl)) .mx-side,.mx[data-mode="col"]:not(:has(.hl)) .mx-cell,.mx[data-mode="col"]:not(:has(.hl)) .mx-top{opacity:1}
+.mx-cell.hl{border-color:var(--c);transform:translateY(-3px);box-shadow:0 10px 22px rgba(60,40,20,.12);opacity:1}
+@media (prefers-reduced-motion:reduce){.ck.x::after{animation:none;transform:none}.dcard,.mx-cell{animation:none}}
 .poem h3 span{font-family:var(--serif)}
 </style>
 </head>
@@ -618,12 +651,8 @@ body{font-size:20px}
       </div>
     </div>
     <div class="mt rv">
-      <div class="ans-h" style="justify-content:center"><h3>專家組：同一層次，四個主角</h3><span class="real">真實作答</span></div>
-      <div data-slot="expert"></div>
-    </div>
-    <div class="mt rv">
-      <div class="ans-h" style="justify-content:center"><h3>回到原組：學生寫出來的四篇短文</h3><span class="real">真實作答</span></div>
-      <div data-slot="wall"></div>
+      <div class="ans-h" style="justify-content:center"><h3>句子升級表：專家組 × 原組</h3><span class="real">真實作答</span></div>
+      <div data-slot="matrix"></div>
     </div>
   </div>
 </section>
@@ -825,7 +854,7 @@ const GKEYS = ['A', 'B', 'C', 'D'];
 const PRE = { stage: 'rq', types: { 擬人: ['r1', 'r4'], 摹寫: ['r2', 'r5'], 諧音: ['r3', 'r6'] } };
 const POST = { stage: 'exit', types: { 擬人: ['e1'], 摹寫: ['e3'], 諧音: ['e4'] }, extra: { 句型: ['e5', 'e2'], 綜合: ['e6'] } };
 const PREVIEW_KINDS = { 提取: ['q1', 'q2', 'q4', 'q6', 'q7', 'q8'], 推論: ['q3', 'q5'], 詮釋: ['q9', 'q10'] };
-const CACHE = 'l8-share-v3';
+const CACHE = 'l8-share-v4';
 const PARA = { A: '第十～十一段', B: '第一段', C: '第二～五段', D: '第六～九段' };
 const EXPERT_ID = { xa2: 'A', xb2: 'B', xc2: 'C', xd2: 'D' };
 const LV_NAME = { A: '骨架', B: '加聲音', C: '變成人', D: '把＿全數＿' };
@@ -866,8 +895,8 @@ function compute(j) {
       const outs = {};
       for (const s of stu) { const v = s.by.dayi?.ans?.[it.id]; if (v == null || (it.t === 'text' && !txt(v))) continue;
         const key = it.t === 'cut' ? cutResult(it, v) : txt(v); const ok = it.t === 'cut' ? cutOk(it, v) : null;
-        (outs[key] = outs[key] || { v: key, n: 0, ok }).n++; }
-      return { id: it.id, t: it.t, q: it.q, ref: it.t === 'cut' ? cutRef(it)[0] : it.ref, outs: Object.values(outs).sort((a, b) => b.n - a.n) };
+        (outs[key] = outs[key] || { v: key, n: 0, ok, st: it.t === 'cut' ? [...v] : null }).n++; }
+      return { id: it.id, t: it.t, q: it.q, chunks: it.chunks || null, ref: it.t === 'cut' ? cutRef(it)[0] : it.ref, outs: Object.values(outs).sort((a, b) => b.n - a.n) };
     });
   }
   // 作品牆
@@ -916,18 +945,51 @@ function slotQuiz(o) {
 }
 let dayiG = 'D';
 function slotDayi(o) {
-  const head = `<div class="ans-h"><h3>各組刪減後的句子</h3><span class="real">真實作答</span></div>`;
-  if (!o) return head + emptyBox('載入後，這裡會出現每一組刪出來的句子和自己寫的大意。');
+  const head = `<div class="ans-h"><h3>各組怎麼刪</h3><span class="real">真實作答</span></div>`;
+  if (!o) return head + emptyBox('載入後，這裡會出現每一組刪掉了哪些語塊、留下的大意。');
   const tabs = `<div class="tabs-g">${GKEYS.map(k => `<button type="button" data-dg="${k}" class="${k === dayiG ? 'on' : ''}" style="--c:${GC[k]}">${GN[k]}組</button>`).join('')}</div>`;
   const items = o.dayi[dayiG] || [];
-  const body = items.map(it => `<p class="task"><b>${esc(it.q)}</b></p>${it.outs.length ? `<div class="say hand" style="--c:${GC[dayiG]}">${it.outs.slice(0, it.t === 'text' ? 6 : 4).map(x => `<p>${esc(x.v)}${x.n > 1 ? `<small>${x.n} 組</small>` : ''}${x.ok === true ? '<small class="ok">✓ 抓到重點</small>' : x.ok === false ? '<small class="no">再想想</small>' : ''}</p>`).join('')}</div>` : '<p class="one">（這一題沒有作答紀錄）</p>'}`).join('');
-  return head + tabs + `<p class="one" style="margin-top:0">負責課文：${PARA[dayiG]}</p>` + body;
+  const card = (it, x, k) => {
+    const badge = `${x.n > 1 ? `<span class="dn">${x.n} 組</span>` : ''}${x.ok === true ? '<span class="dk ok">✓ 抓到重點</span>' : x.ok === false ? '<span class="dk no">再想想</span>' : ''}`;
+    if (it.t === 'cut' && it.chunks && x.st) {
+      const chips = it.chunks.map((c, i) => `<span class="ck${x.st.includes(i) ? ' x' : ''}" style="--d:${i * 70 + k * 200}ms">${esc(c)}</span>`).join('');
+      return `<div class="dcard"><div class="before hand">${chips}</div><div class="after hand"><span class="ar">↓</span>${esc(x.v)}${badge}</div></div>`;
+    }
+    return `<div class="dcard"><div class="after hand own"><span class="ar">✎</span>${esc(x.v)}${badge}</div></div>`;
+  };
+  const body = items.map(it => `<div class="ditem" style="--c:${GC[dayiG]}"><p class="task"><b>${esc(it.q)}</b></p>${it.outs.length ? it.outs.slice(0, it.t === 'text' ? 4 : 3).map((x, k) => card(it, x, k)).join('') : '<p class="one">（這一題沒有作答紀錄）</p>'}</div>`).join('');
+  return head + tabs + `<p class="one" style="margin-top:0">負責課文：${PARA[dayiG]}　<span style="font-size:.9em">紅線是學生刪掉的語塊</span></p><div class="dlist">${body}</div>`;
 }
-function slotExpert(o) {
-  if (!o) return emptyBox('載入後，這裡會出現四個專家組寫的句子。');
+let mxMode = 'all';
+function slotMatrix(o) {
+  if (!o) return emptyBox('載入後，這裡會出現四個專家組、四篇短文的真實句子。');
   const has = o.wall.some(w => GKEYS.some(k => w[k].length));
   if (!has) return emptyBox('還沒有專家任務的作答紀錄。');
-  return `<div class="poems">${GKEYS.map((k, gi) => `<div class="poem rv${gi % 2 ? ' d1' : ''}"><h3>${GN[k]}專家組<span>${LV_NAME[k]}</span><em>四位同學、四個主角</em></h3><ol class="hand">${o.wall.map((w, i) => w[k].length ? w[k].map(v => `<li><b style="--c:${GC[k]}">${TOPIC[i]}</b>${esc(v)}</li>`).join('') : `<li class="none"><b style="--c:${GC[k]}">${TOPIC[i]}</b>（沒有作答紀錄）</li>`).join('')}</ol></div>`).join('')}</div>`;
+  const btn = (m, t) => `<button type="button" data-mx="${m}" class="${mxMode === m ? 'on' : ''}">${t}</button>`;
+  const head = `<div class="mx-ctrl">${btn('row', '橫的看：專家組')}${btn('col', '直的看：原組短文')}${btn('all', '全部')}<button type="button" id="mxPlay">▶ 自動播放</button></div>`;
+  let g = `<div class="mx-corner"></div>` + TOPIC.map((t, i) => `<div class="mx-top" data-c="${i}"><small>第 ${i + 1} 組</small>${t}</div>`).join('');
+  GKEYS.forEach((k, r) => {
+    g += `<div class="mx-side" data-r="${r}" style="--c:${GC[k]}"><b>${GN[k]}</b><small>${LV_NAME[k]}</small></div>`;
+    o.wall.forEach((w, c) => { const v = w[k]; g += `<div class="mx-cell hand${v.length ? '' : ' none'}" data-r="${r}" data-c="${c}" style="--c:${GC[k]};--d:${(r * 4 + c) * 60}ms">${v.length ? v.map(esc).join('<br>') : '（沒有作答）'}</div>`; });
+  });
+  return head + `<div class="mx-wrap"><div class="mx" data-mode="${mxMode}">${g}</div></div><p class="one" style="text-align:center" id="mxNote">${MXNOTE[mxMode]}</p>`;
+}
+const MXNOTE = { all: '同一張表：橫的一列是同一個專家組，直的一行就是一篇原組短文。', row: '專家組：同樣的句型，四位同學各寫一個主角。', col: '回到原組：四種層次接起來，就是一篇小短文。' };
+let mxT = null, mxI = -1;
+function mxSet(mode, idx) {
+  const m = document.querySelector('.mx'); if (!m) return;
+  m.dataset.mode = mode; m.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
+  if (idx != null) m.querySelectorAll(mode === 'row' ? `[data-r="${idx}"]` : `[data-c="${idx}"]`).forEach(e => e.classList.add('hl'));
+  document.querySelectorAll('[data-mx]').forEach(b => b.classList.toggle('on', b.dataset.mx === mode));
+  const n = $('#mxNote'); if (n) n.textContent = idx == null ? MXNOTE[mode] : mode === 'row' ? `${GN[GKEYS[idx]]}專家組：${LV_NAME[GKEYS[idx]]}，四位同學各寫一個主角。` : `第 ${idx + 1} 組短文（主角「${TOPIC[idx]}」）：從上讀到下，一句比一句升級。`;
+  mxMode = mode;
+}
+let mxAuto = false;
+function mxStop() { clearInterval(mxT); mxT = null; const b = $('#mxPlay'); if (b) b.textContent = '▶ 自動播放'; }
+function mxPlay() {
+  if (mxT) return mxStop(); mxI = -1; $('#mxPlay').textContent = '⏸ 暫停';
+  const step = () => { mxI = (mxI + 1) % 8; mxI < 4 ? mxSet('row', mxI) : mxSet('col', mxI - 4); };
+  step(); mxT = setInterval(step, 2600);
 }
 function exportText(o) {
   if (!o) return '';
@@ -1005,16 +1067,21 @@ let DATA = null;
 function renderAll() {
   const o = DATA;
   document.querySelectorAll('.grp .cnt').forEach(c => { const n = o?.groups?.[c.dataset.g]; c.textContent = n ? n + ' 人' : ''; });
-  const map = { pre: slotPre, quiz: slotQuiz, dayi: slotDayi, wall: slotWall, expert: slotExpert };
+  const map = { pre: slotPre, quiz: slotQuiz, dayi: slotDayi, wall: slotWall, matrix: slotMatrix };
   document.querySelectorAll('[data-slot]').forEach(el => { el.innerHTML = map[el.dataset.slot](o); });
   renderData(o);
   const u = $('#unlock'); u.textContent = o ? '✓ 已載入學生作答' : '🔒 載入學生作答'; u.classList.toggle('done', !!o); $('#copyAns').hidden = !o;
   ['#dataOut', '[data-slot]'].forEach(s => document.querySelectorAll(s).forEach(watch));
   const barObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.querySelectorAll('[data-w]').forEach(i => i.style.width = i.dataset.w + '%'); barObs.unobserve(e.target); } }), { threshold: .2 });
   document.querySelectorAll('.chart-card, [data-slot="pre"]').forEach(c => barObs.observe(c));
+  const mx = document.querySelector('.mx'); if (mx && !mxAuto) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting && !mxT) { mxAuto = true; mxPlay(); ob.disconnect(); } }), { threshold: .5 }).observe(mx);
 }
 document.addEventListener('click', e => {
   if (e.target.closest('[data-open]')) openDlg();
+  const mb = e.target.closest('[data-mx]'); if (mb) { mxStop(); const m = mb.dataset.mx; mxSet(m, m === 'all' ? null : 0); }
+  const sd = e.target.closest('.mx-side'); if (sd) { mxStop(); mxSet('row', +sd.dataset.r); }
+  const tp = e.target.closest('.mx-top'); if (tp) { mxStop(); mxSet('col', +tp.dataset.c); }
+  if (e.target.closest('#mxPlay')) mxPlay();
   const t = e.target.closest('[data-dg]'); if (t) { dayiG = t.dataset.dg; const el = $('[data-slot="dayi"]'); el.innerHTML = slotDayi(DATA); }
 });
 const openDlg = () => { $('#dlg').hidden = false; $('#key').focus(); };
