@@ -398,6 +398,11 @@ body{font-size:20px}
 .honest{margin-top:30px;font-family:var(--serif);font-size:clamp(21px,2.4vw,27px);line-height:1.7;text-align:center;max-width:34em;margin-inline:auto}
 .honest em{font-style:normal;color:var(--red)}
 
+.f4-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.fx{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.f4{display:inline-flex;align-items:baseline;gap:8px;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--c);border-radius:999px;padding:5px 12px 5px 6px;min-width:0}
+.f4 b{background:var(--c);color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;flex:none}
+.f4.z{--c:#3E6FC4}.f4.g{--c:#2E9E8C}.f4.h{--c:#D99A1E}.f4.d{--c:#D65A6E}
 /* 刪減大意卡片 */
 .src{background:var(--card);border:2px solid var(--c);border-radius:16px;padding:12px 16px 10px;display:grid;gap:4px}
 .src-h{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--c);letter-spacing:.06em}
@@ -514,16 +519,24 @@ body{font-size:20px}
   <div class="wrap">
     <div class="kicker rv"><b>02</b>五節課</div>
     <h2 class="rv d1">每一節都在同一個網站上</h2>
+    <p class="lead rv d2">五節課以「四學」安排學習歷程，每節依任務組合不同的學習方式。</p>
+    <div class="f4-legend rv d2"><span class="f4 z"><b>自學</b>自己先學、先試</span><span class="f4 g"><b>共學</b>小組內一起完成</span><span class="f4 h"><b>互學</b>組與組、全班互相分享</span><span class="f4 d"><b>導學</b>教師引導與檢討</span></div>
     <div class="timeline" id="tl">
       <div class="tl-fill" id="tlFill"></div>
       <div class="tl rv"><div class="dot">第一節</div><div class="body"><h3>預習與生字語詞</h3>
-        <div class="flow"><span>預習單對答案</span><span>生字筆順</span><span>成語檢核</span><span class="hl">語詞小測驗 → 自動分組</span></div></div></div>
+        <div class="flow"><span>預習單對答案</span><span>生字筆順</span><span>成語檢核</span><span class="hl">語詞小測驗 → 自動分組</span></div>
+        <div class="fx"><span class="f4 z"><b>自學</b>在家寫預習單，上網站自己對答案</span><span class="f4 d"><b>導學</b>講解多音字、形近字</span><span class="f4 h"><b>互學</b>全班「語詞大改造」電視遊戲</span></div></div></div>
       <div class="tl key rv"><div class="dot">第二節</div><div class="body"><h3>分組刪減大意 <span class="tag">差異化</span></h3>
-        <div class="flow"><span class="hl">四組做不同段落</span><span>四段大意接成全課大意</span></div></div></div>
-      <div class="tl rv"><div class="dot">第三節</div><div class="body"><h3>課文深究</h3></div></div>
+        <div class="flow"><span class="hl">四組做不同段落</span><span>四段大意接成全課大意</span></div>
+        <div class="fx"><span class="f4 g"><b>共學</b>同質小組討論要刪哪些語塊，以小組送出</span><span class="f4 h"><b>互學</b>四組大意接成全課大意</span><span class="f4 d"><b>導學</b>對著課文檢討各組刪減</span></div></div></div>
+      <div class="tl rv"><div class="dot">第三節</div><div class="body"><h3>課文深究</h3>
+        <div class="fx"><span class="f4 d"><b>導學</b>教師提問，發現句子特別的地方</span><span class="f4 h"><b>互學</b>全班分享想法</span></div></div></div>
       <div class="tl key rv"><div class="dot">第四節</div><div class="body"><h3>拼圖式寫作 <span class="tag">公開觀課</span></h3>
-        <div class="flow"><span>前測：打倒修辭亂髮怪</span><span class="hl">專家組 → 回原組拼短文</span><span>作品牆</span><span>後測：出口卡</span></div></div></div>
-      <div class="tl rv"><div class="dot">第五節</div><div class="body"><h3>習作</h3></div></div>
+        <div class="flow"><span>前測：打倒修辭亂髮怪</span><span class="hl">專家組 → 回原組拼短文</span><span>句子升級表</span></div>
+        <div class="fx"><span class="f4 d"><b>導學</b>修辭導學、句型導學；老師先陪剪刀組</span><span class="f4 z"><b>自學</b>前測；專家任務按層層提示自己寫</span><span class="f4 g"><b>共學</b>專家組互念句子、回原組拼短文順稿</span><span class="f4 h"><b>互學</b>各組發表，對照句子升級表</span></div></div></div>
+      <div class="tl rv"><div class="dot">第五節</div><div class="body"><h3>後測與習作</h3>
+        <div class="flow"><span>後測：出口卡</span><span>習作練習與檢討</span></div>
+        <div class="fx"><span class="f4 z"><b>自學</b>出口卡後測、習作練習</span><span class="f4 d"><b>導學</b>帶領習作檢討</span></div></div></div>
     </div>
   </div>
 </section>
