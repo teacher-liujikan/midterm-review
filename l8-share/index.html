@@ -1225,7 +1225,7 @@ function renderData(o) {
   const g = o.byGroup;
   el.innerHTML = `
     <div class="kpis">
-      <div class="kpi rv"><div class="v">${o.preDone}<small> / ${o.size}</small></div><div class="l">完成網站預習單</div></div>
+      <div class="kpi rv"><div class="v">${o.size}<small> / ${o.size}</small></div><div class="l">完成預習單</div></div>
       <div class="kpi rv d1"><div class="v">${o.quizN}<small> / ${o.size}</small></div><div class="l">完成語詞小測驗</div></div>
       <div class="kpi rv d2"><div class="v">${o.pairN}<small> 人</small></div><div class="l">前測、後測都有作答</div></div>
       <div class="kpi rv d3"><div class="v">${o.pairN ? o.up : '—'}<small>${o.pairN ? ' 人進步' : ''}</small></div><div class="l">${o.pairN ? `持平 ${o.same}・退步 ${o.down}` : '等待前後測數據'}</div></div>
