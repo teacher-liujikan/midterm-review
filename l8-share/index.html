@@ -980,10 +980,43 @@ function slotMatrix(o) {
     g += `<div class="mx-side" data-r="${r}" style="--c:${GC[k]}"><b>${GN[k]}</b><small>${LV_NAME[k]}</small></div>`;
     o.wall.forEach((w, c) => { const v = w[k]; g += `<div class="mx-cell hand${v.length ? '' : ' none'}" data-r="${r}" data-c="${c}" style="--c:${GC[k]};--d:${(r * 4 + c) * 60}ms">${v.length ? v.map(esc).join('<br>') : '（沒有作答）'}</div>`; });
   });
-  return head + `<div class="mx-wrap"><div class="mx" data-mode="${mxMode}">${g}</div></div><p class="one" style="text-align:center" id="mxNote">${MXNOTE[mxMode]}</p>`;
+  return head + `<div class="mx-wrap"><div class="mx" data-mode="${mxMode}">${g}</div></div><p class="one" style="text-align:center" id="mxNote">${MXNOTE[mxMode]}</p><div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="mxPng">⬇ 下載成果圖片</button></div>`;
 }
 const MXNOTE = { all: '同一張表：橫的一列是同一個專家組，直的一行就是一篇原組短文。', row: '專家組：同樣的句型，四位同學各寫一個主角。', col: '回到原組：四種層次接起來，就是一篇小短文。' };
 let mxT = null, mxI = -1;
+const COLOR = { A: '#D65A6E', B: '#D99A1E', C: '#2E9E8C', D: '#3E6FC4' };
+async function mxImage(o) {
+  try { await document.fonts.load('40px "LXGW WenKai TC"'); } catch (_) {}
+  const F = '"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif', S = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const W = 1800, padX = 70, sideW = 230, gap = 16, colW = (W - padX * 2 - sideW - gap * 4) / 4;
+  const cv = document.createElement('canvas'), x = cv.getContext('2d');
+  const wrap = (t, w, font) => { x.font = font; const lines = []; let cur = '';
+    for (const ch of t) { if (x.measureText(cur + ch).width > w && cur) { if ('，。、！？」』）'.includes(ch)) { cur += ch; continue; } lines.push(cur); cur = ch; } else cur += ch; }
+    if (cur) lines.push(cur); return lines; };
+  const cellFont = `40px ${F}`, lh = 58;
+  const rows = GKEYS.map(k => { let mx = 1; const cells = o.wall.map(w => { const t = w[k].join('／') || '（沒有作答）'; const l = wrap(t, colW - 44, cellFont); mx = Math.max(mx, l.length); return l; }); return { k, cells, h: mx * lh + 44 }; });
+  const top = 262, H = top + rows.reduce((a, r) => a + r.h + gap, 0) + 110;
+  cv.width = W; cv.height = H;
+  x.fillStyle = '#F7F2E7'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#2B2420'; x.font = `bold 56px ${F}`; x.textBaseline = 'top'; x.fillText('句子升級表：專家組 × 原組', padX, 50);
+  x.font = `28px ${S}`; x.fillStyle = '#6B5F55'; x.fillText('南一版三上 第八課〈魔「髮」哥哥〉第四節 拼圖式寫作｜橫看＝專家組同一層次，直看＝原組合寫的短文', padX, 128);
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  TOPIC.forEach((t, i) => { const X = padX + sideW + gap + i * (colW + gap);
+    x.fillStyle = '#8A7E73'; x.font = `bold 24px ${S}`; x.textAlign = 'center'; x.fillText(`第 ${i + 1} 組`, X + colW / 2, 168);
+    x.fillStyle = '#2B2420'; x.font = `bold 44px ${F}`; x.fillText(t, X + colW / 2, 200); x.fillRect(X, top - 6, colW, 4); x.textAlign = 'left'; });
+  let Y = top + 12;
+  rows.forEach(r => { const c = COLOR[r.k];
+    rr(padX, Y, sideW, r.h, 18); x.fillStyle = c; x.fill();
+    x.fillStyle = '#fff'; x.font = `bold 40px ${S}`; x.fillText(GN[r.k], padX + 24, Y + r.h / 2 - 40);
+    x.font = `26px ${S}`; x.fillText(LV_NAME[r.k], padX + 24, Y + r.h / 2 + 12);
+    r.cells.forEach((lines, i) => { const X = padX + sideW + gap + i * (colW + gap);
+      rr(X, Y, colW, r.h, 18); x.fillStyle = '#FFFDF7'; x.fill(); x.lineWidth = 3; x.strokeStyle = c; x.stroke();
+      x.fillStyle = '#2B2420'; x.font = cellFont; lines.forEach((l, j) => x.fillText(l, X + 22, Y + 22 + j * lh)); });
+    Y += r.h + gap; });
+  x.font = `24px ${S}`; x.fillStyle = '#8A7E73'; x.fillText('學生真實作答（不含姓名、座號）', padX, H - 60);
+  x.textAlign = 'right'; x.fillText('© 范范老師（老師媽咪）設計', W - padX, H - 60);
+  const a = document.createElement('a'); a.download = '第八課_句子升級表.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+}
 function mxSet(mode, idx) {
   const m = document.querySelector('.mx'); if (!m) return;
   m.dataset.mode = mode; m.querySelectorAll('.hl').forEach(e => e.classList.remove('hl'));
@@ -1090,6 +1123,7 @@ document.addEventListener('click', e => {
   const sd = e.target.closest('.mx-side'); if (sd) { mxStop(); mxSet('row', +sd.dataset.r); }
   const tp = e.target.closest('.mx-top'); if (tp) { mxStop(); mxSet('col', +tp.dataset.c); }
   if (e.target.closest('#mxPlay')) mxPlay();
+  if (e.target.closest('#mxPng')) mxImage(DATA);
   const t = e.target.closest('[data-dg]'); if (t) { dayiG = t.dataset.dg; const el = $('[data-slot="dayi"]'); el.innerHTML = slotDayi(DATA); }
 });
 const openDlg = () => { $('#dlg').hidden = false; $('#key').focus(); };
