@@ -1117,7 +1117,48 @@ function renderData(o) {
     </div>` : `<div class="empty" style="margin-top:22px"><b>還沒有可以比較的前測和後測</b><br>補測完成後，重新載入就會出現比較圖。</div>`}
     <div class="chart-card rv"><h3>出口卡：句型與綜合題</h3>
       ${single([...Object.entries(o.extra).map(([k, v]) => ({ label: k, v })), { label: '出口卡全部', v: o.exitAll, c: 'var(--ink)' }])}</div>
-    <p style="text-align:right;color:var(--muted);font-size:13px;margin-top:12px">資料讀取時間：${o.at}</p>`;
+    <p style="text-align:right;color:var(--muted);font-size:13px;margin-top:12px">資料讀取時間：${o.at}</p>
+    ${o.pairN ? '<div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="ppPng">⬇ 下載前後測成果圖片</button></div>' : ''}`;
+}
+async function ppImage(o) {
+  try { await document.fonts.load('40px "LXGW WenKai TC"'); } catch (_) {}
+  const F = '"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif', S = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  const PRE_C = '#B9AFA3', POST_C = '#C8553D';
+  const W = 1800, H = 1180, padX = 70;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  const P = v => v == null ? '—' : Math.round(v * 100) + '%';
+  x.fillStyle = '#F7F2E7'; x.fillRect(0, 0, W, H); x.textBaseline = 'top';
+  x.fillStyle = '#2B2420'; x.font = `bold 56px ${F}`; x.fillText('修辭前測 vs. 後測', padX, 48);
+  x.font = `28px ${S}`; x.fillStyle = '#6B5F55'; x.fillText('南一版三上 第八課〈魔「髮」哥哥〉｜前測：打倒修辭亂髮怪（第四節）　後測：出口卡（第五節）｜只計第一次作答', padX, 124);
+  // KPI
+  const kp = [[`${o.pairN} 人`, '前測、後測都有作答'], [`${P(o.pairPre)} → ${P(o.pairPost)}`, '整體答對率'], [`${o.up} 人`, '進步'], [`${o.same}・${o.down}`, '持平・退步']];
+  const kw = (W - padX * 2 - 3 * 20) / 4;
+  kp.forEach(([v, l], i) => { const X = padX + i * (kw + 20); rr(X, 190, kw, 130, 18); x.fillStyle = i === 1 ? '#2B2420' : '#FFFDF7'; x.fill(); if (i !== 1) { x.lineWidth = 2; x.strokeStyle = '#E2D8CA'; x.stroke(); }
+    x.fillStyle = i === 1 ? '#fff' : '#2B2420'; x.font = `bold 50px ${S}`; x.fillText(v, X + 28, 214); x.font = `24px ${S}`; x.fillStyle = i === 1 ? '#CFC6BA' : '#8A7E73'; x.fillText(l, X + 28, 278); });
+  // bars panel
+  const panel = (X, Y, w, title, note, rows) => {
+    rr(X, Y, w, 700, 22); x.fillStyle = '#FFFDF7'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#E2D8CA'; x.stroke();
+    x.fillStyle = '#2B2420'; x.font = `bold 36px ${S}`; x.fillText(title, X + 36, Y + 32);
+    x.fillStyle = '#8A7E73'; x.font = `22px ${S}`; x.fillText(note, X + 36, Y + 82);
+    [[PRE_C, '前測'], [POST_C, '後測']].forEach(([c, t], i) => { const lx = X + w - 220 + i * 110; x.fillStyle = c; x.fillRect(lx, Y + 42, 22, 22); x.fillStyle = '#2B2420'; x.font = `22px ${S}`; x.fillText(t, lx + 30, Y + 41); });
+    const labW = 170, bx = X + 36 + labW, bw = w - 72 - labW - 170, rowH = (700 - 150) / rows.length;
+    rows.forEach((r, i) => { const ry = Y + 130 + i * rowH;
+      x.fillStyle = '#2B2420'; x.font = `bold 32px ${S}`; x.fillText(r.label, X + 36, ry + rowH / 2 - 30);
+      if (r.sub) { x.fillStyle = '#8A7E73'; x.font = `20px ${S}`; x.fillText(r.sub, X + 36, ry + rowH / 2 + 10); }
+      [[r.pre, PRE_C], [r.post, POST_C]].forEach(([v, c], j) => { const by = ry + rowH / 2 - 34 + j * 38;
+        x.fillStyle = '#EFE8DC'; rr(bx, by, bw, 28, 8); x.fill();
+        if (v != null && v > 0) { x.fillStyle = c; rr(bx, by, Math.max(16, bw * v), 28, 8); x.fill(); }
+        x.fillStyle = j ? POST_C : '#6B5F55'; x.font = `bold 26px ${S}`; x.fillText(P(v), bx + bw + 14, by); });
+      if (r.pre != null && r.post != null) { const d = Math.round((r.post - r.pre) * 100); x.fillStyle = d >= 0 ? '#2E7D5B' : '#B23A3A'; x.font = `bold 24px ${S}`; x.fillText((d > 0 ? '+' : d === 0 ? '±' : '') + d, bx + bw + 100, ry + rowH / 2 + 4); }
+    });
+  };
+  const pw = (W - padX * 2 - 30) / 2;
+  panel(padX, 360, pw, '修辭辨識答對率', `${o.pairN} 位前後測都有作答的學生`, [{ label: '整體', pre: o.pairPre, post: o.pairPost }, ...Object.entries(o.types).map(([k, v]) => ({ label: k, pre: v[0], post: v[1] }))]);
+  panel(padX + pw + 30, 360, pw, '各組前後測', '依語詞小測驗分組', GKEYS.map(k => ({ label: GN[k] + '組', sub: o.byGroup[k].n ? o.byGroup[k].n + ' 人' : '無資料', pre: o.byGroup[k].pre, post: o.byGroup[k].post })));
+  x.font = `22px ${S}`; x.fillStyle = '#8A7E73'; x.fillText(`學生真實作答（不含姓名、座號）｜資料讀取時間：${o.at}`, padX, H - 66);
+  x.textAlign = 'right'; x.fillText('© 范范老師（老師媽咪）設計', W - padX, H - 66);
+  const a = document.createElement('a'); a.download = '第八課_前後測成果.png'; a.href = cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
 }
 let DATA = null;
 function renderAll() {
@@ -1139,6 +1180,7 @@ document.addEventListener('click', e => {
   const tp = e.target.closest('.mx-top'); if (tp) { mxStop(); mxSet('col', +tp.dataset.c); }
   if (e.target.closest('#mxPlay')) mxPlay();
   if (e.target.closest('#mxPng')) mxImage(DATA);
+  if (e.target.closest('#ppPng')) ppImage(DATA);
   const t = e.target.closest('[data-dg]'); if (t) { dayiG = t.dataset.dg; const el = $('[data-slot="dayi"]'); el.innerHTML = slotDayi(DATA); }
 });
 const openDlg = () => { $('#dlg').hidden = false; $('#key').focus(); };
