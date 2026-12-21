@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>天敵來了！保命大作戰</title>
+<link rel="stylesheet" href="../fonts/bpmf/bpmf.css">
+<style>
+:root{--ink:#24301F;--paper:#F5EFE1;--cream:#FBF7EC;--forest:#22402F;--leaf:#6E9A45;--orange:#D9692A;--sand:#E7DCC3;--red:#C23B3B;--muted:#5D6455}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--forest)}
+body{font-family:"Bpmf Zihi Kai Std","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0}
+#app{min-height:100%;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.screen{flex:1;display:none;flex-direction:column;gap:14px;max-width:1400px;width:100%;margin:0 auto}
+.screen.on{display:flex}
+/* 開始畫面 */
+#start{align-items:center;justify-content:center;text-align:center;color:var(--cream);gap:22px}
+#start h1{font-size:clamp(40px,7vw,86px);margin:0;letter-spacing:.04em;font-weight:400}
+#start h1 b{color:#F2A66B;font-weight:400}
+#start .lead{font-size:clamp(20px,2.6vw,30px);color:#D9E2CF;margin:0;max-width:30em;line-height:1.6}
+.team{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.team .t{background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 18px 12px;width:150px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.team .t svg{width:120px;height:80px}
+.team .t span{font-size:22px}
+.big-btn{background:var(--orange);color:#fff;font-size:clamp(26px,3vw,36px);padding:14px 46px;border-radius:999px;box-shadow:0 6px 0 #9c4517;transition:transform .1s}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9c4517}
+.rules{font-size:20px;color:#D9E2CF;line-height:1.7;margin:0}
+/* 遊戲畫面 */
+.hud{display:flex;align-items:center;gap:14px;color:var(--cream);font-size:clamp(18px,2vw,24px);flex-wrap:wrap}
+.hud .lv{background:var(--leaf);border-radius:999px;padding:4px 18px}
+.hud .stars{margin-left:auto;letter-spacing:.1em;color:#F7C948}
+.hud .danger{display:flex;align-items:center;gap:8px}
+.meter{display:flex;gap:6px}
+.meter i{width:26px;height:14px;border-radius:7px;background:#3E5E4A}
+.meter i.on{background:var(--red)}
+.play{flex:1;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;min-height:0;align-items:start}
+@media (max-aspect-ratio:1/1){.play{grid-template-columns:1fr}}
+.scene{position:relative;border-radius:26px;overflow:hidden;background:#A7D3BA;aspect-ratio:8/5;align-self:start;width:100%}
+.scene svg.world{position:absolute;inset:0;width:100%;height:100%}
+.bubble{position:absolute;max-width:60%;white-space:normal;background:#fff;border-radius:20px;padding:8px 16px;font-size:clamp(18px,2.2vw,28px);box-shadow:0 4px 14px rgba(0,0,0,.15);opacity:0;transform:scale(.6);transition:.3s;pointer-events:none;white-space:nowrap}
+.bubble.on{opacity:1;transform:none}
+.panel{background:var(--cream);border-radius:26px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel .kind{align-self:flex-start;font-size:18px;background:var(--sand);border-radius:999px;padding:3px 14px;color:var(--forest)}
+.panel .q{font-size:clamp(24px,2.7vw,36px);line-height:1.55;margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.long{grid-template-columns:1fr}
+.opt{background:#fff;border:3px solid var(--sand);border-radius:18px;padding:12px 14px;font-size:clamp(22px,2.4vw,32px);text-align:left;display:flex;gap:10px;align-items:center;transition:background .2s,border-color .2s}
+.opt .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--forest);color:#fff;font-size:20px;display:grid;place-items:center;font-family:sans-serif}
+.opt .tx{display:flex;flex-direction:column;gap:2px}.opt .tx small{font-size:clamp(16px,1.7vw,22px);color:var(--muted)}
+.opt:hover{border-color:var(--leaf)}
+.opt.right{background:#E3F1D6;border-color:#4E8A2E}
+.opt.wrong{background:#F8DCD6;border-color:var(--red)}
+.opt:disabled{cursor:default;color:inherit}
+.fb{font-size:clamp(20px,2.2vw,28px);line-height:1.55;margin:0;min-height:1.6em}
+.fb.ok{color:#2F6B1E}.fb.no{color:var(--red)}
+.next{align-self:flex-end;background:var(--forest);color:#fff;font-size:24px;padding:10px 30px;border-radius:999px;display:none}
+.next.on{display:block}
+.step-dots{display:flex;gap:8px;margin-left:auto}
+.step-dots i{width:14px;height:14px;border-radius:50%;background:var(--sand)}
+.step-dots i.done{background:var(--leaf)}.step-dots i.cur{background:var(--orange)}
+.top-row{display:flex;align-items:center;gap:10px}
+/* 結果遮罩 */
+.cover{position:absolute;inset:0;background:rgba(20,35,25,.72);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;text-align:center;padding:20px}
+.cover.on{display:flex}
+.cover h2{font-size:clamp(34px,4.5vw,58px);margin:0;font-weight:400}
+.cover p{font-size:clamp(20px,2.3vw,28px);margin:0;max-width:22em;line-height:1.6}
+/* 結束畫面 */
+#end{align-items:center;justify-content:center}
+.cert{background:var(--cream);border-radius:30px;padding:36px 44px;max-width:860px;width:100%;text-align:center;border:10px solid var(--leaf);display:flex;flex-direction:column;gap:14px;align-items:center}
+.cert h2{font-size:clamp(34px,5vw,60px);margin:0;color:var(--forest);font-weight:400}
+.cert .rank{font-size:clamp(30px,4vw,48px);color:var(--orange)}
+.cert .st{font-size:46px;color:#E0A800;letter-spacing:.08em}
+.cert p{font-size:clamp(20px,2.3vw,28px);margin:0;line-height:1.7}
+.cert .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+footer{color:#BFD0B5;font-size:15px;text-align:center;padding-top:10px}
+/* 動畫 */
+.pred{transition:transform 1s cubic-bezier(.4,0,.2,1)}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.flap{animation:bob 1.2s ease-in-out infinite}
+@keyframes away{to{transform:translate(500px,-300px)}}
+@keyframes runaway{to{transform:translate(600px,0)}}
+@keyframes puff{0%{opacity:0;transform:scale(.2)}30%{opacity:.9}100%{opacity:0;transform:scale(2.2)}}
+@keyframes peck{0%,100%{transform:translate(0,0)}50%{transform:translate(-60px,25px)}}
+@keyframes flyoff{to{transform:translate(-520px,-260px) rotate(-12deg)}}
+@keyframes chip{to{transform:translate(40px,200px) rotate(160deg);opacity:0}}
+@keyframes drop{0%{transform:translate(0,0)}60%{transform:translate(10px,150px) rotate(170deg)}100%{transform:translate(10px,150px) rotate(180deg)}}
+@keyframes fade{to{opacity:.0}}
+@keyframes tostick{to{fill:#8B6B3A;stroke:#8B6B3A}}
+.puff{transform-box:fill-box;transform-origin:center;opacity:0}
+.go .puff{animation:puff 1.8s ease-out forwards}
+.go .puff:nth-child(2){animation-delay:.25s}.go .puff:nth-child(3){animation-delay:.5s}.go .puff:nth-child(4){animation-delay:.75s}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section class="screen on" id="start">
+  <h1>天敵來了！<b>保命大作戰</b></h1>
+  <p class="lead">你是一隻小昆蟲，肚子餓的天敵正在靠近！<br>答對題目、選對保命妙招，才能平安逃走。</p>
+  <div class="team" id="team"></div>
+  <p class="rules">每一關：兩題語文題＋一題選保命招數。<br>答錯一題，天敵就靠近一步；靠近三步就會被抓到喔！</p>
+  <button class="big-btn" id="go">開始挑戰</button>
+</section>
+
+<section class="screen" id="game">
+  <div class="hud">
+    <span class="lv" id="lv">第 1 關</span>
+    <span id="who">你是：竹節蟲</span>
+    <span class="danger">危險：<span class="meter" id="meter"><i></i><i></i><i></i></span></span>
+    <span class="stars" id="stars"></span>
+  </div>
+  <div class="play">
+    <div class="scene" id="scene">
+      <svg class="world" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid meet" id="world" aria-hidden="true"></svg>
+      <div class="bubble" id="bubble"></div>
+      <div class="cover" id="cover"></div>
+    </div>
+    <div class="panel">
+      <div class="top-row"><span class="kind" id="kind">語詞</span><span class="step-dots" id="dots"><i></i><i></i><i></i></span></div>
+      <p class="q" id="q"></p>
+      <div class="opts" id="opts"></div>
+      <p class="fb" id="fb"></p>
+      <button class="next" id="next">下一題 ▶</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="end">
+  <div class="cert">
+    <h2>保命挑戰完成！</h2>
+    <div class="st" id="endStars"></div>
+    <div class="rank" id="rank"></div>
+    <p id="endMsg"></p>
+    <div class="row"><button class="big-btn" id="again">再玩一次</button></div>
+  </div>
+</section>
+
+<footer>© 范范老師（老師媽咪）設計｜歡迎教學使用，請勿商用</footer>
+</div>
+
+<script>
+/* ---------------- 題庫（依南一三上第十二課〈昆蟲的保命妙招〉語詞、字形、句型自編） ---------------- */
+const WORDS = [
+  ['昆蟲','身體分成頭、胸、腹三個部分，有六隻腳的小動物','這次戶外教育，老師帶我們認識森林裡的＿＿。'],
+  ['攻擊','用力量去打或傷害別人','小鳥＿＿毛毛蟲，毛毛蟲嚇得掉到地上。'],
+  ['演化','生物經過很久的時間，慢慢改變樣子來適應環境','生物經過不斷的＿＿，才能適應現在的環境。'],
+  ['保命','保住性命，讓自己活下來','遇到危險的時候，先＿＿最重要。'],
+  ['後翅','昆蟲後面的那一對翅膀','解說員請我們看一看蝴蝶的＿＿。'],
+  ['敵人','會傷害自己的人或動物','小鳥是許多昆蟲的＿＿。'],
+  ['四周','周圍、旁邊的每一個方向','這間小木屋的＿＿都是大樹。'],
+  ['以免','免得；為了不要發生不好的事','騎腳踏車要戴安全帽，＿＿受傷。'],
+  ['竹節蟲','身體細長、一節一節，樣子很像樹枝的昆蟲','＿＿停在樹上，要仔細看才找得到。'],
+  ['演技','表演的技巧和本領','這位演員的＿＿很好，哭得像真的一樣。'],
+  ['擊退','打敗敵人，讓敵人退走','母雞張開翅膀，＿＿了想偷抓小雞的貓。'],
+  ['放屁','從屁股排出難聞的氣體','弟弟吃了太多番薯，一直＿＿。']
+];
+const SHAPES = [
+  ['足球隊員一起向前進「＿」。',['功','攻'],1,'進攻、攻擊的「攻」右邊是「攵」。'],
+  ['我今天的「＿」課都寫完了。',['攻','功'],1,'功課、成功的「功」右邊是「力」。'],
+  ['妹妹看著窗外發「＿」。',['保','呆'],1,'發呆的「呆」沒有人字旁。'],
+  ['我們要「＿」護小動物。',['呆','保'],1,'保護的「保」有人字旁。'],
+  ['雨「＿」打在窗戶上。',['敵','滴'],1,'雨滴是水，「滴」是三點水。'],
+  ['小鳥是毛毛蟲的天「＿」。',['滴','敵'],1,'天敵的「敵」右邊是「攵」。'],
+  ['小白「＿」愛吃紅蘿蔔。',['免','兔'],1,'兔子的「兔」多一點，像短尾巴。'],
+  ['這一場電影是「＿」費的。',['兔','免'],1,'免費、以免的「免」沒有點。'],
+  ['小鳥停在樹「＿」上唱歌。',['技','枝'],1,'樹枝是木頭，「枝」是木字旁。'],
+  ['魔術師的「＿」術真好。',['枝','技'],1,'技術要靠手，「技」是手字旁。']
+];
+const LINKS = ['但是','因此','以免','為了','更是'];
+const PATTERNS = [
+  ['這顆蘋果看起來很漂亮，＿＿吃起來很酸。','但是','前後意思相反，用「但是」。'],
+  ['小狗跑得很快，＿＿還是追不上小貓。','但是','前後意思轉了個彎，用「但是」。'],
+  ['天氣很冷，＿＿我穿了兩件外套。','因此','因為天氣冷，所以穿外套，用「因此」。'],
+  ['竹節蟲長得像樹枝，＿＿小鳥很難發現牠。','因此','前面是原因，後面是結果，用「因此」。'],
+  ['出門要帶水壺，＿＿口渴。','以免','為了不要口渴，用「以免」。'],
+  ['看到荔枝椿象不要用手抓，＿＿被臭液噴到。','以免','為了不要被噴到，用「以免」。'],
+  ['＿＿參加比賽，哥哥每天練習跑步。','為了','說出想達到的目的，用「為了」。'],
+  ['＿＿保命，有些甲蟲會一動也不動。','為了','保命是目的，用「為了」。'],
+  ['奶奶是我的家人，＿＿我最好的朋友。','更是','「是……更是……」後面比前面更進一步。'],
+  ['這本書是我的好朋友，＿＿我的小老師。','更是','「是……更是……」後面比前面更進一步。']
+];
+/* 保命招數 */
+const TRICKS = {
+  stick:{name:'變成樹枝',desc:'外形像四周的樹枝，讓敵人找不到'},
+  lyc:{name:'假頭騙敵人',desc:'後翅上像眼睛的斑點，讓敵人啄錯地方'},
+  beetle:{name:'裝死演技',desc:'一動也不動，假裝已經死掉'},
+  stink:{name:'放出臭氣',desc:'用難聞的氣體把敵人擊退'}
+};
+const STAGES = [
+  {id:'stick',insect:'竹節蟲',pred:'bird',predName:'小鳥',qs:['mean','fill'],
+   ok:'你一動也不動，看起來就像一根樹枝。小鳥找了半天，只好飛走了！',bubble:'咦？蟲跑去哪了？'},
+  {id:'lyc',insect:'小灰蝶',pred:'bird',predName:'小鳥',qs:['shape','mean'],
+   ok:'小鳥以為後翅的斑點是頭，啄了下去，只啄到一小塊翅膀。小灰蝶趁機飛走了！',bubble:'啄到了……咦？是翅膀！'},
+  {id:'beetle',insect:'甲蟲',pred:'frog',predName:'青蛙',qs:['pattern','fill'],
+   ok:'你掉到地上一動也不動，青蛙以為你死了，沒興趣，跳走了！',bubble:'不會動的，不好吃……'},
+  {id:'stink',insect:'椿象',pred:'lizard',predName:'蜥蜴',qs:['pattern','shape'],
+   ok:'你放出難聞的氣體，蜥蜴「聞風而逃」，被你擊退了！',bubble:'好臭好臭！快逃！'}
+];
+
+/* ---------------- 圖 ---------------- */
+const ART = {
+  stick:(s=1)=>`<g stroke="#5E7A2E" stroke-linecap="round" fill="none"><path d="M-110 0 L120 0" stroke-width="12" class="sk"/><g stroke-width="4" class="legs"><path d="M-60 0 L-80 -40 L-100 -60"/><path d="M-50 0 L-70 35 L-95 55"/><path d="M10 0 L0 -40 L15 -70"/><path d="M20 0 L10 40 L25 70"/><path d="M80 0 L100 -35 L130 -50"/><path d="M90 0 L110 35 L135 50"/></g><path d="M-110 -2 L-150 -40 M-110 2 L-150 -18" stroke-width="3"/></g><circle cx="-112" cy="0" r="9" fill="#5E7A2E"/>`,
+  lyc:()=>`<g transform="translate(-130,-150) scale(.48)"><g stroke="#2F3440" stroke-width="7" stroke-linecap="round" fill="none"><path d="M140 300 L60 150"/><path d="M150 296 L110 140"/><path d="M200 330 L180 400"/><path d="M270 335 L270 405"/><path d="M340 330 L360 400"/></g><circle cx="60" cy="150" r="11" fill="#2F3440"/><circle cx="110" cy="140" r="11" fill="#2F3440"/><path d="M180 320 C 190 130, 360 50, 450 80 C 530 110, 560 230, 540 320 Z" fill="#AEBBCB" stroke="#6F7E92" stroke-width="6"/><path d="M230 300 C 260 200, 350 140, 440 130 M260 312 C 300 230, 390 190, 480 190 M300 318 C 350 270, 430 250, 520 260" stroke="#fff" stroke-width="7" fill="none"/><g class="tail"><path d="M535 318 C 575 330, 610 360, 640 395" stroke="#2F3440" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M525 320 C 560 345, 585 380, 600 420" stroke="#2F3440" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="505" cy="292" r="26" fill="#E58A3A"/><circle cx="505" cy="292" r="12" fill="#1E2228"/></g><ellipse cx="300" cy="325" rx="150" ry="22" fill="#4B5260"/><circle cx="150" cy="315" r="30" fill="#4B5260"/><circle cx="140" cy="308" r="9" fill="#fff"/></g>`,
+  beetle:()=>`<g stroke="#3B2A1A" stroke-width="5" stroke-linecap="round"><path d="M-30 18 L-48 40"/><path d="M0 22 L-4 44"/><path d="M30 18 L48 40"/><path d="M-62 -6 L-86 -30"/></g><path d="M-55 20 C -60 -40, 50 -50, 62 20 Z" fill="#2C5F8A" stroke="#173A57" stroke-width="5"/><path d="M4 -24 L4 20" stroke="#173A57" stroke-width="4"/><circle cx="-60" cy="4" r="16" fill="#173A57"/><circle cx="-66" cy="0" r="4" fill="#fff"/>`,
+  stink:()=>`<g stroke="#4A3418" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-40 -10 L-70 -30"/><path d="M-40 20 L-72 36"/><path d="M40 -10 L70 -30"/><path d="M40 20 L72 36"/><path d="M-14 -52 L-34 -80"/><path d="M14 -52 L34 -80"/></g><ellipse cx="0" cy="-48" rx="18" ry="13" fill="#8C6A2E"/><path d="M0 -38 L52 -18 L58 30 L0 70 L-58 30 L-52 -18 Z" fill="#C99A47" stroke="#8C6A2E" stroke-width="5"/><path d="M0 -34 L0 66" stroke="#8C6A2E" stroke-width="3"/>`,
+  bird:()=>`<g class="flap"><ellipse cx="0" cy="0" rx="70" ry="48" fill="#4F7FB8"/><circle cx="-58" cy="-30" r="34" fill="#4F7FB8"/><path d="M-90 -32 L-130 -22 L-90 -18 Z" fill="#E7A33A"/><circle cx="-66" cy="-38" r="7" fill="#fff"/><circle cx="-68" cy="-38" r="3.5" fill="#111"/><path d="M-10 -20 C 30 -80, 80 -60, 60 -10 Z" fill="#3A6496"/><path d="M60 0 L110 -20 L104 20 Z" fill="#3A6496"/><path d="M-20 46 L-26 70 M10 46 L6 70" stroke="#E7A33A" stroke-width="5"/></g>`,
+  frog:()=>`<ellipse cx="0" cy="0" rx="78" ry="52" fill="#5DA15A"/><circle cx="-40" cy="-46" r="24" fill="#5DA15A"/><circle cx="20" cy="-46" r="24" fill="#5DA15A"/><circle cx="-40" cy="-48" r="11" fill="#fff"/><circle cx="20" cy="-48" r="11" fill="#fff"/><circle cx="-43" cy="-48" r="5" fill="#111"/><circle cx="17" cy="-48" r="5" fill="#111"/><path d="M-60 -6 Q -10 22 40 -6" stroke="#2E5A2A" stroke-width="5" fill="none"/><ellipse cx="-70" cy="44" rx="30" ry="12" fill="#4A8848"/><ellipse cx="62" cy="44" rx="30" ry="12" fill="#4A8848"/>`,
+  lizard:()=>`<path d="M60 0 C 120 0, 170 20, 210 50" stroke="#6C8F3A" stroke-width="16" fill="none" stroke-linecap="round"/><ellipse cx="0" cy="0" rx="80" ry="28" fill="#7FA845"/><ellipse cx="-88" cy="-6" rx="34" ry="22" fill="#7FA845"/><circle cx="-96" cy="-14" r="6" fill="#111"/><g stroke="#6C8F3A" stroke-width="10" stroke-linecap="round"><path d="M-40 20 L-60 44"/><path d="M40 20 L58 44"/><path d="M-30 -20 L-50 -40"/><path d="M40 -20 L58 -40"/></g><path d="M-122 -2 L-138 -6 M-122 -2 L-138 4" stroke="#C23B3B" stroke-width="3"/>`
+};
+function world(st){
+  const ground = st.id==='beetle';
+  const insectPos = {stick:'translate(330 300)',lyc:'translate(330 300)',beetle:'translate(330 286)',stink:'translate(330 262)'}[st.id];
+  const predY = {bird:150,frog:400,lizard:300}[st.pred];
+  return `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFEBDD"/><stop offset="1" stop-color="#A7D3BA"/></linearGradient></defs>
+  <rect width="800" height="500" fill="url(#sky)"/>
+  <circle cx="680" cy="80" r="44" fill="#F7E3A1" opacity=".8"/>
+  <path d="M0 430 C 200 400, 500 450, 800 420 L800 500 L0 500 Z" fill="#7FAE5C"/>
+  <path d="M0 455 C 220 440, 520 470, 800 450 L800 500 L0 500 Z" fill="#6A9A4A"/>
+  <path d="M-10 310 C 150 300, 330 312, 560 296" stroke="#7A5A2E" stroke-width="18" fill="none" stroke-linecap="round"/>
+  <path d="M200 305 C 230 260, 260 250, 300 240" stroke="#7A5A2E" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="300" cy="236" rx="30" ry="14" fill="#6E9A45" transform="rotate(-20 300 236)"/>
+  <ellipse cx="470" cy="286" rx="34" ry="15" fill="#6E9A45" transform="rotate(-30 470 286)"/>
+  <ellipse cx="120" cy="296" rx="30" ry="13" fill="#6E9A45" transform="rotate(25 120 296)"/>
+  <g id="insect" transform="${insectPos}"><g id="insectIn">${ART[st.id]()}</g></g>
+  <g id="puffs" transform="translate(400 250)"><circle class="puff" r="36" fill="#9DBA4E"/><circle class="puff" cx="40" cy="-20" r="30" fill="#AFC45C"/><circle class="puff" cx="80" cy="10" r="40" fill="#9DBA4E"/><circle class="puff" cx="120" cy="-30" r="32" fill="#B8CC66"/></g>
+  <g id="pwrap" transform="translate(0 ${predY})"><g id="pred" class="pred"><g transform="translate(760 0)">${ART[st.pred]()}</g></g></g>`;
+}
+function teamCard(id,name){return `<div class="t"><svg viewBox="-160 -90 320 180">${ART[id]()}</svg><span>${name}</span></div>`}
+
+/* ---------------- 遊戲流程 ---------------- */
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S={stage:0,step:0,danger:0,stars:[],used:{mean:[],fill:[],shape:[],pattern:[]},qs:[],locked:false};
+$('#team').innerHTML=STAGES.map(s=>teamCard(s.id,s.insect)).join('');
+
+function pick(type){
+  const pool={mean:WORDS,fill:WORDS,shape:SHAPES,pattern:PATTERNS}[type];
+  let idx=shuffle([...pool.keys()]).find(i=>!S.used[type].includes(i));
+  if(idx===undefined){S.used[type]=[];idx=Math.random()*pool.length|0}
+  S.used[type].push(idx);
+  if(type==='mean'){const w=pool[idx];const o=shuffle([w[0],...shuffle(WORDS.filter(x=>x[0]!==w[0])).slice(0,3).map(x=>x[0])]);
+    return {kind:'語詞意思',q:`哪一個語詞的意思是：「${w[1]}」？`,o,a:o.indexOf(w[0]),why:`「${w[0]}」的意思就是${w[1]}。`};}
+  if(type==='fill'){const w=pool[idx];const o=shuffle([w[0],...shuffle(WORDS.filter(x=>x[0]!==w[0]&&x[0].length===w[0].length)).slice(0,3).map(x=>x[0])]);
+    return {kind:'語詞填空',q:w[2],o,a:o.indexOf(w[0]),why:`句子要填「${w[0]}」：${w[2].replace('＿＿',w[0])}`};}
+  if(type==='shape'){const w=pool[idx];return {kind:'字形大考驗',q:w[0],o:w[1],a:w[2],why:w[3]};}
+  const w=pool[idx];const o=shuffle([w[1],...shuffle(LINKS.filter(x=>x!==w[1])).slice(0,3)]);
+  return {kind:'句型連連看',q:w[0],o,a:o.indexOf(w[1]),why:w[2]};
+}
+function trickQ(st){
+  const keys=shuffle(Object.keys(TRICKS));
+  return {kind:'選保命招數',trick:true,q:`${st.predName}靠近了！你是「${st.insect}」，要用哪一招保命？`,
+    o:keys.map(k=>`<b>${TRICKS[k].name}</b><small>${TRICKS[k].desc}</small>`),a:keys.indexOf(st.id),
+    why:`${st.insect}的妙招是「${TRICKS[st.id].name}」：${TRICKS[st.id].desc}。`};
+}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id))}
+function startGame(){S={stage:0,step:0,danger:0,stars:[],used:{mean:[],fill:[],shape:[],pattern:[]},qs:[],locked:false};show('game');startStage()}
+function startStage(){
+  const st=STAGES[S.stage];S.step=0;S.danger=0;S.wrong=0;
+  S.qs=[...st.qs.map(pick),trickQ(st)];
+  $('#world').innerHTML=world(st);
+  $('#lv').textContent=`第 ${S.stage+1} 關／共 ${STAGES.length} 關`;
+  $('#who').textContent=`你是：${st.insect}　天敵：${st.predName}`;
+  $('#cover').classList.remove('on');$('#bubble').classList.remove('on');
+  setDanger();renderQ();
+}
+function setDanger(){
+  [...$('#meter').children].forEach((i,k)=>i.classList.toggle('on',k<S.danger));
+  const x=[0,-140,-260,-370][S.danger];
+  $('#pred').style.transform=`translateX(${x}px)`;
+  $('#stars').textContent='★'.repeat(S.stars.reduce((a,b)=>a+b,0));
+}
+function renderQ(){
+  const q=S.qs[S.step];S.locked=false;
+  $('#kind').textContent=q.kind;$('#q').textContent=q.q;
+  $('#opts').className='opts'+(q.trick?' long':'');
+  $('#opts').innerHTML=q.o.map((t,i)=>`<button class="opt" data-i="${i}"><span class="n">${i+1}</span><span class="tx">${t}</span></button>`).join('');
+  $('#fb').textContent='';$('#fb').className='fb';$('#next').classList.remove('on');
+  [...$('#dots').children].forEach((d,k)=>{d.className=k<S.step?'done':k===S.step?'cur':''});
+}
+function answer(i){
+  if(S.locked)return;const q=S.qs[S.step];const btns=[...$('#opts').children];
+  if(i===q.a){
+    S.locked=true;btns.forEach(b=>b.disabled=true);btns[i].classList.add('right');
+    $('#fb').className='fb ok';
+    if(q.trick){$('#fb').textContent='答對了！看看你的妙招……';setTimeout(playTrick,500);}
+    else{$('#fb').textContent='答對了！'+q.why;$('#next').textContent='下一題 ▶';$('#next').classList.add('on');}
+  }else{
+    btns[i].classList.add('wrong');btns[i].disabled=true;
+    S.danger++;S.wrong++;setDanger();
+    $('#fb').className='fb no';
+    if(S.danger>=3){S.locked=true;btns.forEach(b=>b.disabled=true);setTimeout(caught,900);$('#fb').textContent='糟糕，天敵抓到你了！';}
+    else $('#fb').textContent=`不對喔，${STAGES[S.stage].predName}又靠近一步了！再想一想。`;
+  }
+}
+function caught(){
+  const st=STAGES[S.stage];
+  $('#cover').innerHTML=`<h2>被${st.predName}抓到了！</h2><p>別灰心，${st.insect}還有機會。<br>想一想，再挑戰一次這一關！</p><button class="big-btn" id="retry">再試一次</button>`;
+  $('#cover').classList.add('on');$('#retry').onclick=startStage;
+}
+function bubble(text,x,y){const b=$('#bubble');b.textContent=text;b.style.left=x+'%';b.style.top=y+'%';b.classList.add('on')}
+function playTrick(){
+  const st=STAGES[S.stage];const pred=$('#pred');const ins=$('#insectIn');
+  const done=()=>{const star=Math.max(1,3-S.wrong);S.stars[S.stage]=star;setDanger();
+    $('#fb').textContent=st.ok;
+    $('#next').textContent=S.stage<STAGES.length-1?'下一關 ▶':'看結果 ▶';$('#next').classList.add('on');
+    [...$('#dots').children].forEach(d=>d.className='done');};
+  if(st.id==='stick'){
+    ins.querySelector('.legs').style.transition='opacity 1s';ins.querySelector('.legs').style.opacity='.15';
+    ins.querySelectorAll('path,circle').forEach(p=>{p.style.transition='stroke 1s, fill 1s';if(p.getAttribute('stroke')||p.closest('g[stroke]'))p.style.stroke='#7A5A2E';if(p.tagName==='circle')p.style.fill='#7A5A2E'});
+    ins.querySelector('g').style.stroke='#7A5A2E';
+    setTimeout(()=>{bubble(st.bubble,40,6)},900);
+    setTimeout(()=>{pred.style.transition='transform 1.4s ease-in';pred.style.transform='translate(300px,-300px)'},2200);
+    setTimeout(done,3000);
+  }else if(st.id==='lyc'){
+    pred.style.transition='transform .5s ease-in';pred.style.transform='translate(-410px,90px)';
+    setTimeout(()=>{const t=ins.querySelector('.tail');t.style.transition='transform 1s ease-in, opacity 1s';t.style.transformBox='fill-box';t.style.transform='translate(40px,260px) rotate(120deg)';t.style.opacity='0';
+      bubble(st.bubble,30,8)},550);
+    setTimeout(()=>{ins.style.transition='transform 1.4s ease-in';ins.style.transform='translate(-420px,-320px)'},1100);
+    setTimeout(()=>{pred.style.transition='transform 1s';pred.style.transform='translate(-300px,0)'},1300);
+    setTimeout(done,2600);
+  }else if(st.id==='beetle'){
+    ins.style.transition='transform 1s cubic-bezier(.5,0,.8,1)';ins.style.transformBox='fill-box';ins.style.transformOrigin='center';
+    ins.style.transform='translate(0,150px) rotate(180deg)';
+    setTimeout(()=>bubble(st.bubble,48,52),1300);
+    setTimeout(()=>{pred.style.transition='transform 1.4s ease-in';pred.style.transform='translate(300px,0)'},2400);
+    setTimeout(done,3200);
+  }else{
+    $('#puffs').setAttribute('transform','translate(390 250)');$('#world').classList.add('go');
+    setTimeout(()=>bubble(st.bubble,40,20),800);
+    setTimeout(()=>{pred.style.transition='transform 1s ease-in';pred.style.transform='translate(400px,0)'},1500);
+    setTimeout(done,2500);
+  }
+}
+function next(){
+  const st=STAGES[S.stage];
+  if(S.stars[S.stage]&&S.step>=2){ // 這關完成
+    $('#world').classList.remove('go');
+    if(S.stage<STAGES.length-1){S.stage++;startStage();}else endGame();
+    return;
+  }
+  S.step++;renderQ();
+}
+function endGame(){
+  const n=S.stars.reduce((a,b)=>a+b,0);
+  $('#endStars').textContent='★'.repeat(n)+'☆'.repeat(12-n);
+  const rank=n>=11?'保命妙招大師':n>=8?'保命小達人':n>=5?'躲藏小高手':'見習小昆蟲';
+  $('#rank').textContent=`你是：${rank}`;
+  $('#endMsg').innerHTML=`你用了四種保命妙招，躲過了小鳥、青蛙和蜥蜴！<br>拿到 ${n} 顆星（最多 12 顆）。`;
+  show('end');
+}
+$('#go').onclick=startGame;$('#again').onclick=startGame;
+$('#opts').onclick=e=>{const b=e.target.closest('.opt');if(b)answer(+b.dataset.i)};
+$('#next').onclick=next;
+addEventListener('keydown',e=>{
+  if($('#game').classList.contains('on')){
+    if(/^[1-4]$/.test(e.key)){const i=+e.key-1;if(i<S.qs[S.step].o.length)answer(i)}
+    else if((e.key==='Enter'||e.key===' ')&&$('#next').classList.contains('on')){e.preventDefault();next()}
+  }else if((e.key==='Enter'||e.key===' ')&&!$('#game').classList.contains('on')){e.preventDefault();startGame()}
+});
+</script>
+</body>
+</html>
