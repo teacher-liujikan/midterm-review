@@ -414,6 +414,15 @@ body{font-size:20px}
 .pm-wait{color:var(--muted)}
 .pm-ph{border:2px dashed var(--line);border-radius:14px;aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted)}
 @media (max-width:860px){.pm{grid-template-columns:1fr}.pm-arrow{transform:rotate(90deg);justify-self:center}}
+.rp{scroll-snap-align:center;min-height:88vh;display:grid;align-items:center;padding-block:6vh;border-bottom:1px dashed var(--line)}
+.rp:last-child{border-bottom:0}
+html:has(#reflect .rp){scroll-snap-type:y proximity}
+.rp-in{display:grid;gap:14px;max-width:980px}
+.rp-tag{font-family:var(--sans);font-size:14px;font-weight:700;letter-spacing:.12em;color:var(--red)}
+.rp-h{font-family:var(--serif);font-size:clamp(34px,6vw,68px);line-height:1.25;text-wrap:balance}
+.rp-note{font-size:15px;color:var(--muted);max-width:40em;border-left:3px solid var(--line);padding-left:14px}
+.rp.img .rp-h{font-size:clamp(30px,4.5vw,52px)}
+.rp-fig{margin-top:8px}
 /* 刪減大意卡片 */
 .src{background:var(--card);border:2px solid var(--c);border-radius:16px;padding:12px 16px 10px;display:grid;gap:4px}
 .src-h{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--c);letter-spacing:.06em}
@@ -742,42 +751,51 @@ body{font-size:20px}
   <div class="wrap">
     <div class="kicker rv"><b>10</b>省思</div>
     <h2 class="rv d1">做得好的，和要改的</h2>
-    <div class="mt" style="display:grid;gap:22px">
-      <div class="frame rv"><img src="img/matrix-real.jpg" alt="句子升級表：學生真實作答" loading="lazy"><div class="cap">句子升級表（學生真實作答）</div></div>
-      <div class="frame rv d1"><img src="img/prepost-real.jpg" alt="修辭前測與後測" loading="lazy"><div class="cap">修辭前測 vs. 後測</div></div>
-    </div>
-    <div class="reflect">
-      <div class="rf rv"><h3>句子升級表 <span class="tag">亮點</span></h3><ul>
-        <li>四層升級都取自課文的句型與修辭，每個孩子都寫出自己負責、也不可缺少的一句。</li>
-        <li>直看一組，四句真的接成有情節的小短文：第 2 組四句都繞著「小狗們」，第 4 組從「除夕時，鞭炮的聲音好響亮」寫到「鞭炮把年獸全數趕走了，終於新年到了」。</li>
-        <li>孩子在專家組就會用逗號，替同組的下一句留下接續的地方。</li>
-        <li>有人寫得超出層次：剪刀組寫出「哨子的聲音雖然很刺耳」，魔鏡組加上結果「感覺心情好舒暢」。</li>
-        <li>要再引導：「雨天的日子好難過」離開了雨的聲音；「他把我的煩惱全數沖走」主角換成了人。</li>
-      </ul></div>
-      <div class="rf rv d1"><h3>前測 → 後測 <span class="tag gray">誠實看數字</span></h3><ul>
-        <li>13 人前後測都有作答，整體 88% → 90%；前測本來就高，第三節孩子已先發現句子特別的地方。</li>
-        <li><b>摹寫進步最多</b>：87% → 100%，全班都答對。梳子組練「加聲音」，又能直接用課文的狀聲詞。</li>
-        <li><b>諧音下降</b>：92% → 83%。諧音第一次學，本節只在開頭帶過，下一課補生活中的諧音例子；擬人持平 85%。</li>
-        <li>魔鏡組、梳子組都到 100%；剪刀組持平 75%，最需要支持。每組只有 2～4 人，數字要搭配作品一起看。</li>
-        <li>分數取「第一次」與「最後」作答的平均：平板誤觸、資料載入不穩會讓第一次偏低，可重選又會讓最後偏高。</li>
-      </ul></div>
-      <div class="rf rv"><h3>看到的改變 <span class="tag">課堂</span></h3><ul>
-        <li>刪減大意變成孩子自己討論，不是老師用螢光筆宣布答案。</li>
-        <li>專家組討論效果好，回原組順稿也順利。</li>
-      </ul></div>
-      <div class="rf rv d1"><h3>要改的 <span class="tag gray">下一課</span></h3><ul>
-        <li>跑桌（專家組 ↔ 原組）要有更清楚的指示，課前先練一次。</li>
-        <li>魔鏡組題量太多，完成時間是其他組的 1.5 倍。</li>
-        <li>專家任務加上「主角要是誰」的檢查，避免句子離開主角。</li>
-        <li>剪刀組由老師先陪，修辭題附例句提示；上台報告加入小組互評。</li>
-      </ul></div>
-    </div>
-    <div class="rf rv mt ai-card"><h3>老師設計，AI 協助實作 <span class="tag">Claude</span></h3>
-      <p>五節課的流程、分組規則、四層任務與提示由老師設計；AI 把這些構想寫成網頁程式，做出平板作答頁、教師後台和電視遊戲。每個環節老師逐一試用、檢核後才上線，所以一位老師也能把整課做成數位教材，第九～十二課沿用同一套模型。</p></div>
-    <p class="quote rv">「這樣分組上課很棒，小朋友認真討論、對段落很熟悉。」</p>
-    <div class="rf rv mt obs"><h3>觀課回饋 <span class="tag gray">素菁老師</span></h3>
-      <p>「教師除了透過提問引導學生思考，也適時給予個別指導……能隨時掌握學生的學習狀況，適時調整引導方式，兼顧不同程度學生的學習需求。」</p>
-      <p>「科技融入教學不只是工具的使用，更重要的是如何結合適切的教學策略，讓學生從被動聽講轉為主動探索。」</p></div>
+    <p class="one rv d2">往下滑，一頁一個重點。</p>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">亮點</div><h3 class="rp-h">四句，接成一段有情節的小短文</h3><p class="rp-note">第 2 組四句都繞著「小狗們」；第 4 組從「除夕時」寫到「終於新年到了」。孩子在專家組就會用逗號，替下一句留位置。</p>
+      
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">亮點</div><h3 class="rp-h">孩子寫得比層次還多</h3><p class="rp-note">剪刀組：「哨子的聲音雖然很刺耳」；魔鏡組：「……感覺心情好舒暢」。</p>
+      
+    </div></div>
+    <div class="rp img"><div class="rp-in rv">
+      <div class="rp-tag">成果</div><h3 class="rp-h">句子升級表</h3><p class="rp-note">橫看＝同一層次；直看＝一篇短文。四層全部取自課文的句型與修辭。</p>
+      <div class="frame rp-fig"><img src="img/matrix-real.jpg" alt="句子升級表" loading="lazy"></div>
+    </div></div>
+    <div class="rp img"><div class="rp-in rv">
+      <div class="rp-tag">前測 → 後測</div><h3 class="rp-h">88% → 90%</h3><p class="rp-note">前測本來就高。分數取「第一次」與「最後」作答的平均：誤觸讓第一次偏低，可重選讓最後偏高。</p>
+      <div class="frame rp-fig"><img src="img/prepost-real.jpg" alt="88% → 90%" loading="lazy"></div>
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">進步最多</div><h3 class="rp-h">摹寫 87% → 100%</h3><p class="rp-note">全班都答對。梳子組練「加聲音」，直接用課文的狀聲詞。</p>
+      
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">要再補</div><h3 class="rp-h">諧音 92% → 83%</h3><p class="rp-note">第一次學，本節只在開頭帶過。下一課補生活中的諧音例子。</p>
+      
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">要再補</div><h3 class="rp-h">剪刀組持平 75%</h3><p class="rp-note">最需要支持的孩子。下一課老師先陪這一組，修辭題附例句。每組只有 2～4 人，要搭配作品一起看。</p>
+      
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">課堂改變</div><h3 class="rp-h">大意，是孩子自己討論出來的</h3><p class="rp-note">不是老師用螢光筆宣布答案。專家組討論效果好，回原組順稿也順利。</p>
+      
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">下一課</div><h3 class="rp-h">四件事要改</h3><p class="rp-note">跑桌指示更清楚、課前先練一次｜魔鏡組題量減少（完成時間是其他組 1.5 倍）｜專家任務加上「主角要是誰」｜上台報告加小組互評。</p>
+      
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">分工</div><h3 class="rp-h">老師設計，AI 協助實作</h3><p class="rp-note">流程、分組、四層任務與提示由老師設計；AI 寫成網頁。每一關老師試用、檢核後才上線，第九～十二課沿用同一套。</p>
+      
+    </div></div>
+    <div class="rp"><div class="rp-in rv">
+      <div class="rp-tag">觀課回饋・素菁老師</div><h3 class="rp-h">「科技融入教學不只是工具的使用，更重要的是結合適切的教學策略。」</h3><p class="rp-note">也提到：老師隨時掌握學生的學習狀況，兼顧不同程度學生的需求。</p>
+      
+    </div></div>
   </div>
 </section>
 
