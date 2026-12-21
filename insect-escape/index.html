@@ -202,7 +202,7 @@ const STAGES = [
 ];
 
 /* ---------------- 圖（AI 繪製） ---------------- */
-const IMG={stick:[260,106],'stick-hide':[260,46],lyc:[185,149],beetle:[160,95],stink:[120,128],bird:[190,146],frog:[170,149],lizard:[250,87]};
+const IMG={stick:[260,106],'stick-hide':[260,60],lyc:[175,167],beetle:[160,95],stink:[120,128],bird:[190,146],frog:[170,149],lizard:[250,79]};
 const img=(k,cx,by,extra='')=>{const[w,h]=IMG[k];return `<image href="img/${k}.png" x="${cx-w/2}" y="${by-h}" width="${w}" height="${h}" ${extra}/>`};
 const POS={stick:[300,145],lyc:[300,140],beetle:[300,142],stink:[300,455]};
 const PPOS={bird:[650,170],frog:[660,470],lizard:[650,462]};
