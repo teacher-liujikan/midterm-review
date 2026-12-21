@@ -426,7 +426,7 @@ body{font-size:20px}
 .mx-top small{display:block;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--muted)}
 .mx-side,.mx-top{cursor:pointer}
 .mx-side{display:flex;flex-direction:column;justify-content:center;padding:10px 12px;border-radius:14px;background:var(--c);color:#fff;transition:opacity .4s}
-.mx-side b{font-size:20px}.mx-side small{font-size:13px;opacity:.9}
+.mx-side b{font-size:20px}.mx-side small{font-size:13px;opacity:.9}.mx-side .mx-src{font-size:12px;opacity:.85;margin-top:4px;line-height:1.35}
 .mx-cell{font-size:21px;line-height:1.5;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--c) 10%,var(--card));border:2px solid transparent;transition:opacity .4s,transform .4s,border-color .4s,box-shadow .4s;animation:dIn .5s ease both;animation-delay:var(--d)}
 .mx-cell.none{color:#bdb1a5;font-size:15px}
 .mx[data-mode="row"] .mx-cell:not(.hl),.mx[data-mode="row"] .mx-side:not(.hl),.mx[data-mode="col"] .mx-cell:not(.hl),.mx[data-mode="col"] .mx-top:not(.hl){opacity:.28}
@@ -865,6 +865,8 @@ const shortP = t => t.length > 46 ? t.slice(0, 30) + '……' + t.slice(-12) : t
 const PARA = { A: '第十～十一段', B: '第一段', C: '第二～五段', D: '第六～九段' };
 const EXPERT_ID = { xa2: 'A', xb2: 'B', xc2: 'C', xd2: 'D' };
 const LV_NAME = { A: '骨架', B: '加聲音', C: '變成人', D: '把＿全數＿' };
+const LV_SKILL = { A: '基本句型', B: '摹寫・狀聲詞', C: '擬人修辭', D: '句型「把……全數……」' };
+const LV_SRC = { A: '理髮師的笑聲好響亮', B: 'ㄎㄚ ㄘㄚ ㄎㄚ ㄘㄚ響', C: '那顆球有近視眼', D: '把不愉快全數剪掉' };
 
 function rate(rec, ids) {
   if (!rec) return null; const f = rec.first || {}; const got = ids.filter(i => f[i] != null);
@@ -977,38 +979,51 @@ function slotMatrix(o) {
   const head = `<div class="mx-ctrl">${btn('row', '橫的看：專家組')}${btn('col', '直的看：原組短文')}${btn('all', '全部')}<button type="button" id="mxPlay">▶ 自動播放</button></div>`;
   let g = `<div class="mx-corner"></div>` + TOPIC.map((t, i) => `<div class="mx-top" data-c="${i}"><small>第 ${i + 1} 組</small>${t}</div>`).join('');
   GKEYS.forEach((k, r) => {
-    g += `<div class="mx-side" data-r="${r}" style="--c:${GC[k]}"><b>${GN[k]}</b><small>${LV_NAME[k]}</small></div>`;
+    g += `<div class="mx-side" data-r="${r}" style="--c:${GC[k]}"><b>${GN[k]}</b><small>${LV_SKILL[k]}</small><small class="mx-src">課文：「${LV_SRC[k]}」</small></div>`;
     o.wall.forEach((w, c) => { const v = w[k]; g += `<div class="mx-cell hand${v.length ? '' : ' none'}" data-r="${r}" data-c="${c}" style="--c:${GC[k]};--d:${(r * 4 + c) * 60}ms">${v.length ? v.map(esc).join('<br>') : '（沒有作答）'}</div>`; });
   });
   return head + `<div class="mx-wrap"><div class="mx" data-mode="${mxMode}">${g}</div></div><p class="one" style="text-align:center" id="mxNote">${MXNOTE[mxMode]}</p><div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="mxPng">⬇ 下載成果圖片</button></div>`;
 }
-const MXNOTE = { all: '同一張表：橫的一列是同一個專家組，直的一行就是一篇原組短文。', row: '專家組：同樣的句型，四位同學各寫一個主角。', col: '回到原組：四種層次接起來，就是一篇小短文。' };
+const MXNOTE = { all: '設計巧思：四個專家組的升級層次，都取自第八課課文裡的句型與修辭。橫的一列是同一個專家組，直的一行就是一篇原組短文。', row: '專家組：同樣的句型，四位同學各寫一個主角。', col: '回到原組：四種層次接起來，就是一篇小短文。' };
 let mxT = null, mxI = -1;
 const COLOR = { A: '#D65A6E', B: '#D99A1E', C: '#2E9E8C', D: '#3E6FC4' };
 async function mxImage(o) {
   try { await document.fonts.load('40px "LXGW WenKai TC"'); } catch (_) {}
   const F = '"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif', S = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
-  const W = 1800, padX = 70, sideW = 230, gap = 16, colW = (W - padX * 2 - sideW - gap * 4) / 4;
+  const W = 1900, padX = 70, sideW = 330, gap = 16, colW = (W - padX * 2 - sideW - gap * 4) / 4;
   const cv = document.createElement('canvas'), x = cv.getContext('2d');
   const wrap = (t, w, font) => { x.font = font; const lines = []; let cur = '';
     for (const ch of t) { if (x.measureText(cur + ch).width > w && cur) { if ('，。、！？」』）'.includes(ch)) { cur += ch; continue; } lines.push(cur); cur = ch; } else cur += ch; }
     if (cur) lines.push(cur); return lines; };
   const cellFont = `40px ${F}`, lh = 58;
-  const rows = GKEYS.map(k => { let mx = 1; const cells = o.wall.map(w => { const t = w[k].join('／') || '（沒有作答）'; const l = wrap(t, colW - 44, cellFont); mx = Math.max(mx, l.length); return l; }); return { k, cells, h: mx * lh + 44 }; });
-  const top = 262, H = top + rows.reduce((a, r) => a + r.h + gap, 0) + 110;
+  const rows = GKEYS.map(k => { let mx = 3; const cells = o.wall.map(w => { const t = w[k].join('／') || '（沒有作答）'; const l = wrap(t, colW - 44, cellFont); mx = Math.max(mx, l.length); return l; }); return { k, cells, h: Math.max(mx * lh + 44, 200) }; });
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  const bannerY = 170, bannerH = 104, top = bannerY + bannerH + 130;
+  const H = top + rows.reduce((a, r) => a + r.h + gap, 0) + 110;
   cv.width = W; cv.height = H;
   x.fillStyle = '#F7F2E7'; x.fillRect(0, 0, W, H);
-  x.fillStyle = '#2B2420'; x.font = `bold 56px ${F}`; x.textBaseline = 'top'; x.fillText('句子升級表：專家組 × 原組', padX, 50);
-  x.font = `28px ${S}`; x.fillStyle = '#6B5F55'; x.fillText('南一版三上 第八課〈魔「髮」哥哥〉第四節 拼圖式寫作｜橫看＝專家組同一層次，直看＝原組合寫的短文', padX, 128);
-  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  x.textBaseline = 'top';
+  x.fillStyle = '#2B2420'; x.font = `bold 56px ${F}`; x.fillText('句子升級表：專家組 × 原組', padX, 48);
+  x.font = `28px ${S}`; x.fillStyle = '#6B5F55'; x.fillText('南一版三上 第八課〈魔「髮」哥哥〉第四節 拼圖式寫作｜橫看＝專家組同一層次，直看＝原組合寫的短文', padX, 124);
+  // 設計巧思 banner
+  rr(padX, bannerY, W - padX * 2, bannerH, 20); x.fillStyle = '#2B2420'; x.fill();
+  x.fillStyle = '#F2C14E'; x.font = `bold 30px ${S}`; x.fillText('✦ 設計巧思', padX + 30, bannerY + 18);
+  x.fillStyle = '#fff'; x.font = `34px ${F}`; x.fillText('四層升級，全部取自課文裡的句型與修辭：讀課文學到的，馬上變成自己的句子。', padX + 30, bannerY + 56);
+  x.textAlign = 'right'; x.fillStyle = '#CFC6BA'; x.font = `24px ${S}`; x.fillText('老師設計・AI 協助實作', W - padX - 30, bannerY + 22); x.textAlign = 'left';
   TOPIC.forEach((t, i) => { const X = padX + sideW + gap + i * (colW + gap);
-    x.fillStyle = '#8A7E73'; x.font = `bold 24px ${S}`; x.textAlign = 'center'; x.fillText(`第 ${i + 1} 組`, X + colW / 2, 168);
-    x.fillStyle = '#2B2420'; x.font = `bold 44px ${F}`; x.fillText(t, X + colW / 2, 200); x.fillRect(X, top - 6, colW, 4); x.textAlign = 'left'; });
+    x.fillStyle = '#8A7E73'; x.font = `bold 24px ${S}`; x.textAlign = 'center'; x.fillText(`第 ${i + 1} 組`, X + colW / 2, top - 94);
+    x.fillStyle = '#2B2420'; x.font = `bold 44px ${F}`; x.fillText(t, X + colW / 2, top - 62); x.fillRect(X, top - 6, colW, 4); x.textAlign = 'left'; });
+  x.fillStyle = '#8A7E73'; x.font = `bold 24px ${S}`; x.fillText('專家組｜升級層次', padX + 4, top - 44);
   let Y = top + 12;
   rows.forEach(r => { const c = COLOR[r.k];
     rr(padX, Y, sideW, r.h, 18); x.fillStyle = c; x.fill();
-    x.fillStyle = '#fff'; x.font = `bold 40px ${S}`; x.fillText(GN[r.k], padX + 24, Y + r.h / 2 - 40);
-    x.font = `26px ${S}`; x.fillText(LV_NAME[r.k], padX + 24, Y + r.h / 2 + 12);
+    const cy = Y + r.h / 2;
+    x.fillStyle = '#fff'; x.font = `bold 40px ${S}`; x.fillText(GN[r.k], padX + 24, cy - 84);
+    x.font = `bold 26px ${S}`; x.fillText(LV_SKILL[r.k], padX + 24, cy - 32);
+    rr(padX + 16, cy + 8, sideW - 32, 80, 12); x.fillStyle = 'rgba(255,255,255,.22)'; x.fill();
+    x.fillStyle = '#fff'; x.font = `18px ${S}`; x.fillText('課文原句', padX + 30, cy + 16);
+    let qf = 24; do { x.font = `${qf}px ${F}`; } while (x.measureText(`「${LV_SRC[r.k]}」`).width > sideW - 60 && --qf > 14);
+    x.fillText(`「${LV_SRC[r.k]}」`, padX + 26, cy + 46);
     r.cells.forEach((lines, i) => { const X = padX + sideW + gap + i * (colW + gap);
       rr(X, Y, colW, r.h, 18); x.fillStyle = '#FFFDF7'; x.fill(); x.lineWidth = 3; x.strokeStyle = c; x.stroke();
       x.fillStyle = '#2B2420'; x.font = cellFont; lines.forEach((l, j) => x.fillText(l, X + 22, Y + 22 + j * lh)); });
