@@ -1365,7 +1365,7 @@ function renderLogin() {
   });
   $('#toTeacher').onclick = () => renderTeacherLogin();
   $('#qrBtn').onclick = showQR;
-  $('#toPreview').onclick = () => { $('#pvForm').hidden = false; $('#pvPin').focus(); };
+  $('#toPreview').onclick = () => { st.cls = $('#cls').value.trim() || DEFAULT_CLASS; st.seat = 'T'; st.role = 'student'; st.preview = true; st.recs = {}; go('home'); };
   $('#pvForm').onsubmit = (e) => {
     e.preventDefault();
     if ($('#pvPin').value !== PREVIEW_PIN) { $('#pvErr').textContent = '密碼不󠇡對。'; return; }
