@@ -15,17 +15,18 @@ button{font:inherit;cursor:pointer;border:0}
 .screen{flex:1;display:none;flex-direction:column;gap:14px;max-width:1400px;width:100%;margin:0 auto}
 .screen.on{display:flex}
 /* 開始畫面 */
-#start{align-items:center;justify-content:center;text-align:center;color:var(--cream);gap:22px}
-#start h1{font-size:clamp(40px,7vw,86px);margin:0;letter-spacing:.04em;font-weight:400}
-#start h1 b{color:#F2A66B;font-weight:400}
-#start .lead{font-size:clamp(20px,2.6vw,30px);color:#D9E2CF;margin:0;max-width:30em;line-height:1.6}
+#start{align-items:center;justify-content:flex-start;text-align:center;color:var(--forest);gap:16px;background:url(img/cover.jpg) center bottom/cover no-repeat #CFE8D2;border-radius:28px;padding:clamp(20px,4vh,48px) 20px 0;min-height:min(100%,calc(100vh - 60px))}
+#start .box{background:rgba(251,247,236,.82);border-radius:24px;padding:10px 24px;max-width:760px;display:flex;flex-direction:column;gap:10px;align-items:center}
+#start h1{font-size:clamp(36px,5.6vw,72px);margin:0;letter-spacing:.04em;font-weight:400;line-height:1.25}
+#start h1 b{color:var(--orange);font-weight:400}
+#start .lead{font-size:clamp(20px,2.6vw,30px);color:var(--ink);margin:0;max-width:30em;line-height:1.6}
 .team{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
 .team .t{background:var(--cream);color:var(--ink);border-radius:22px;padding:14px 18px 12px;width:150px;display:flex;flex-direction:column;align-items:center;gap:4px}
 
 .team .t span{font-size:22px}
 .big-btn{background:var(--orange);color:#fff;font-size:clamp(26px,3vw,36px);padding:14px 46px;border-radius:999px;box-shadow:0 6px 0 #9c4517;transition:transform .1s}
 .big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #9c4517}
-.rules{font-size:20px;color:#D9E2CF;line-height:1.7;margin:0}
+.rules{font-size:20px;color:var(--ink);line-height:1.7;margin:0}
 /* 遊戲畫面 */
 .hud{display:flex;align-items:center;gap:14px;color:var(--cream);font-size:clamp(18px,2vw,24px);flex-wrap:wrap}
 .hud .lv{background:var(--leaf);border-radius:999px;padding:4px 18px}
@@ -96,11 +97,12 @@ footer{color:#BFD0B5;font-size:15px;text-align:center;padding-top:10px}
 <div id="app">
 
 <section class="screen on" id="start">
-  <h1>天敵來了！<b>保命大作戰</b></h1>
-  <p class="lead">你是一隻小昆蟲，肚子餓的天敵正在靠近！<br>答對題目、選對保命妙招，才能平安逃走。</p>
-  <div class="team" id="team"></div>
-  <p class="rules" style="color:#F7D9A8">※ 遊戲插圖由 AI 繪製，可能和真正的昆蟲、動物不完全一樣。</p>
-  <p class="rules">每一關：兩題語文題＋一題選保命招數。<br>答錯一題，天敵就靠近一步；靠近三步就會被抓到喔！</p>
+  <h1>天敵來了！<br><b>保命大作戰</b></h1>
+  <div class="box">
+    <p class="lead">答對題目、選對保命妙招，才能逃走！</p>
+    <p class="rules">答錯一題，天敵就靠近一步；靠近三步就會被抓到喔！</p>
+    <p class="rules" style="color:#9C4517;font-size:17px">※ 遊戲插圖由 AI 繪製，可能和真正的昆蟲、動物不完全一樣。</p>
+  </div>
   <button class="big-btn" id="go">開始挑戰</button>
 </section>
 
@@ -220,7 +222,6 @@ function teamCard(id,name){return `<div class="t"><img src="img/${id}.png" alt="
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 let S={stage:0,step:0,danger:0,stars:[],used:{mean:[],fill:[],shape:[],pattern:[]},qs:[],locked:false};
-$('#team').innerHTML=STAGES.map(s=>teamCard(s.id,s.insect)).join('');
 
 function pick(type){
   const pool={mean:WORDS,fill:WORDS,shape:SHAPES,pattern:PATTERNS}[type];
