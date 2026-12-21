@@ -666,7 +666,7 @@ body{font-size:20px}
   <div class="wrap">
     <div class="kicker rv"><b>08</b>前測與後測</div>
     <h2 class="rv d1">上課前後，修辭題答對多少</h2>
-    <p class="lead rv d2">前測：打倒修辭亂髮怪。後測：出口卡。只算第一次作答。</p>
+    <p class="lead rv d2">前測：打倒修辭亂髮怪。後測：出口卡。兩邊都可以重選，以最後選的答案計算。</p>
     <div class="split mt">
       <div class="frame rv"><img src="img/rq.jpg" alt="前測" loading="lazy"><div class="cap">前測：打倒修辭亂髮怪</div></div>
       <div class="frame rv d1"><img src="img/exit.jpg" alt="後測" loading="lazy"><div class="cap">後測：出口卡</div></div>
@@ -896,6 +896,12 @@ function rate(rec, ids) {
   if (!rec) return null; const f = rec.first || {}; const got = ids.filter(i => f[i] != null);
   if (!got.length) return null; return got.filter(i => f[i] === true).length / got.length;
 }
+// 前後測改用「最後答對」：出口卡、亂髮怪都可以重選，只算第一次會把手滑點錯也算錯
+const KEY = { r1: 0, r2: 1, r3: 1, r4: 0, r5: 1, r6: 2, e1: 2, e3: 1, e4: 2, e5: 1, e2: 3, e6: 2 }; // 第八課學習站的正確答案
+function rateLast(rec, ids) {
+  if (!rec) return null; const a = rec.ans || {}; const got = ids.filter(i => a[i] != null);
+  if (!got.length) return null; return got.filter(i => +a[i] === KEY[i]).length / got.length;
+}
 function avg(a) { a = a.filter(x => x != null); return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; }
 function groupOf(seat, by, cfg) {
   const ov = cfg?.ov?.s?.[seat]; if (ov) return ov;
@@ -911,11 +917,11 @@ function compute(j) {
   const allIds = o => Object.values(o).flat();
   const stu = seats.map(s => {
     const by = bySeat[s];
-    const pre = rate(by[PRE.stage], allIds(PRE.types)), post = rate(by[POST.stage], allIds(POST.types));
-    const t = {}; for (const k of Object.keys(PRE.types)) t[k] = [rate(by[PRE.stage], PRE.types[k]), rate(by[POST.stage], POST.types[k])];
-    const x = {}; for (const k of Object.keys(POST.extra)) x[k] = rate(by[POST.stage], POST.extra[k]);
+    const pre = rateLast(by[PRE.stage], allIds(PRE.types)), post = rateLast(by[POST.stage], allIds(POST.types));
+    const t = {}; for (const k of Object.keys(PRE.types)) t[k] = [rateLast(by[PRE.stage], PRE.types[k]), rateLast(by[POST.stage], POST.types[k])];
+    const x = {}; for (const k of Object.keys(POST.extra)) x[k] = rateLast(by[POST.stage], POST.extra[k]);
     const pv = {}; for (const k of Object.keys(PREVIEW_KINDS)) pv[k] = rate(by['pre'], PREVIEW_KINDS[k]);
-    return { s, by, g: groupOf(s, by, j.cfg), pre, post, t, x, pv, preDone: !!by['pre']?.done, quiz: by['vquiz']?.done ? by['vquiz'].score : null, exitAll: rate(by[POST.stage], allIds(POST.types).concat(allIds(POST.extra))) };
+    return { s, by, g: groupOf(s, by, j.cfg), pre, post, t, x, pv, preDone: !!by['pre']?.done, quiz: by['vquiz']?.done ? by['vquiz'].score : null, exitAll: rateLast(by[POST.stage], allIds(POST.types).concat(allIds(POST.extra))) };
   });
   const paired = stu.filter(s => s.pre != null && s.post != null);
   // 預習單每一題
@@ -1154,7 +1160,7 @@ async function ppImage(o) {
   const P = v => v == null ? '—' : Math.round(v * 100) + '%';
   x.fillStyle = '#F7F2E7'; x.fillRect(0, 0, W, H); x.textBaseline = 'top';
   x.fillStyle = '#2B2420'; x.font = `bold 56px ${F}`; x.fillText('修辭前測 vs. 後測', padX, 48);
-  x.font = `28px ${S}`; x.fillStyle = '#6B5F55'; x.fillText('南一版三上 第八課〈魔「髮」哥哥〉｜前測：打倒修辭亂髮怪（第四節）　後測：出口卡（第五節）｜只計第一次作答', padX, 124);
+  x.font = `28px ${S}`; x.fillStyle = '#6B5F55'; x.fillText('南一版三上 第八課〈魔「髮」哥哥〉｜前測：打倒修辭亂髮怪（第四節）　後測：出口卡（第五節）｜以最後選的答案計算', padX, 124);
   // KPI
   const kp = [[`${o.pairN} 人`, '前測、後測都有作答'], [`${P(o.pairPre)} → ${P(o.pairPost)}`, '整體答對率'], [`${o.up} 人`, '進步'], [`${o.same}・${o.down}`, '持平・退步']];
   const kw = (W - padX * 2 - 3 * 20) / 4;
