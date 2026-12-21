@@ -462,6 +462,8 @@ button.opt{justify-content:center;font-size:1.1rem}button.opt .kai{font-size:1.5
 .seq li{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--line);border-radius:10px;padding:.45em .7em;min-height:2.6em;background:var(--paper)}
 .seq li.filled{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
 .seq-no{flex:none;font-family:var(--f-kai);border:1.5px solid var(--accent);color:var(--accent);border-radius:4px;width:1.6em;text-align:center}
+/* 觀看版 */
+.seat[disabled]{opacity:.35;cursor:not-allowed}.guest-note{margin:10px 0;font-size:15px;color:var(--accent)}
 /* 老師預覽 */
 .pv-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.pv-form input{padding:.4em .6em;border:1.5px solid var(--line);border-radius:8px;width:9em}
 .pv-tag{background:var(--accent);color:var(--accent-ink);border-radius:999px;padding:.1em .7em;font-size:.85rem}
@@ -1112,6 +1114,8 @@ const OFFLINE_UNLOCK = STAGES.map(s => s.id); // 後台沒接通時：全部關�
 const CHECK_PIN = '0000';
 const PREVIEW_PIN = '1122'; // 老師預覽：輸入後可看到全部關卡（不󠇡記錄作答）
 const DEFAULT_CLASS = '三甲';
+// 觀看版（網址加 ?view）：座號鎖住，只能用老師預覽看全部關卡
+const GUEST = (() => { try { return new URLSearchParams(location.search).has('view'); } catch (e) { return false; } })();
 
 // ===== 小工具 =====
 const $ = (s, el = document) => el.querySelector(s);
@@ -1348,15 +1352,15 @@ function renderLogin() {
       <p class="muted">作者：${esc(LESSON.author)}</p>
       <label class="field"><span>班級代碼</span><input id="cls" value="${esc(st.cls)}" autocomplete="off"></label>
       <p class="label">點你的座號</p>
-      <div class="seat-grid">${seats.map(n => `<button class="seat" data-seat="${n}" ${n > 16 ? 'hidden' : ''}>${n}</button>`).join('')}</div>
-      <button class="link-btn" id="moreSeats">座號超過 16 號</button>
-      <button class="link-btn" id="toPreview">老師預覽全部關卡</button>
+      <div class="seat-grid">${seats.map(n => `<button class="seat" data-seat="${n}" ${n > 16 ? 'hidden' : ''} ${GUEST ? 'disabled aria-disabled="true"' : ''}>${n}</button>`).join('')}</div>
+      ${GUEST ? '<p class="guest-note">🔒 觀看版：座號已鎖住。請按下面的「老師預覽全部關卡」看每一關。</p>' : '<button class="link-btn" id="moreSeats">座號超過 16 號</button>'}
+      <button class="${GUEST ? 'primary' : 'link-btn'}" id="toPreview">老師預覽全部關卡</button>
       <form class="pv-form" id="pvForm" hidden><input id="pvPin" type="password" inputmode="numeric" placeholder="輸入密碼" autocomplete="off"><button class="primary sm" type="submit">進入預覽</button><span class="err" id="pvErr"></span></form>
       <button class="link-btn" id="toTeacher">老師登入</button>
       ${DEMO ? '<p class="demo-note">示範模式：資料只存在這台裝置。教師密碼 1234。</p>' : ''}
     </div>
   </section>`;
-  app.querySelectorAll('.seat').forEach(b => b.onclick = async () => {
+  if (!GUEST) app.querySelectorAll('.seat').forEach(b => b.onclick = async () => {
     st.cls = $('#cls').value.trim() || DEFAULT_CLASS; st.seat = +b.dataset.seat; st.role = 'student';
     LOGIN.set({ cls: st.cls, seat: st.seat, role: 'student' });
     loadPending();
@@ -1372,7 +1376,7 @@ function renderLogin() {
     st.cls = $('#cls').value.trim() || DEFAULT_CLASS; st.seat = 'T'; st.role = 'student'; st.preview = true; st.recs = {};
     go('home');
   };
-  $('#moreSeats').onclick = () => { app.querySelectorAll('.seat[hidden]').forEach(b => b.hidden = false); $('#moreSeats').hidden = true; };
+  $('#moreSeats') && ($('#moreSeats').onclick = () => { app.querySelectorAll('.seat[hidden]').forEach(b => b.hidden = false); $('#moreSeats').hidden = true; });
 }
 
 // ===== 畫面：學生首頁（闖關地圖） =====
@@ -3402,7 +3406,7 @@ function setupPad(K) {
 
 // ===== 啟動 =====
 (async function boot() {
-  const saved = LOGIN.get();
+  const saved = GUEST ? null : LOGIN.get();
   if (saved?.role === 'student') {
     st.role = 'student'; st.cls = saved.cls; st.seat = saved.seat;
     loadPending();
