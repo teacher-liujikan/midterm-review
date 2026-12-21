@@ -398,6 +398,10 @@ body{font-size:20px}
 .honest em{font-style:normal;color:var(--red)}
 
 /* 刪減大意卡片 */
+.src{background:var(--card);border:2px solid var(--c);border-radius:16px;padding:12px 16px 10px;display:grid;gap:4px}
+.src-h{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--c);letter-spacing:.06em}
+.src p{font-size:20px;line-height:1.6;display:flex;gap:10px;align-items:baseline}
+.src p b{font-family:var(--sans);flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--c);color:#fff;font-size:13px;display:grid;place-items:center;transform:translateY(-2px)}
 .dlist{display:grid;gap:18px}
 .ditem{border-left:5px solid var(--c);padding-left:16px}
 .dcard{background:var(--paper);border-radius:14px;padding:12px 16px;margin-top:10px;animation:dIn .5s ease both}
@@ -855,6 +859,9 @@ const PRE = { stage: 'rq', types: { 擬人: ['r1', 'r4'], 摹寫: ['r2', 'r5'], 
 const POST = { stage: 'exit', types: { 擬人: ['e1'], 摹寫: ['e3'], 諧音: ['e4'] }, extra: { 句型: ['e5', 'e2'], 綜合: ['e6'] } };
 const PREVIEW_KINDS = { 提取: ['q1', 'q2', 'q4', 'q6', 'q7', 'q8'], 推論: ['q3', 'q5'], 詮釋: ['q9', 'q10'] };
 const CACHE = 'l8-share-v4';
+const L8P = ["我家旁邊有一家理髮店。理髮師的笑聲好響亮，是一位十分開朗的哥哥。每一次讓他剪完頭髮，心情一定會很好，所以大家都叫他「魔『髮』哥哥」。", "「小飛，你來了！今天心情好嗎？」哥哥把剪髮圍巾圍在我脖子上。", "我搖搖頭，說：「今天打籃球輸了。」", "哥哥說：「打輸了？一定是那顆球有近視眼，所以總是對不準籃框，對不對？」", "我笑著說：「不是啦！是我的失誤。」", "「哦！你來我這裡就對了，我們把不愉快全數剪掉，倒進垃圾桶。」", "他拿起剪刀，ㄎㄚ ㄘㄚ ㄎㄚ ㄘㄚ響，接著說：「告訴你一個祕密——我的頭髮曾經被剪壞，讓我很難過。」", "「那怎麼辦？」", "他回答說：「我沒有難過很久，因為頭髮還會長出來呀！等頭髮長了再剪，不就好了？小飛，你還有機會打球，下次再努力就行了！」", "他解開圍巾時，我看著鏡子中的自己，有整齊的頭髮，還有微笑。", "「魔『髮』哥哥」果然有魔法！"];
+const PIDX = { A: [9, 10], B: [0], C: [1, 2, 3, 4], D: [5, 6, 7, 8] };
+const shortP = t => t.length > 46 ? t.slice(0, 30) + '……' + t.slice(-12) : t;
 const PARA = { A: '第十～十一段', B: '第一段', C: '第二～五段', D: '第六～九段' };
 const EXPERT_ID = { xa2: 'A', xb2: 'B', xc2: 'C', xd2: 'D' };
 const LV_NAME = { A: '骨架', B: '加聲音', C: '變成人', D: '把＿全數＿' };
@@ -958,7 +965,8 @@ function slotDayi(o) {
     return `<div class="dcard"><div class="after hand own"><span class="ar">✎</span>${esc(x.v)}${badge}</div></div>`;
   };
   const body = items.map(it => `<div class="ditem" style="--c:${GC[dayiG]}"><p class="task"><b>${esc(it.q)}</b></p>${it.outs.length ? it.outs.slice(0, it.t === 'text' ? 4 : 3).map((x, k) => card(it, x, k)).join('') : '<p class="one">（這一題沒有作答紀錄）</p>'}</div>`).join('');
-  return head + tabs + `<p class="one" style="margin-top:0">負責課文：${PARA[dayiG]}　<span style="font-size:.9em">紅線是學生刪掉的語塊</span></p><div class="dlist">${body}</div>`;
+  const src = `<div class="src hand" style="--c:${GC[dayiG]}"><div class="src-h">課文・${PARA[dayiG]}</div>${PIDX[dayiG].map(i => `<p><b>${i + 1}</b>${esc(shortP(L8P[i]))}</p>`).join('')}</div>`;
+  return head + tabs + src + `<p class="one" style="margin:14px 0 0">下面是學生的刪減：<span style="color:var(--red)">紅線</span>是刪掉的語塊，箭頭後是留下的句子。</p><div class="dlist">${body}</div>`;
 }
 let mxMode = 'all';
 function slotMatrix(o) {
