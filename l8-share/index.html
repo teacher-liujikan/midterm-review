@@ -921,8 +921,8 @@ const zonesHome = TOPIC.map((t, i) => ({ x: 4 + i * 24, y: 8, w: 21, h: 84, labe
 const zonesExp = ['A', 'B', 'C', 'D'].map((g, i) => ({ x: 4 + i * 24, y: 8, w: 21, h: 84, label: `${GN[g]}專家組`, g }));
 const zEls = [];
 for (let i = 0; i < 4; i++) { const z = document.createElement('div'); z.className = 'zone'; stage.appendChild(z); zEls.push(z); }
-['A', 'B', 'C', 'D'].forEach((g, gi) => { for (let h = 0; h < 4; h++) { const k = document.createElement('div'); k.className = 'kid'; k.style.setProperty('--c', GC[g]); k.textContent = h + 1; k.title = `第 ${h + 1} 組・${GN[g]}`; stage.appendChild(k); kids.push({ el: k, g, gi, h }); } });
-const NOTES = ['<b>原組</b>：四種程度各一位，數字是原組。', '<b>專家組</b>：同程度的人一起練同一種句子。', '<b>回原組</b>：四句接成一篇短文。'];
+['A', 'B', 'C', 'D'].forEach((g, gi) => { for (let h = 0; h < 4; h++) { const k = document.createElement('div'); k.className = 'kid'; k.style.setProperty('--c', GC[g]); k.textContent = gi + 1; k.title = `第 ${h + 1} 組・${GN[g]}`; stage.appendChild(k); kids.push({ el: k, g, gi, h }); } });
+const NOTES = ['<b>原組</b>：四種程度各一位（1 剪刀、2 梳子、3 吹風機、4 魔鏡）。', '<b>專家組</b>：同程度的人坐一起，1 號都去剪刀組、2 號都去梳子組……', '<b>回原組</b>：四句接成一篇短文。'];
 function jig(ph) {
   document.querySelectorAll('.jig-ctrl [data-ph]').forEach(b => b.classList.toggle('on', +b.dataset.ph === ph));
   const zs = ph === 1 ? zonesExp : zonesHome;
