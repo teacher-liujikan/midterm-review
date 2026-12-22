@@ -436,6 +436,12 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
 @media (max-width:860px){.rp-two{grid-template-columns:1fr}}
 .rp-tw{overflow-x:auto}.rp-tb{border-collapse:collapse;font-size:17px;min-width:420px}
 .rp-tb th,.rp-tb td{border-bottom:1px solid var(--line);padding:10px 14px;text-align:left}.rp-tb th{font-family:var(--sans);font-size:14px;color:var(--muted)}
+.cap .lv{display:block;font-size:13px;color:var(--muted);font-weight:400;margin-top:2px}
+.frame img{cursor:zoom-in}
+#lb{position:fixed;inset:0;z-index:200;background:rgba(20,16,12,.88);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));cursor:zoom-out}
+#lb img{max-width:100%;max-height:calc(100vh - 80px);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4);background:#fff}
+#lb p{color:#f3ece0;font-size:15px;margin-top:10px;text-align:center}
+#lb button{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
 /* 刪減大意卡片 */
 .src{background:var(--card);border:2px solid var(--c);border-radius:16px;padding:12px 16px 10px;display:grid;gap:4px}
 .src-h{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--c);letter-spacing:.06em}
@@ -669,8 +675,8 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
           <p class="cut-out hand" id="cutOut"></p>
         </div>
         <div class="compare" style="grid-template-columns:1fr 1fr;margin-top:18px">
-          <div class="frame"><img src="img/dayi-a.jpg" alt="剪刀組任務" loading="lazy"><div class="cap"><b>剪刀組</b>：短段落</div></div>
-          <div class="frame"><img src="img/dayi-d.jpg" alt="魔鏡組任務" loading="lazy"><div class="cap"><b>魔鏡組</b>：長段落</div></div>
+          <div class="frame"><img src="img/dayi-a.jpg" alt="剪刀組任務" loading="lazy"><div class="cap"><b>剪刀組</b>：短段落<small class="lv">語詞小測驗 0～6 題・需要較多支持</small></div></div>
+          <div class="frame"><img src="img/dayi-d.jpg" alt="魔鏡組任務" loading="lazy"><div class="cap"><b>魔鏡組</b>：長段落<small class="lv">語詞小測驗 12～14 題・程度最高</small></div></div>
         </div>
       </div>
       <div class="ans rv d1" data-slot="dayi"></div>
@@ -1376,6 +1382,23 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const st = [...document.querySelectorAll('.mstep')]; let k = 0, t = null;
   const step = () => { st.forEach((x, i) => x.classList.toggle('on', i === k)); $('#clockBar').style.width = ((k + 1) / st.length * 100) + '%'; k = (k + 1) % st.length; };
   whenVisible($('.morning'), () => { if (!t) { step(); if (!reduce) t = setInterval(step, 2000); } }, () => { clearInterval(t); t = null; });
+})();
+
+// 點照片看大圖
+(function(){
+  const lb=document.createElement('div'); lb.id='lb'; lb.hidden=true;
+  lb.innerHTML='<button type="button" aria-label="關閉">✕</button><div style="display:grid;justify-items:center"><img alt=""><p></p></div>';
+  document.body.appendChild(lb);
+  const close=()=>{lb.hidden=true;document.body.style.overflow='';};
+  lb.addEventListener('click',close);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!lb.hidden)close();});
+  document.addEventListener('click',e=>{
+    const im=e.target.closest('.frame img'); if(!im||lb.contains(im))return;
+    lb.querySelector('img').src=im.currentSrc||im.src;
+    const cap=im.closest('.frame').querySelector('.cap');
+    lb.querySelector('p').textContent=cap?cap.innerText.replace(/\s*\n\s*/g,'｜'):'';
+    lb.hidden=false;document.body.style.overflow='hidden';
+  });
 })();
 </script>
 </body>
