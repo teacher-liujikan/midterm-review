@@ -482,6 +482,24 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
 .mx-cell.hl{border-color:var(--c);transform:translateY(-3px);box-shadow:0 10px 22px rgba(60,40,20,.12);opacity:1}
 @media (prefers-reduced-motion:reduce){.ck.x::after{animation:none;transform:none}.dcard,.mx-cell{animation:none}}
 .poem h3 span{font-family:var(--serif)}
+
+#prompt{padding-block:70px}
+.pz{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px}
+.pz label{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--muted)}
+.pz input:not([type=checkbox]),.pz select{font:inherit;font-size:17px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);width:100%}
+.pz-g3{display:grid;grid-template-columns:1fr 1fr 2fr;gap:12px}
+.pz-w{margin-top:12px}
+.pz-n{font-size:15px;color:var(--muted);margin:14px 0 6px}
+.pz-parts{display:grid;gap:8px}
+.pz-parts label{flex-direction:row;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;cursor:pointer;color:var(--ink);font-size:17px}
+.pz-parts input{margin-top:7px;transform:scale(1.25)}
+.pz-parts b{display:block}.pz-parts small{color:var(--muted);font-size:15px}
+.pz-act{margin-top:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#pzCp{font:inherit;font-weight:800;font-size:19px;border:0;border-radius:12px;padding:14px 24px;background:var(--red);color:#fff;cursor:pointer}
+#pzOk{color:#3f8a52;font-weight:800}
+.pz-d{margin-top:12px}.pz-d summary{cursor:pointer;color:var(--red);font-weight:700}
+.pz-d pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.7;max-height:460px;overflow:auto;font-family:var(--sans)}
+@media (max-width:700px){.pz-g3{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -498,6 +516,7 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
   <a href="#data"><span>前測與後測</span><i></i></a>
   <a href="#after"><span>之後的發展</span><i></i></a>
   <a href="#reflect"><span>省思</span><i></i></a>
+  <a href="#prompt"><span>帶回去做</span><i></i></a>
 </nav>
 
 <section id="hero">
@@ -815,6 +834,33 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
       </ol>
     </div></div>
     <div class="rp"><div class="rp-in rv"><div class="rp-tag">觀課回饋・素菁老師</div><h3 class="rp-h2">「科技融入教學不只是工具的使用，更重要的是結合適切的教學策略。」</h3><ul class="rp-l"><li>老師透過提問引導思考，也適時給予個別指導。</li><li>隨時掌握學生的學習狀況，兼顧不同程度學生的需求。</li><li>讓學生從被動聽講，轉為主動探索。</li></ul></div></div>
+  </div>
+</section>
+
+<section id="prompt">
+  <div class="wrap">
+    <div class="kicker rv"><b>11</b>帶回去做</div>
+    <h2 class="rv d1">學習站提示詞：換成您的課文</h2>
+    <p class="rv d1" style="max-width:52em">把這套學習站的架構寫成提示詞。填好課名、勾選要做的節次，複製後貼到自己的 AI（Claude、ChatGPT、Gemini 都可以），再附上課文和生字表的照片，就能做出一課自己的學習站。組名、關卡和打怪，AI 會依課文主題設計，例如理髮店主題是剪刀・梳子・吹風機・魔鏡、打倒修辭亂髮怪；醫生主題是白雲・蘋果・啄木鳥・陽光、趕走搗蛋病毒。</p>
+    <div class="pz rv">
+      <div class="pz-g3">
+        <label>版本<select id="pzEd"><option>南一</option><option>康軒</option><option>翰林</option></select></label>
+        <label>年級<select id="pzGr"><option>一年級</option><option>二年級</option><option selected>三年級</option><option>四年級</option><option>五年級</option><option>六年級</option></select></label>
+        <label>課名<input id="pzLn" placeholder="例：第八課 魔「髮」哥哥"></label>
+      </div>
+      <label class="pz-w">主題想法（可空白，AI 會依課文自己想）<input id="pzTh" placeholder="例：理髮店、看醫生、森林探險"></label>
+      <p class="pz-n">要做哪些節次（可以只勾一兩節）：</p>
+      <div class="pz-parts" id="pzParts">
+      <label><input type="checkbox" value="p1" checked><span><b>第一節｜生字語詞＋分組</b><small>預習檢核、生字筆順、多音字形近字、語詞小測驗；依答對題數分成四組</small></span></label>
+      <label><input type="checkbox" value="p2"><span><b>第二節｜分組刪減大意</b><small>四組各刪不同段落，題量依程度調整；老師對著課文帶全班檢討</small></span></label>
+      <label><input type="checkbox" value="p3"><span><b>第三節｜課文深究</b><small>依段落提問，四組題目難度不同</small></span></label>
+      <label><input type="checkbox" value="p4" checked><span><b>第四節｜修辭句型＋拼圖式寫作</b><small>全班合力打怪練修辭；專家組各寫一句，回原組拼成小短文</small></span></label>
+      <label><input type="checkbox" value="p5"><span><b>第五節｜出口卡（後測）</b><small>和前測同題型，看全班進步</small></span></label>
+    </div>
+      <div class="pz-act"><button type="button" id="pzCp">📋 複製提示詞</button><span id="pzOk"></span></div>
+      <details class="pz-d"><summary>看看提示詞寫了什麼</summary><pre id="pzPv"></pre></details>
+      <p class="pz-n">AI 做出來的內容偶爾會錯，給學生用之前請先自己玩一遍；想改哪裡，直接跟 AI 說「第二關改成……」。AI 一次做出來的是單機版，要收全班作答數據需要另外接後台。</p>
+    </div>
   </div>
 </section>
 
@@ -1419,6 +1465,67 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     lb.hidden=false;document.body.style.overflow='hidden';
   });
 })();
+</script>
+<script>
+(()=>{const pz=s=>document.querySelector(s);
+const PART = {
+  p1: `【第一節｜生字語詞＋分組】
+1. 預習檢核：用課文出 8～10 題預習題（字音、字形、語詞意思），答完立刻看對錯。
+2. 生字筆順：每個生字一張卡，顯示注音、部首、筆畫數、兩個語詞和一句寫字提醒。
+3. 多音字、形近字：從這課生字中挑出容易混淆的字，做配對或選擇題。
+4. 語詞小測驗 14 題：做完依答對題數自動分成四組（0～6、7～9、10～11、12～14 題），四個組名依課文主題命名，由簡單到困難。
+5. 全班語詞遊戲：放在電視上全班一起玩的語詞搶答。`,
+  p2: `【第二節｜分組刪減大意】
+- 同一組的孩子程度相近，各組負責不同段落：最需要支持的組拿最短、最明顯的段落，程度最好的組拿最長的段落，但題量不要多到讓他們比別組多花很多時間。
+- 孩子點選要刪掉的句子或詞語，留下的就是段落大意。
+- 老師畫面：顯示課文原句 → 各組刪掉什麼 → 參考答案，三個步驟一步一步按，對著課文帶全班檢討。`,
+  p3: `【第三節｜課文深究】
+- 依段落設計提問。四組題目難度不同：最需要支持的組問「文中寫了什麼」，程度最好的組問「為什麼」「如果是你會怎麼做」。
+- 每題都附一句提示，答錯可以看提示再答一次。`,
+  p4: `【第四節｜修辭句型＋拼圖式寫作】
+1. 修辭導學：從課文找出這課用到的修辭（例如摹寫、擬人、譬喻），每種用課文原句舉例。
+2. 全班合力打怪：怪物依課文主題設計，全班一起答修辭題，答對就扣怪物血量，打倒才過關。
+3. 句型導學：從課文挑出四個由簡到難的句型或修辭，排成「句子升級階梯」，每一層都附課文原句。
+4. 專家組：同一層的孩子坐一起，各寫小短文的一句（第一層最簡單，第四層最難）。
+5. 回原組：四個不同層的孩子把四句拼成一段小短文，同一個主角重複時改用「它」或「他」。`,
+  p5: `【第五節｜出口卡（後測）】
+- 和第一節語詞小測驗同題型、換題目，做完顯示前測和後測的進步。`,
+};
+function build() {
+  const ln = pz('#pzLn').value.trim() || '（課名）', th = pz('#pzTh').value.trim();
+  const parts = [...document.querySelectorAll('#pzParts input:checked')].map(i => PART[i.value]);
+  return `請幫我做一個國語課的「差異化學習站」網頁。
+
+【這一課】${pz('#pzEd').value}版 ${pz('#pzGr').value} ${ln}
+我會附上這一課的課文和生字表（照片或文字），請全部根據這些內容出題，不要自己編課文。
+
+【主題設計：最重要】
+請依照這一課的課文主題，設計整個學習站的世界觀。${th ? `我想用的主題是「${th}」。` : ''}
+- 四個組名都要來自課文主題，而且有由簡單到困難的順序，孩子一看就懂（例如〈魔「髮」哥哥〉用剪刀、梳子、吹風機、魔鏡；〈穿白袍的醫生伯伯〉用白雲、蘋果、啄木鳥、陽光）。
+- 關卡名稱、全班要打倒的怪物、過關畫面，也都要跟主題相關，而且合乎邏輯（例如理髮店主題打「亂髮怪」，醫生主題「趕走搗蛋病毒」）。
+- 每一關開始前，用一句話說明這關要練什麼。
+
+${parts.join('\n\n')}
+
+【差異化原則】
+- 全班學的是同一課內容，只是不同組的難度和支援不同：程度需要支持的組，給較少的題目、較多的提示；程度好的組，給較難的題目。
+- 分組結果要讓孩子看得到自己是哪一組，用鼓勵的語氣。
+
+【老師畫面】
+- 首頁有「學生」和「老師」兩個入口。老師可以開關每一關（還沒上到的關卡先鎖住），也可以看每個座號的作答結果。
+- 學生輸入座號就能開始，不用帳號。資料先存在這台裝置的瀏覽器裡就好。
+
+【版面】
+- 全部用台灣繁體中文；字和按鈕要大，適合平板橫放、用手指點，也能投影到教室電視。
+- 每一組用不同顏色，畫面活潑但不要太花。
+- 做成一個單一的 HTML 網頁。
+- 頁尾寫：© 本班老師自製｜歡迎教學使用，請勿商用`;
+}
+
+const ref=()=>{pz('#pzPv').textContent=build();pz('#pzOk').textContent='';};
+document.querySelectorAll('#prompt input,#prompt select').forEach(e=>e.addEventListener('input',ref));
+pz('#pzCp').onclick=async()=>{const t=build();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}pz('#pzOk').textContent='✅ 已複製，去 AI 貼上吧！';};
+ref();})();
 </script>
 </body>
 </html>
