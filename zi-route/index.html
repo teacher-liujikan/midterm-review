@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生字差異化闖關</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fffdf8;--ink:#2a2925;--mute:#6e695d;--line:#e2dbca;--acc:#2f6f73;
+  --yin:#3d7ea6;--xing:#8a5cb8;--bu:#d38b22;--ci:#4f9a5a;--tz:#c2552d;--ok:#3f9a52;--no:#c64a3a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+main{max-width:960px;margin:0 auto;padding:18px 16px 50px}
+h1{font-size:30px;margin:6px 0 0;letter-spacing:.05em}
+h2{font-size:22px;margin:0 0 10px}
+.sub{color:var(--mute);margin:2px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:12px 20px;cursor:pointer;background:var(--acc);color:#fff}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.home{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.home button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:20px;cursor:pointer}
+.home button b{display:block;font-size:21px;margin:6px 0 2px}
+.home button span{color:var(--mute);font-size:15px}
+.home .ic{font-size:34px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:15px;color:var(--mute);margin-bottom:12px}
+select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;color:var(--ink);width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.ls label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;font-size:16px}
+.ls input{width:auto}
+.ls small{color:var(--mute)}
+.msg{color:var(--no);font-weight:700;min-height:1.6em}
+.big{font-size:44px;font-weight:800;letter-spacing:.12em;color:var(--acc)}
+.opened{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center}
+#qr{background:#fff;padding:10px;border-radius:12px;border:1px solid var(--line)}
+.note{font-size:14px;color:var(--mute)}
+.demo{background:#fff3d6;border:1px solid #ecd48f;border-radius:10px;padding:8px 12px;font-size:15px}
+/* 學生 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{display:inline-block;border-radius:20px;padding:2px 12px;font-size:15px;color:#fff;background:var(--c,var(--acc))}
+.prog{height:10px;background:#e8e2d3;border-radius:6px;overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--c,var(--acc));transition:width .3s}
+.q{text-align:center;padding:10px 0}
+.q .ask{font-size:20px;color:var(--mute)}
+.q .main{font-size:64px;font-weight:800;line-height:1.3;margin:6px 0}
+.q .main.word{font-size:48px;letter-spacing:.12em}
+.q .zy{font-size:24px;color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+.opts.three{grid-template-columns:repeat(3,1fr)}
+.opts button{font:inherit;font-size:30px;font-weight:700;padding:16px 8px;border-radius:14px;border:2px solid var(--line);background:#fff;cursor:pointer;color:var(--ink);min-height:84px}
+.opts button.ok{border-color:var(--ok);background:#e6f4e8}
+.opts button.no{border-color:var(--no);background:#fbe7e3}
+.fb{min-height:2em;text-align:center;font-weight:700;margin-top:10px}
+.routes{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:12px 0}
+.rt{border-radius:14px;padding:12px;text-align:center;border:2px solid var(--line);background:#fff;opacity:.45}
+.rt.me{opacity:1;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.rt .e{font-size:30px}
+.rt b{display:block;color:var(--c)}
+.rt small{color:var(--mute);font-size:13px}
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.sk{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}
+.sk b{color:var(--c)}
+.cmp{display:flex;gap:24px;justify-content:center;align-items:end;margin:10px 0}
+.cmp div{text-align:center}
+.cmp .n{font-size:46px;font-weight:800}
+/* 後台 */
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:110px 1fr 40px;gap:10px;align-items:center}
+.bar .t{height:26px;background:#ece6d8;border-radius:8px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--c)}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:center}
+th{color:var(--mute);font-weight:600;font-size:14px}
+.tw{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 10px;font-size:20px}
+.chips small{color:var(--no);font-size:14px;margin-left:4px}
+footer{text-align:center;color:var(--mute);font-size:13px;margin-top:28px}
+@media (max-width:700px){.home{grid-template-columns:1fr}.routes{grid-template-columns:repeat(3,1fr)}.skills{grid-template-columns:repeat(2,1fr)}.opened{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.q .main{font-size:54px}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer>© 范范老師（老師媽咪）設計｜歡迎教學使用，請勿商用</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const API = 'https://zi-route.tina12345920.workers.dev';
+const P = new URLSearchParams(location.search);
+const DEMO = P.has('demo');
+const BASE = location.origin + location.pathname;
+
+// 版本與年級（生字表匯入後在這裡加）
+const CATALOG = {
+  '南一': { '三上': 'data-nanyi-3a.json' },
+  '康軒': {},
+  '翰林': {},
+};
+const GRADES = ['一上', '一下', '二上', '二下', '三上', '三下', '四上', '四下', '五上', '五下', '六上', '六下'];
+
+const R = {
+  yin:  { n: '字音路線', e: '🔊', c: 'var(--yin)',  d: '看字選注音' },
+  xing: { n: '字形路線', e: '🔍', c: 'var(--xing)', d: '看注音選對的字' },
+  bu:   { n: '部首路線', e: '🧩', c: 'var(--bu)',   d: '找出字的部首' },
+  ci:   { n: '語詞路線', e: '📖', c: 'var(--ci)',   d: '依詞意選字' },
+  tz:   { n: '挑戰路線', e: '🏆', c: 'var(--tz)',   d: '改錯字、數筆畫' },
+};
+const SK = ['yin', 'xing', 'bu', 'ci'];
+
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = (a, n) => shuf(a).slice(0, n);
+const uniq = a => [...new Set(a)];
+
+// ---------- 後台（真的或試玩） ----------
+async function call(body) {
+  if (DEMO) return demoCall(body);
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ error: '後台沒有回應' }));
+  if (!j.ok) throw new Error(j.error || '連線失敗');
+  return j;
+}
+function demoDB() { try { return JSON.parse(localStorage.getItem('zr-demo') || '{"cls":{},"rec":{}}'); } catch (e) { return { cls: {}, rec: {} }; } }
+function demoPut(d) { try { localStorage.setItem('zr-demo', JSON.stringify(d)); } catch (e) {} }
+function demoCall(b) {
+  const d = demoDB();
+  if (b.act === 'open') {
+    const code = 'DEMO' + (Object.keys(d.cls).length + 1), tkey = '000000';
+    d.cls[code] = { tkey, cfg: b.cfg }; demoPut(d); return { ok: true, code, tkey };
+  }
+  const c = d.cls[String(b.code || '').toUpperCase()];
+  if (!c) throw new Error('找不到這個班級代碼（試玩模式）');
+  if (b.act === 'cfg') return { ok: true, cfg: c.cfg };
+  if (b.act === 'save') { d.rec[`${b.code}|${b.seat}|${b.stage}`] = { seat: +b.seat, stage: b.stage, data: b.data, at: Date.now() }; demoPut(d); return { ok: true }; }
+  if (b.tkey !== c.tkey) throw new Error('老師碼不對');
+  if (b.act === 'reset') { for (const k in d.rec) if (k.startsWith(`${b.code}|${b.seat}|`)) delete d.rec[k]; demoPut(d); return { ok: true }; }
+  return { ok: true, cfg: c.cfg, recs: Object.entries(d.rec).filter(([k]) => k.startsWith(b.code + '|')).map(([, v]) => v) };
+}
+
+// ---------- 生字資料 ----------
+const cache = {};
+async function loadChars(cfg) {
+  const file = CATALOG[cfg.ed]?.[cfg.gr];
+  if (!file) throw new Error('這個版本年級的生字表還沒匯入');
+  if (!cache[file]) cache[file] = await (await fetch(file)).json();
+  const lessons = cache[file].filter(l => cfg.ls.includes(l.n));
+  return lessons.flatMap(l => l.c.map(([z, zy, bu, hua, ci]) => ({ z, zy, bu, hua, ci: ci.split('、').filter(w => w.includes(z)), ln: l.n })));
+}
+
+// ---------- 出題 ----------
+const TONE = /[ˊˇˋ˙]/g;
+const base = zy => zy.replace(TONE, '');
+const isLow = gr => /^[一二]/.test(gr);
+function toneVars(zy) {
+  const b = base(zy);
+  return [b, b + 'ˊ', b + 'ˇ', b + 'ˋ', '˙' + b].filter(v => v !== zy);
+}
+function mkQ(type, t, pool, nOpt) {
+  const others = pool.filter(c => c.z !== t.z);
+  const word = t.ci[0] || (t.z + t.z);
+  const blank = word.replace(t.z, '＿');
+  const fill = (right, cands) => shuf([right, ...pick(uniq(cands.filter(x => x !== right)), nOpt - 1)]);
+  if (type === 'yin') return { type, t, ask: '這個字怎麼念？', main: t.z, ans: t.zy, opts: fill(t.zy, [...pick(toneVars(t.zy), 2), ...others.map(c => c.zy)].slice(0, 12)), zyOpt: 1 };
+  if (type === 'bu') return { type, t, ask: '這個字的部首是？', main: t.z, ans: t.bu, opts: fill(t.bu, others.map(c => c.bu)) };
+  if (type === 'hua') return { type, t, ask: '這個字一共幾畫？', main: t.z, ans: String(t.hua), opts: fill(String(t.hua), [t.hua - 1, t.hua + 1, t.hua + 2, t.hua - 2].filter(n => n > 0).map(String)) };
+  // 字形：同部首的字當干擾（看注音選字）
+  if (type === 'xing') {
+    const same = others.filter(c => c.bu === t.bu).map(c => c.z);
+    return { type, t, ask: '看注音，選出正確的字', main: blank, sub: `（${t.zy}）`, word: 1, ans: t.z, opts: fill(t.z, [...same, ...shuf(others).map(c => c.z)]) };
+  }
+  // 語詞：讀音相近的字當干擾（不給注音，靠詞意）
+  const near = others.filter(c => base(c.zy) === base(t.zy) || c.zy[0] === t.zy[0]).map(c => c.z);
+  if (type === 'ci') return { type, t, ask: '想想詞語的意思，填入哪個字？', main: blank, word: 1, ans: t.z, opts: fill(t.z, [...near, ...shuf(others).map(c => c.z)]) };
+  // 改錯字
+  const wrong = (near[0] || shuf(others)[0].z);
+  return { type: 'cuo', t, ask: '這個詞語有一個錯字，要改成哪個字？', main: word.replace(t.z, wrong), word: 1, ans: t.z, opts: fill(t.z, [wrong, ...near, ...shuf(others).map(c => c.z)]) };
+}
+function makeSet(types, pool, gr, prefer = []) {
+  const nOpt = isLow(gr) ? 3 : 4;
+  const first = pool.filter(c => prefer.includes(c.z)), rest = shuf(pool.filter(c => !prefer.includes(c.z)));
+  const order = [...shuf(first), ...rest];
+  return types.map((ty, i) => mkQ(ty, order[i % order.length], pool, nOpt));
+}
+const PRE = gr => isLow(gr) ? ['yin', 'yin', 'xing', 'xing', 'bu', 'bu', 'ci', 'ci'] : SK.flatMap(s => [s, s, s]);
+const ROUTE = (r, gr) => {
+  const n = isLow(gr) ? 6 : 10;
+  if (r === 'tz') return Array.from({ length: n }, (_, i) => isLow(gr) ? (i % 2 ? 'hua' : 'ci') : ['cuo', 'cuo', 'hua', 'ci'][i % 4]);
+  return Array(n).fill(r);
+};
+
+// ---------- 畫面：首頁 ----------
+function home() {
+  app.innerHTML = `
+    <h1>生字差異化闖關</h1>
+    <p class="sub">先做前測，系統依孩子的弱點分到不同路線練習，最後後測看進步。</p>
+    ${DEMO ? '<p class="demo">🧪 試玩模式：資料只存在這台平板，不會連到後台。</p>' : ''}
+    <div class="home">
+      <button data-go="open"><span class="ic">🏫</span><b>老師開班</b><span>選版本、年級、段考範圍，拿到學生 QR code</span></button>
+      <button data-go="join"><span class="ic">✏️</span><b>學生進入</b><span>輸入班級代碼和座號</span></button>
+      <button data-go="dash"><span class="ic">📊</span><b>老師後台</b><span>看每個孩子的路線和錯字</span></button>
+    </div>`;
+  app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => ({ open: openView, join: () => joinView(), dash: () => dashView() })[b.dataset.go]());
+}
+
+// ---------- 老師開班 ----------
+function openView() {
+  app.innerHTML = `
+    <div class="top"><h2>🏫 老師開班</h2><button class="btn ghost sm" id="back">← 回首頁</button></div>
+    <div class="card">
+      <div class="grid2">
+        <label class="f">版本<select id="ed">${Object.keys(CATALOG).map(e => `<option>${e}</option>`).join('')}</select></label>
+        <label class="f">年級<select id="gr"></select></label>
+      </div>
+      <label class="f">班級名稱（選填，例如 三年甲班）<input id="nm" maxlength="20"></label>
+      <div class="f" style="color:var(--mute);font-size:15px">段考範圍（勾選課次）</div>
+      <div class="ls" id="ls"></div>
+      <p class="msg" id="msg"></p>
+      <button class="btn" id="go">開班</button>
+    </div>`;
+  $('#back').onclick = home;
+  const fillGr = () => {
+    const ed = $('#ed').value;
+    $('#gr').innerHTML = GRADES.map(g => `<option ${CATALOG[ed][g] ? '' : 'disabled'}>${g}${CATALOG[ed][g] ? '' : '（待匯入）'}</option>`).join('');
+    const ok = GRADES.find(g => CATALOG[ed][g]);
+    if (ok) $('#gr').value = ok;
+    fillLs();
+  };
+  const fillLs = async () => {
+    const file = CATALOG[$('#ed').value][$('#gr').value];
+    if (!file) { $('#ls').innerHTML = '<p class="note">這個版本的生字表還沒匯入。</p>'; return; }
+    if (!cache[file]) cache[file] = await (await fetch(file)).json();
+    $('#ls').innerHTML = cache[file].map(l => `<label><input type="checkbox" value="${l.n}">第${l.n}課 ${esc(l.t)} <small>${l.c.length}字</small></label>`).join('');
+  };
+  $('#ed').onchange = fillGr; $('#gr').onchange = fillLs; fillGr();
+  $('#go').onclick = async () => {
+    const ls = [...app.querySelectorAll('#ls input:checked')].map(i => +i.value);
+    const gr = $('#gr').value;
+    if (!CATALOG[$('#ed').value][gr]) { $('#msg').textContent = '這個年級還沒有生字表'; return; }
+    if (!ls.length) { $('#msg').textContent = '請至少勾一課'; return; }
+    $('#go').disabled = true; $('#msg').textContent = '';
+    try {
+      const cfg = { ed: $('#ed').value, gr, ls, name: $('#nm').value.trim() };
+      const r = await call({ act: 'open', cfg });
+      openedView(r.code, r.tkey, cfg);
+    } catch (e) { $('#msg').textContent = e.message; $('#go').disabled = false; }
+  };
+}
+function openedView(code, tkey, cfg) {
+  const url = `${BASE}?c=${code}${DEMO ? '&demo' : ''}`;
+  app.innerHTML = `
+    <div class="top"><h2>✅ 開班完成</h2><button class="btn ghost sm" id="back">← 回首頁</button></div>
+    <div class="card opened">
+      <div id="qr"></div>
+      <div>
+        <div class="note">${esc(cfg.ed)}・${esc(cfg.gr)}・第 ${cfg.ls.join('、')} 課${cfg.name ? '・' + esc(cfg.name) : ''}</div>
+        <div>班級代碼</div><div class="big">${code}</div>
+        <div>老師碼（請抄下來，進後台要用）</div><div class="big" style="color:var(--tz)">${tkey}</div>
+        <p class="note">學生掃左邊的 QR code，或到首頁按「學生進入」輸入班級代碼。<br>資料保存 60 天後自動刪除。</p>
+        <div class="tools" style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="toDash">📊 打開後台</button>
+          <button class="btn ghost" id="cp">📋 複製學生網址</button>
+        </div>
+      </div>
+    </div>`;
+  try { new QRCode($('#qr'), { text: url, width: 220, height: 220 }); } catch (e) { $('#qr').textContent = url; }
+  $('#back').onclick = home;
+  $('#toDash').onclick = () => dashView(code, tkey);
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(url); $('#cp').textContent = '✅ 已複製'; } catch (e) { prompt('學生網址', url); } };
+}
+
+// ---------- 學生 ----------
+let S = null;
+function joinView(code = '') {
+  app.innerHTML = `
+    <div class="top"><h2>✏️ 學生進入</h2>${P.get('c') ? '' : '<button class="btn ghost sm" id="back">← 回首頁</button>'}</div>
+    <div class="card">
+      <div class="grid2">
+        <label class="f">班級代碼<input id="code" value="${esc(code)}" autocapitalize="characters"></label>
+        <label class="f">座號<input id="seat" type="number" inputmode="numeric" min="1" max="40"></label>
+      </div>
+      <p class="msg" id="msg"></p>
+      <button class="btn" id="go">開始前測</button>
+    </div>`;
+  $('#back') && ($('#back').onclick = home);
+  $('#go').onclick = async () => {
+    const c = $('#code').value.trim().toUpperCase(), seat = +$('#seat').value;
+    if (!c) { $('#msg').textContent = '請輸入班級代碼'; return; }
+    if (!(seat >= 1 && seat <= 40)) { $('#msg').textContent = '請輸入座號'; return; }
+    $('#go').disabled = true;
+    try {
+      const { cfg } = await call({ act: 'cfg', code: c });
+      const pool = await loadChars(cfg);
+      S = { code: c, seat, cfg, pool };
+      stage('pre', makeSet(PRE(cfg.gr), pool, cfg.gr));
+    } catch (e) { $('#msg').textContent = e.message; $('#go').disabled = false; }
+  };
+}
+function stage(name, qs) {
+  S.stage = name; S.qs = qs; S.i = 0; S.res = []; S.retry = [];
+  S.route && (S.rc = R[S.route].c);
+  showQ();
+}
+function title() {
+  if (S.stage === 'pre') return ['📝 前測', 'var(--acc)'];
+  if (S.stage === 'post') return ['🎯 後測', 'var(--acc)'];
+  return [`${R[S.route].e} ${R[S.route].n}`, R[S.route].c];
+}
+function showQ() {
+  const q = S.qs[S.i], [tt, col] = title(), total = S.qs.length;
+  app.innerHTML = `
+    <div class="top"><span class="pill" style="--c:${col}">${tt}</span><span class="note">${S.seat} 號・第 ${S.i + 1}／${total} 題</span></div>
+    <div class="prog" style="--c:${col}"><i style="width:${S.i / total * 100}%"></i></div>
+    <div class="card q">
+      <div class="ask">${q.ask}</div>
+      <div class="main ${q.word ? 'word' : ''}">${esc(q.main)}</div>
+      ${q.sub ? `<div class="zy">${esc(q.sub)}</div>` : ''}
+      <div class="opts ${q.opts.length === 3 ? 'three' : ''}">${q.opts.map(o => `<button style="${q.zyOpt ? 'font-size:24px' : ''}">${esc(o)}</button>`).join('')}</div>
+      <div class="fb" id="fb"></div>
+    </div>`;
+  app.querySelectorAll('.opts button').forEach((b, k) => b.onclick = () => answer(q, q.opts[k], b));
+}
+function answer(q, v, btn) {
+  const ok = v === q.ans, practice = S.stage === 'route';
+  app.querySelectorAll('.opts button').forEach(b => { b.disabled = true; if (b.textContent === q.ans) b.classList.add('ok'); });
+  if (!ok) btn.classList.add('no');
+  if (!q.again) S.res.push({ type: q.type, z: q.t.z, ok });
+  let wait = 700;
+  if (practice) {
+    const word = q.t.ci[0] || '';
+    $('#fb').innerHTML = ok ? '<span style="color:var(--ok)">答對了！</span>'
+      : `<span style="color:var(--no)">正確是「${esc(q.ans)}」</span>${word ? `　<span class="note">${esc(q.t.z)}：${esc(q.t.zy)}・部首「${esc(q.t.bu)}」・${esc(q.t.ci.join('、'))}</span>` : ''}`;
+    if (!ok && !q.again) S.qs.push({ ...mkQ(q.type === 'cuo' ? 'cuo' : q.type, q.t, S.pool, q.opts.length), again: 1, ask: '再試一次：' + q.ask });
+    wait = ok ? 800 : 2200;
+  }
+  setTimeout(() => { S.i++; S.i < S.qs.length ? showQ() : finish(); }, wait);
+}
+function summary(res) {
+  const by = {};
+  for (const r of res) { const k = r.type; by[k] = by[k] || [0, 0]; by[k][1]++; if (r.ok) by[k][0]++; }
+  return { sc: res.filter(r => r.ok).length, tot: res.length, by, wrong: uniq(res.filter(r => !r.ok).map(r => r.z)) };
+}
+function chooseRoute(sm) {
+  if (sm.sc >= sm.tot - (sm.tot > 8 ? 1 : 0)) return 'tz';
+  return SK.map(k => [k, (sm.by[k]?.[0] || 0) / (sm.by[k]?.[1] || 1)]).sort((a, b) => a[1] - b[1])[0][0];
+}
+async function save(stage, data) {
+  try { await call({ act: 'save', code: S.code, seat: S.seat, stage, data }); } catch (e) { console.warn(e); }
+}
+async function finish() {
+  const sm = summary(S.res);
+  if (S.stage === 'pre') {
+    S.pre = sm; S.route = chooseRoute(sm);
+    await save('pre', { ...sm, route: S.route });
+    return routeView();
+  }
+  if (S.stage === 'route') {
+    await save('route', { route: S.route, ...sm });
+    app.innerHTML = `<div class="card" style="text-align:center"><div style="font-size:60px">${R[S.route].e}</div><h2>${R[S.route].n} 完成！</h2>
+      <p>答對 ${sm.sc}／${sm.tot} 題${S.qs.some(q => q.again) ? '，錯的字也重新練過了' : ''}。</p>
+      <button class="btn" id="go">開始後測</button></div>`;
+    $('#go').onclick = () => stage('post', makeSet(PRE(S.cfg.gr), S.pool, S.cfg.gr, S.pre.wrong));
+    return;
+  }
+  await save('post', sm);
+  const up = sm.sc / sm.tot - S.pre.sc / S.pre.tot;
+  app.innerHTML = `<div class="card" style="text-align:center">
+    <h2>🎉 闖關完成！</h2>
+    <div class="cmp"><div><div class="note">前測</div><div class="n">${S.pre.sc}<small>/${S.pre.tot}</small></div></div>
+      <div style="font-size:34px">➜</div>
+      <div><div class="note">後測</div><div class="n" style="color:var(--ok)">${sm.sc}<small>/${sm.tot}</small></div></div></div>
+    <p>${up > 0 ? '你進步了，好厲害！' : up === 0 ? '保持得很好！' : '再多練幾次會更熟喔！'}</p>
+    ${sm.wrong.length ? `<p class="note">還要再注意：${sm.wrong.map(esc).join('、')}</p>` : ''}
+    <button class="btn ghost" id="more">再練一次路線</button></div>`;
+  $('#more').onclick = () => stage('route', makeSet(ROUTE(S.route, S.cfg.gr), S.pool, S.cfg.gr, sm.wrong));
+}
+function routeView() {
+  const sm = S.pre;
+  app.innerHTML = `
+    <div class="card" style="text-align:center">
+      <h2>前測完成：答對 ${sm.sc}／${sm.tot} 題</h2>
+      <div class="skills">${SK.map(k => `<div class="sk" style="--c:${R[k].c}"><b>${R[k].e} ${R[k].n.replace('路線', '')}</b><div>${sm.by[k]?.[0] || 0}／${sm.by[k]?.[1] || 0}</div></div>`).join('')}</div>
+      <p style="margin-top:16px">系統幫你選的練習路線是：</p>
+      <div class="routes">${Object.entries(R).map(([k, v]) => `<div class="rt ${k === S.route ? 'me' : ''}" style="--c:${v.c}"><div class="e">${v.e}</div><b>${v.n}</b><small>${v.d}</small></div>`).join('')}</div>
+      <button class="btn" id="go" style="background:${R[S.route].c}">出發！</button>
+    </div>`;
+  $('#go').onclick = () => stage('route', makeSet(ROUTE(S.route, S.cfg.gr), S.pool, S.cfg.gr, sm.wrong));
+}
+
+// ---------- 老師後台 ----------
+let DK = null, timer = null;
+function dashView(code = '', tkey = '') {
+  clearInterval(timer);
+  app.innerHTML = `
+    <div class="top"><h2>📊 老師後台</h2><button class="btn ghost sm" id="back">← 回首頁</button></div>
+    <div class="card"><div class="grid2">
+      <label class="f">班級代碼<input id="code" value="${esc(code)}" autocapitalize="characters"></label>
+      <label class="f">老師碼<input id="tkey" type="password" inputmode="numeric" value="${esc(tkey)}"></label></div>
+      <p class="msg" id="msg"></p><button class="btn" id="go">進入後台</button></div>
+    <div id="dash"></div>`;
+  $('#back').onclick = () => { clearInterval(timer); home(); };
+  $('#go').onclick = () => { DK = { code: $('#code').value.trim().toUpperCase(), tkey: $('#tkey').value.trim() }; loadDash(); };
+  if (code && tkey) $('#go').click();
+}
+async function loadDash() {
+  try {
+    const r = await call({ act: 'dash', ...DK });
+    $('#msg').textContent = '';
+    drawDash(r.cfg, r.recs);
+    clearInterval(timer); timer = setInterval(() => call({ act: 'dash', ...DK }).then(x => drawDash(x.cfg, x.recs)).catch(() => {}), 8000);
+  } catch (e) { $('#msg').textContent = e.message; }
+}
+function drawDash(cfg, recs) {
+  const st = {};
+  for (const r of recs) (st[r.seat] = st[r.seat] || {})[r.stage] = r.data;
+  const seats = Object.keys(st).map(Number).sort((a, b) => a - b);
+  const cnt = {}; Object.keys(R).forEach(k => cnt[k] = 0);
+  seats.forEach(s => { const rt = st[s].pre?.route; if (rt) cnt[rt]++; });
+  const max = Math.max(1, ...Object.values(cnt));
+  const wc = {};
+  seats.forEach(s => (st[s].post?.wrong || st[s].pre?.wrong || []).forEach(z => wc[z] = (wc[z] || 0) + 1));
+  const top = Object.entries(wc).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  const pct = d => d ? Math.round(d.sc / d.tot * 100) + '%' : '—';
+  const skl = d => d ? SK.map(k => `<span style="color:${R[k].c}">${d.by[k]?.[0] || 0}/${d.by[k]?.[1] || 0}</span>`).join(' ') : '—';
+  const pre = seats.filter(s => st[s].pre), post = seats.filter(s => st[s].post);
+  const avg = (arr, k) => arr.length ? Math.round(arr.reduce((a, s) => a + st[s][k].sc / st[s][k].tot, 0) / arr.length * 100) + '%' : '—';
+  $('#dash').innerHTML = `
+    <div class="card"><div class="note">${esc(cfg.ed)}・${esc(cfg.gr)}・第 ${cfg.ls.join('、')} 課${cfg.name ? '・' + esc(cfg.name) : ''}　每 8 秒自動更新</div>
+      <h2 style="margin-top:6px">路線分布（${pre.length} 人完成前測，${post.length} 人完成後測）</h2>
+      <div class="bars">${Object.entries(R).map(([k, v]) => `<div class="bar" style="--c:${v.c}"><span>${v.e} ${v.n}</span><div class="t"><i style="width:${cnt[k] / max * 100}%"></i></div><b>${cnt[k]}</b></div>`).join('')}</div>
+      <p>全班平均：前測 <b>${avg(pre, 'pre')}</b> ➜ 後測 <b>${avg(post, 'post')}</b></p></div>
+    <div class="card"><h2>最常錯的字</h2>${top.length ? `<div class="chips">${top.map(([z, n]) => `<span>${esc(z)}<small>${n}人</small></span>`).join('')}</div>` : '<p class="note">還沒有資料</p>'}</div>
+    <div class="card"><h2>每位學生</h2><div class="tw"><table>
+      <tr><th>座號</th><th>前測</th><th>字音 字形 部首 語詞</th><th>路線</th><th>路線練習</th><th>後測</th><th>還要加強</th><th></th></tr>
+      ${seats.map(s => { const x = st[s], rt = x.pre?.route; return `<tr><td><b>${s}</b></td><td>${pct(x.pre)}</td><td>${skl(x.pre)}</td>
+        <td>${rt ? `<span class="pill" style="--c:${R[rt].c}">${R[rt].e} ${R[rt].n.replace('路線', '')}</span>` : '—'}</td>
+        <td>${x.route ? x.route.sc + '/' + x.route.tot : '—'}</td><td>${pct(x.post)}</td>
+        <td>${esc((x.post?.wrong || x.pre?.wrong || []).join('、')) || '—'}</td>
+        <td><button class="btn ghost sm" data-rs="${s}">重做</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="note">學生還沒開始</td></tr>'}
+    </table></div></div>`;
+  $('#dash').querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => {
+    if (!confirm(`清除 ${b.dataset.rs} 號的紀錄，讓他重新做？`)) return;
+    await call({ act: 'reset', ...DK, seat: +b.dataset.rs }); loadDash();
+  });
+}
+
+// ---------- 啟動 ----------
+P.get('c') ? joinView(P.get('c').toUpperCase()) : home();
+</script>
+</body>
+</html>
