@@ -500,6 +500,16 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
 .pz-d{margin-top:12px}.pz-d summary{cursor:pointer;color:var(--red);font-weight:700}
 .pz-d pre{white-space:pre-wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:15px;line-height:1.7;max-height:460px;overflow:auto;font-family:var(--sans)}
 @media (max-width:700px){.pz-g3{grid-template-columns:1fr}}
+
+.rs-h{font-family:var(--serif);font-size:26px;margin:46px 0 6px}
+.rs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;align-items:start}
+.rs-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.rs-c h4{margin:0;font-size:20px}.rs-c p{margin:2px 0 10px;color:var(--muted);font-size:15px}
+.rs-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}.rs-r b{width:3em}
+.rs-r a,.rs-l a{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:10px;padding:4px 12px;color:var(--ink);text-decoration:none;font-size:16px}
+.rs-r a:hover,.rs-l a:hover{border-color:var(--red);color:var(--red)}
+.rs-l{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+@media (max-width:700px){.rs{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -861,6 +871,18 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
       <details class="pz-d"><summary>看看提示詞寫了什麼</summary><pre id="pzPv"></pre></details>
       <p class="pz-n">AI 做出來的內容偶爾會錯，給學生用之前請先自己玩一遍；想改哪裡，直接跟 AI 說「第二關改成……」。AI 一次做出來的是單機版，要收全班作答數據需要另外接後台。</p>
     </div>
+
+    <h3 class="rs-h rv">老師們以後都可以用的資源</h3>
+    <p class="rv" style="max-width:52em">這些都是我做好、放在作品集裡的免費資源，依版本和年級分好，點了就能用。</p>
+    <div class="rs rv">
+      <div class="rs-c"><h4>🀄 成語練功房</h4><p>課本成語的意思、例句和闖關練習</p><div class="rs-r"><b>南一</b><a href="https://teacher-liujikan.github.io/idiompractice/#g3" target="_blank" rel="noopener">三上</a><a href="https://teacher-liujikan.github.io/idiompractice/#g4" target="_blank" rel="noopener">四上</a><a href="https://teacher-liujikan.github.io/idiompractice/#g5" target="_blank" rel="noopener">五上</a><a href="https://teacher-liujikan.github.io/idiompractice/#g6" target="_blank" rel="noopener">六上</a></div><div class="rs-r"><b>康軒</b><a href="https://teacher-liujikan.github.io/idiom-kangxuan-3a/" target="_blank" rel="noopener">三上</a><a href="https://teacher-liujikan.github.io/idiom-kangxuan-4a/" target="_blank" rel="noopener">四上</a><a href="https://teacher-liujikan.github.io/idiom-kangxuan-5a/" target="_blank" rel="noopener">五上</a><a href="https://teacher-liujikan.github.io/idiom-kangxuan-6a/" target="_blank" rel="noopener">六上</a></div><div class="rs-r"><b>翰林</b><a href="https://teacher-liujikan.github.io/idiom-hanlin-3a/" target="_blank" rel="noopener">三上</a><a href="https://teacher-liujikan.github.io/idiom-hanlin-4a/" target="_blank" rel="noopener">四上</a><a href="https://teacher-liujikan.github.io/idiom-hanlin-5a/" target="_blank" rel="noopener">五上</a><a href="https://teacher-liujikan.github.io/idiom-hanlin-6a/" target="_blank" rel="noopener">六上</a></div></div>
+      <div class="rs-c"><h4>🔍 修辭小偵探</h4><p>先到修辭教室學，再闖關收集公仔</p><div class="rs-r"><b>南一</b><a href="https://teacher-liujikan.github.io/rhetoric-detective/" target="_blank" rel="noopener">三上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-nani4/" target="_blank" rel="noopener">四上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-nani5/" target="_blank" rel="noopener">五上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-nani6/" target="_blank" rel="noopener">六上</a></div><div class="rs-r"><b>康軒</b><a href="https://teacher-liujikan.github.io/rhetoric-detective-kanghsuan3/" target="_blank" rel="noopener">三上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-kanghsuan4/" target="_blank" rel="noopener">四上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-kanghsuan5/" target="_blank" rel="noopener">五上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-kanghsuan6/" target="_blank" rel="noopener">六上</a></div><div class="rs-r"><b>翰林</b><a href="https://teacher-liujikan.github.io/rhetoric-detective-hanlin3/" target="_blank" rel="noopener">三上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-hanlin4/" target="_blank" rel="noopener">四上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-hanlin5/" target="_blank" rel="noopener">五上</a><a href="https://teacher-liujikan.github.io/rhetoric-detective-hanlin6/" target="_blank" rel="noopener">六上</a></div></div>
+      <div class="rs-c"><h4>✏️ 批改作業小遊戲</h4><p>當一天老師改作業，圈出錯字</p>
+        <div class="rs-l"><a href="https://teacher-liujikan.github.io/grading-game/" target="_blank" rel="noopener">測試你的國字腦</a><a href="https://teacher-liujikan.github.io/grading-game/guoyu/" target="_blank" rel="noopener">國語課本版（南一・康軒・翰林）</a><a href="https://teacher-liujikan.github.io/grading-game/shengzi/" target="_blank" rel="noopener">自訂生字版</a></div></div>
+      <div class="rs-c"><h4>💰 一字千金</h4><p>國字小組競賽，電視上全班一起玩</p>
+        <div class="rs-l"><a href="https://teacher-liujikan.github.io/yizi-qianjin/" target="_blank" rel="noopener">打開一字千金</a></div></div>
+    </div>
+    <p class="rv" style="margin-top:14px">更多作品都在 <a href="https://teacher-liujikan.github.io/" target="_blank" rel="noopener" style="color:var(--red)">老師媽咪的作品集</a>。</p>
   </div>
 </section>
 
