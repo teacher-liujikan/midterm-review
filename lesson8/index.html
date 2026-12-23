@@ -462,6 +462,9 @@ button.opt{justify-content:center;font-size:1.1rem}button.opt .kai{font-size:1.5
 .seq li{display:flex;gap:10px;align-items:center;border:1.5px dashed var(--line);border-radius:10px;padding:.45em .7em;min-height:2.6em;background:var(--paper)}
 .seq li.filled{border-style:solid;border-color:var(--ok);background:var(--ok-soft)}
 .seq-no{flex:none;font-family:var(--f-kai);border:1.5px solid var(--accent);color:var(--accent);border-radius:4px;width:1.6em;text-align:center}
+/* 檢討嵌入版 */
+.rv-embed #trvX{display:none}.rv-embed body{background:var(--paper)}.rv-wait{padding:40px;text-align:center;color:var(--muted)}
+.rv-embed .home-tv.trv{position:fixed;inset:0}
 /* 觀看版 */
 .seat[disabled]{opacity:.35;cursor:not-allowed}.guest-note{margin:10px 0;font-size:15px;color:var(--accent)}
 /* 老師預覽 */
@@ -1115,6 +1118,8 @@ const CHECK_PIN = '0000';
 const PREVIEW_PIN = '1122'; // 老師預覽：輸入後可看到全部關卡（不󠇡記錄作答）
 const DEFAULT_CLASS = '三甲';
 // 觀看版（網址加 ?view）：座號鎖住，只能用老師預覽看全部關卡
+// 檢討嵌入版（網址加 ?review）：給分享網頁用，等分享網頁傳來密碼才讀資料，只顯示「對著課文檢討」
+const REVIEW = (() => { try { return new URLSearchParams(location.search).has('review'); } catch (e) { return false; } })();
 const GUEST = (() => { try { return new URLSearchParams(location.search).has('view'); } catch (e) { return false; } })();
 
 // ===== 小工具 =====
@@ -3406,6 +3411,18 @@ function setupPad(K) {
 
 // ===== 啟動 =====
 (async function boot() {
+  if (REVIEW) {
+    document.documentElement.classList.add('rv-embed');
+    $('#app').innerHTML = '<div id="modal"></div><p class="rv-wait">載入學生作答後，這裡會顯示第二節的檢討畫面。</p>';
+    addEventListener('message', async e => {
+      if (e.origin !== location.origin || !e.data || e.data.t !== 'l8rv') return;
+      st.role = 'teacher'; st.cls = e.data.cls || DEFAULT_CLASS; st.key = e.data.key;
+      await tLoad(); if (st.t.err) { $('.rv-wait').textContent = st.t.err; return; }
+      st.t.stageSel = 'dayi'; $('.rv-wait')?.remove(); showTextRv(1, 'all', false);
+    });
+    try { parent.postMessage({ t: 'l8rv-ready' }, location.origin); } catch (e) {}
+    return;
+  }
   const saved = GUEST ? null : LOGIN.get();
   if (saved?.role === 'student') {
     st.role = 'student'; st.cls = saved.cls; st.seat = saved.seat;

@@ -442,6 +442,9 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
 #lb img{max-width:100%;max-height:calc(100vh - 80px);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.4);background:#fff}
 #lb p{color:#f3ece0;font-size:15px;margin-top:10px;text-align:center}
 #lb button{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(14px,env(safe-area-inset-right,0px));width:44px;height:44px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
+/* 系統檢討畫面 */
+.rv-frame{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;height:min(78vh,760px)}.rv-frame iframe{width:100%;height:100%;border:0;display:block}
+.linkb{font:inherit;font-size:14px;background:none;border:0;color:var(--red);text-decoration:underline;cursor:pointer;margin-left:8px}
 /* 刪減大意卡片 */
 .src{background:var(--card);border:2px solid var(--c);border-radius:16px;padding:12px 16px 10px;display:grid;gap:4px}
 .src-h{font-family:var(--sans);font-size:14px;font-weight:700;color:var(--c);letter-spacing:.06em}
@@ -674,13 +677,15 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
           <div class="chips2 hand" id="cutChips"></div>
           <p class="cut-out hand" id="cutOut"></p>
         </div>
-        <div class="compare" style="grid-template-columns:1fr 1fr;margin-top:18px">
+      </div>
+      <div class="rv d1">
+        <div class="compare" style="grid-template-columns:1fr 1fr">
           <div class="frame"><img src="img/dayi-a.jpg" alt="剪刀組任務" loading="lazy"><div class="cap"><b>剪刀組</b>：短段落<small class="lv">語詞小測驗 0～6 題・需要較多支持</small></div></div>
           <div class="frame"><img src="img/dayi-d.jpg" alt="魔鏡組任務" loading="lazy"><div class="cap"><b>魔鏡組</b>：長段落<small class="lv">語詞小測驗 12～14 題・程度最高</small></div></div>
         </div>
       </div>
-      <div class="ans rv d1" data-slot="dayi"></div>
     </div>
+    <div class="ans rv mt" data-slot="dayi"></div>
   </div>
 </section>
 
@@ -1052,9 +1057,20 @@ function slotQuiz(o) {
     <div class="legend" style="justify-content:center;margin-top:12px">${GKEYS.map(k => `<span><i style="background:${GC[k]}"></i>${GN[k]}組 ${o.groups[k] || 0} 人</span>`).join('')}</div>`;
 }
 let dayiG = 'D';
+let RVKEY = null, rvCards = false;
 function slotDayi(o) {
   const head = `<div class="ans-h"><h3>各組怎麼刪</h3><span class="real">真實作答</span></div>`;
-  if (!o) return head + emptyBox('載入後，這裡會出現每一組刪掉了哪些語塊、留下的大意。');
+  if (!o) return head + emptyBox('載入後，這裡會出現當天上課用的檢討畫面：每一組刪掉了哪些語塊、留下的大意。');
+  if (!rvCards) {
+    const sw = `<p class="one" style="margin:6px 0 10px">這就是上課時老師投影的「對著課文檢討」畫面：左邊點一組，再按上方 ① ② ③ 一步一步看。<button type="button" class="linkb" data-rvc="1">改看卡片版</button></p>`;
+    if (RVKEY) return head + sw + `<div class="rv-frame"><iframe id="rvIf" src="../lesson8/?review" title="對著課文檢討（學習站系統）" loading="lazy"></iframe></div>`;
+    return head + sw + `<div class="empty"><p>這個畫面要直接連到學習站系統，請再輸入一次密碼。</p><button type="button" class="btn" data-open>🔒 輸入密碼開啟檢討畫面</button></div>`;
+  }
+  const back = `<p class="one" style="margin:6px 0 10px"><button type="button" class="linkb" data-rvc="0">← 回到系統檢討畫面</button></p>`;
+  return head + back + slotDayiCards(o);
+}
+function slotDayiCards(o) {
+  const head = '';
   const tabs = `<div class="tabs-g">${GKEYS.map(k => `<button type="button" data-dg="${k}" class="${k === dayiG ? 'on' : ''}" style="--c:${GC[k]}">${GN[k]}組</button>`).join('')}</div>`;
   const items = o.dayi[dayiG] || [];
   const card = (it, x, k) => {
@@ -1307,6 +1323,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('#mxPng')) mxImage(DATA);
   if (e.target.closest('#ppPng')) ppImage(DATA);
   const t = e.target.closest('[data-dg]'); if (t) { dayiG = t.dataset.dg; const el = $('[data-slot="dayi"]'); el.innerHTML = slotDayi(DATA); }
+  const rc = e.target.closest('[data-rvc]'); if (rc) { rvCards = rc.dataset.rvc === '1'; $('[data-slot="dayi"]').innerHTML = slotDayi(DATA); }
 });
 const openDlg = () => { $('#dlg').hidden = false; $('#key').focus(); };
 $('#unlock').onclick = openDlg;
@@ -1323,13 +1340,15 @@ $('#loadForm').onsubmit = async e => {
   try {
     const u = API_URL + '?' + new URLSearchParams({ a: 'all', c: $('#cls').value.trim() + TAG, k: $('#key').value });
     const r = await fetch(u); const j = await r.json(); if (!j.ok) throw new Error(j.err || 'error');
-    DATA = compute(j); renderAll(); st.textContent = `已載入 ${DATA.n} 位學生的作答。`;
+    RVKEY = { cls: $('#cls').value.trim(), key: $('#key').value }; DATA = compute(j); renderAll(); st.textContent = `已載入 ${DATA.n} 位學生的作答。`;
     try { localStorage.setItem(CACHE, JSON.stringify(DATA)); } catch (_) {}
     setTimeout(() => { $('#dlg').hidden = true; }, 700);
   } catch (err) {
     st.className = 'status err'; st.textContent = /key/i.test(err.message) ? '密碼不對，請再試一次。' : '讀取失敗，請確認網路，或稍後再試。';
   }
 };
+// 檢討畫面（iframe）準備好後，把班級和密碼傳過去（只存在這次開啟的記憶體裡）
+addEventListener('message', e => { if (e.origin !== location.origin || e.data?.t !== 'l8rv-ready' || !RVKEY) return; e.source.postMessage({ t: 'l8rv', cls: RVKEY.cls, key: RVKEY.key }, location.origin); });
 try { DATA = JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (_) {}
 renderAll();
 
