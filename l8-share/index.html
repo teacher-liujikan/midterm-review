@@ -510,6 +510,12 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
 .rs-r a:hover,.rs-l a:hover{border-color:var(--red);color:var(--red)}
 .rs-l{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
 @media (max-width:700px){.rs{grid-template-columns:1fr}}
+
+.pz-adv>summary{cursor:pointer;font-size:19px;list-style:revert}
+.pz-adv[open]>summary{margin-bottom:10px}
+.pz-steps{margin:8px 0 4px;padding-left:1.4em;display:grid;gap:4px}
+#pzBk{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:12px;padding:12px 20px;background:var(--ink);color:#fff;cursor:pointer}
+#pzBkOk{color:#3f8a52;font-weight:800}
 </style>
 </head>
 <body>
@@ -872,6 +878,20 @@ html:has(#reflect .rp){scroll-snap-type:y proximity}
       <p class="pz-n">AI 做出來的內容偶爾會錯，給學生用之前請先自己玩一遍；想改哪裡，直接跟 AI 說「第二關改成……」。AI 一次做出來的是單機版，要收全班作答數據需要另外接後台。</p>
     </div>
 
+    <details class="pz pz-adv rv" style="margin-top:18px">
+      <summary><b>進階（選讀）：加上後台，收全班的作答數據</b></summary>
+      <p>AI 一次做出來的學習站是單機版：每台平板的紀錄只留在那台。想像我的學習站一樣，老師在一台裝置上即時看全班數據、開關關卡，就要加後台。我用的是 Cloudflare 免費方案，一個班一天用不完。</p>
+      <ol class="pz-steps">
+        <li>先用上面的提示詞做好學習站，確定單機版能玩。</li>
+        <li>在同一個 AI 對話裡，貼上下面的「後台提示詞」。</li>
+        <li>照 AI 給的步驟：註冊 Cloudflare → 建 Worker 貼程式 → 建 D1 資料庫並繫結 → 設老師密碼。</li>
+        <li>把網頁放上 GitHub Pages，填好後台網址。</li>
+        <li>用兩台裝置測試：一台當學生、一台當老師。</li>
+      </ol>
+      <p class="pz-n">步驟比較多，建議回家慢慢做，大約需要一小時。老師密碼請設在 Cloudflare 的設定裡，不要寫進網頁。</p>
+      <div class="pz-act"><button type="button" id="pzBk">📋 複製後台提示詞</button><span id="pzBkOk"></span></div>
+      <details class="pz-d"><summary>看看後台提示詞</summary><pre id="pzBkPv"></pre></details>
+    </details>
     <h3 class="rs-h rv">老師們以後都可以用的資源</h3>
     <p class="rv" style="max-width:52em">這些都是我做好、放在作品集裡的免費資源，依版本和年級分好，點了就能用。</p>
     <div class="rs rv">
@@ -1548,6 +1568,10 @@ const ref=()=>{pz('#pzPv').textContent=build();pz('#pzOk').textContent='';};
 document.querySelectorAll('#prompt input,#prompt select').forEach(e=>e.addEventListener('input',ref));
 pz('#pzCp').onclick=async()=>{const t=build();try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}pz('#pzOk').textContent='✅ 已複製，去 AI 貼上吧！';};
 ref();})();
+</script>
+<script>
+(()=>{const t="我已經用你做好的「差異化學習站」網頁（單一 HTML 檔）上課，現在想讓全班平板的作答都匯到同一個地方，老師可以即時看全班數據和分組結果。請幫我加上後台，用 Cloudflare 免費方案（Workers + D1 資料庫）。\n\n【請你做】\n1. 寫一份 Cloudflare Worker 程式（worker.js），功能：\n   - 學生送出作答：班級代碼、座號、關卡名稱、答案、對錯、時間\n   - 老師讀取全班資料、開關每一關（關卡開關也存在後台，學生畫面每 10 秒自動更新）\n   - 老師要輸入老師密碼才能看資料和開關卡；密碼放在 Worker 的「密碼（Secret）」設定 TEACHER_KEY，不要寫在網頁程式裡，也不要放在網址上\n   - 資料表第一次執行時自動建立\n   - 允許我的網頁網址跨網域連線（CORS）\n2. 修改原本的學習站網頁：把存在瀏覽器的部分改成連到後台；最上面放一個 API_URL 讓我填 Worker 網址；連不上時顯示「連線中斷，請再按一次」，不要讓學生的答案不見。\n3. 學生只輸入座號，不收姓名。\n\n【請一步一步教我】\n我不會寫程式，請用條列、每一步只做一件事，告訴我要點哪裡：\n- 註冊 Cloudflare 免費帳號\n- 建立 Worker、貼上程式、部署\n- 建立 D1 資料庫、在 Worker 的「繫結」加上 D1（變數名稱 DB）\n- 在 Worker 設定 TEACHER_KEY 密碼\n- 把網頁放上 GitHub Pages（或其他免費空間），填好 API_URL\n- 最後怎麼測試：用兩台裝置，一台當學生、一台當老師\n\n【注意】\n- 免費方案一天的使用量夠一個班用，請告訴我大概的上限。\n- 每一步做完要看到什麼畫面，也請說明，方便我確認有沒有做對。";const q=s=>document.querySelector(s);q('#pzBkPv').textContent=t;
+q('#pzBk').onclick=async()=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}q('#pzBkOk').textContent='✅ 已複製';};})();
 </script>
 </body>
 </html>
